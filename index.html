@@ -786,6 +786,28 @@ h2 {
     display: none;
   }
 }
+/* modo palco: rolando, a tela fica só com a letra e a cifra */
+body.roll #lib,
+body.roll #song .top,
+body.roll #hero,
+body.roll #dia,
+body.roll #next,
+body.roll #tools,
+body.roll #bar .panel {
+  display: none;
+}
+body.roll #sheet {
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom: 45vh;
+}
+@media (min-width: 900px) {
+  body.roll #app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.roll #bar {
+    left: 20px;
+  }
+}
 #beat {
   width: 14px;
   height: 14px;
@@ -2291,10 +2313,22 @@ Letra da música aqui
     $('menu').hidden = !on;
     $('more').setAttribute('aria-expanded', on);
   };
+  /* entrar e sair do modo palco sem a letra pular: a cifra fica onde estava na tela */
+  const palco = (on) => {
+    const y0 = $('sheet').getBoundingClientRect().top;
+    lab(on);
+    scrollBy(0, $('sheet').getBoundingClientRect().top - y0);
+    try {
+      if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => {});
+      if (!on && document.fullscreenElement) document.exitFullscreen?.()?.catch(() => {});
+    } catch {}
+  };
   const stop = () => {
+    const era = !!raf;
     cancelAnimationFrame(raf);
     raf = 0;
-    lab(0);
+    if (era) palco(0);
+    else lab(0);
     $('pop').hidden = true;
   };
   const tick = (n) => {
@@ -2308,8 +2342,8 @@ Letra da música aqui
   };
   const play = () => {
     if (raf) return stop();
-    lab(1);
     panel();
+    palco(1);
     pos = scrollY;
     last = performance.now();
     raf = requestAnimationFrame(tick);
