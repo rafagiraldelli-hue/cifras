@@ -3621,7 +3621,7 @@ Letra da música aqui
     const b = e.target.closest('[data-k]');
     if (b) {
       const t = +b.dataset.k;
-      change({ t, capo: st.easy ? bestCapo(cs, t) : st.capo });
+      change({ t });
     }
   };
   $('next').onclick = (e) => {
@@ -3668,8 +3668,9 @@ Letra da música aqui
   $('easy').onclick = () =>
     change(st.easy ? { easy: false, capo: 0 } : { easy: true, capo: bestCapo(cs, st.t) });
   const tom = (d) => {
+    /* mudar o tom troca os acordes na tela; o capotraste fica onde está */
     const t = ((st.t + d + 18) % 12) - 6;
-    change({ t, capo: st.easy ? bestCapo(cs, t) : st.capo });
+    change({ t });
   };
   $('t-').onclick = () => tom(-1);
   $('t+').onclick = () => tom(1);
