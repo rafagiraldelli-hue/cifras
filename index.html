@@ -90,6 +90,7 @@ h2 {
 }
 .ghost {
   background: var(--soft);
+  box-shadow: inset 0 0 0 1.5px var(--line);
 }
 .ic {
   width: 44px;
@@ -150,20 +151,320 @@ h2 {
 #q::placeholder {
   color: var(--mut);
 }
+/* seções: no celular uma barra fixa embaixo, ao alcance do polegar; no computador, no alto da lateral */
 .tabs {
-  display: flex;
-  gap: 22px;
-  margin: 16px 0 4px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 14px 0 4px;
 }
 .tabs button {
-  padding: 0;
-  border-radius: 0;
-  font-size: 18px;
+  min-height: 58px;
+  padding: 6px 0;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 650;
   color: var(--mut);
+}
+.tabs button svg {
+  width: 24px;
+  height: 24px;
 }
 .tabs [aria-pressed='true'] {
   color: var(--ink);
-  box-shadow: inset 0 -3px var(--ink);
+  background: var(--soft);
+}
+.tabs [aria-pressed='true'] svg {
+  stroke-width: 2.6;
+}
+@media (max-width: 899px) {
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    margin: 0;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  #lib > div {
+    padding-bottom: 110px;
+  }
+}
+/* início: repertórios em cartões, últimas tocadas e gêneros */
+#homev section {
+  margin-top: 26px;
+}
+.hh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.hh h2 {
+  font-size: 22px;
+}
+.lk {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--soft);
+  font-size: 14px;
+  flex: none;
+}
+.ct {
+  color: var(--mut);
+  font-size: 14px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -18px;
+  padding: 0 18px 4px;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 18px;
+}
+.hc,
+.hs {
+  flex: none;
+  scroll-snap-align: start;
+  text-align: left;
+  border-radius: 20px;
+  font-weight: 450;
+  display: flex;
+  flex-direction: column;
+}
+.hc {
+  width: 156px;
+  min-height: 176px;
+  background: var(--g);
+  color: var(--k);
+  padding: 14px;
+  justify-content: space-between;
+  align-items: stretch;
+}
+.hc .hn {
+  font-size: 44px;
+  font-weight: 800;
+  font-stretch: 115%;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.hc b {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hc small {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.hs {
+  width: 128px;
+  gap: 6px;
+  padding: 0;
+  align-items: stretch;
+}
+.hs .cv {
+  width: 128px;
+  height: 112px;
+  border-radius: 18px;
+  background: var(--g);
+  color: var(--k);
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 800;
+}
+.hs b {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hs small {
+  font-size: 13px;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.gg button {
+  min-height: 60px;
+  border-radius: 16px;
+  background: var(--soft);
+  text-align: left;
+  padding: 0 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  box-shadow: inset 6px 0 var(--g);
+}
+.gg b {
+  font-weight: 700;
+}
+.gg small {
+  color: var(--mut);
+}
+/* afinador: escuro como um aparelho, verde quando a corda está afinada */
+#tuner {
+  padding-top: 14px;
+}
+.tn-card {
+  --tc: #8d8d99;
+  background: #121217;
+  color: #f5f5f8;
+  border-radius: 26px;
+  padding: 22px 16px 16px;
+  text-align: center;
+  border: 2px solid #121217;
+  transition: border-color 0.2s;
+}
+.tn-card[data-s='off'] {
+  --tc: #ff6b5b;
+  border-color: #ff6b5b;
+}
+.tn-card[data-s='ok'] {
+  --tc: #3ddc84;
+  border-color: #3ddc84;
+}
+.tn-top {
+  font-size: 84px;
+  font-weight: 800;
+  font-stretch: 115%;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--tc);
+}
+.tn-top sub {
+  font-size: 22px;
+  vertical-align: baseline;
+  margin-left: 2px;
+  letter-spacing: 0;
+}
+#tn-hz {
+  color: #c9c9d3;
+  font-size: 18px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+#tn-dial {
+  width: 100%;
+  max-width: 340px;
+  display: block;
+  margin: 4px auto 0;
+}
+#tn-dial .tk line {
+  stroke: #5d5d69;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+#tn-dial .tk line.mj {
+  stroke: #c9c9d3;
+}
+#tn-dial text {
+  fill: #aeaebb;
+  font-size: 28px;
+  font-weight: 700;
+}
+#tn-ndl {
+  stroke: var(--tc);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform-origin: 150px 160px;
+  transition: transform 0.15s ease-out;
+}
+#tn-dial .pv {
+  fill: #121217;
+  stroke: var(--tc);
+  stroke-width: 3;
+}
+#tn-msg {
+  font-size: 20px;
+  font-weight: 700;
+  min-height: 30px;
+  margin-top: 4px;
+  color: var(--tc);
+}
+#tn-notes {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #5d5d69;
+}
+#tn-notes .on {
+  color: var(--tc);
+}
+#tn-str {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+#tn-str button {
+  min-height: 66px;
+  padding: 0;
+  border-radius: 16px;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0;
+}
+#tn-str b {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+#tn-str small {
+  font-size: 12px;
+  color: var(--mut);
+}
+#tn-str [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+#tn-str [aria-pressed='true'] small {
+  color: inherit;
+}
+#tn-str .hit {
+  box-shadow: inset 0 0 0 3px #ff6b5b;
+}
+#tn-str .ok {
+  box-shadow: inset 0 0 0 3px #3ddc84;
+}
+.tn-mic {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 16px;
+  font-size: 18px;
+}
+.tn-help {
+  color: var(--mut);
+  font-size: 15px;
+  margin-top: 12px;
 }
 /* faixas que rolam de lado: o dedo arrasta, sem barra de rolagem à vista */
 #gen,
@@ -179,13 +480,99 @@ h2 {
 }
 #gen button {
   flex: none;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 15px;
+  min-height: 40px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#gen button::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--g);
+}
+#gen button[aria-pressed='true'] {
   background: var(--g);
   color: var(--k);
-  font-size: 15px;
 }
-#gen.has [aria-pressed='false'] {
-  background: var(--soft);
+#gen button.fv::before {
+  content: none;
+}
+#gen button.fv svg {
+  width: 16px;
+  height: 16px;
+}
+#gen button.fv[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+#gen button.fv[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+/* letra que separa a lista em ordem alfabética */
+#list li.lt {
+  display: block;
+  margin: 0;
+  padding: 16px 0 4px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   color: var(--mut);
+  border-radius: 0;
+}
+/* playlists em cartões, duas por linha */
+#list.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 8px;
+}
+#list.grid li {
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+#list.grid .go {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  border-radius: 18px;
+  background: var(--soft);
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+#list.grid .cv,
+#list.grid li.pl .cv {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1.5;
+  border-radius: 0;
+  font-size: 36px;
+  place-items: end start;
+  padding: 10px 14px;
+  background: var(--g);
+  color: var(--k);
+}
+#list.grid b {
+  padding: 10px 14px 0;
+  align-self: auto;
+}
+#list.grid small {
+  padding: 0 14px 12px;
+}
+#list.grid li.add .cv {
+  background: transparent;
+  color: var(--ink);
+  place-items: center;
+  border-bottom: 2px dashed var(--line);
 }
 #list {
   list-style: none;
@@ -1368,7 +1755,21 @@ html:not([data-appweb]) .so-web {
 <aside id="lib">
 <div><div class="hd"><h1>Cifras</h1><button id="new" class="solid ic" aria-label="Adicionar cifra" title="Adicionar cifra"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <input id="q" type="search" placeholder="Buscar ou trazer uma música" aria-label="Buscar música ou artista no caderno ou na internet">
-<div class="tabs"><button id="tab-all" aria-pressed="true">Todas</button><button id="tab-fav" aria-pressed="false">Repertório</button><button id="tab-pl" aria-pressed="false">Playlists</button></div>
+<nav class="tabs" aria-label="Seções"><button id="tab-home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></button><button id="tab-all" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Músicas</span></button><button id="tab-pl" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Playlists</span></button><button id="tab-af" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 19L16 9"/><path d="M4 16a8 8 0 0 1 16 0"/><circle cx="12" cy="19" r="1.4"/></svg><span>Afinador</span></button></nav>
+<div id="homev"></div>
+<div id="tuner" hidden>
+<div class="tn-card" id="tn-card" data-s="">
+<div class="tn-top"><span id="tn-note">–</span><sub id="tn-oct"></sub></div>
+<p id="tn-hz">Microfone desligado</p>
+<svg id="tn-dial" viewBox="0 0 300 175" aria-hidden="true"><g class="tk" id="tn-tk"></g><text x="22" y="80">♭</text><text x="262" y="80">♯</text><line id="tn-ndl" x1="150" y1="160" x2="150" y2="42"/><circle class="pv" cx="150" cy="160" r="9"/></svg>
+<p id="tn-msg" aria-live="polite">Ligue o microfone e toque uma corda solta.</p>
+<div id="tn-notes" aria-hidden="true"></div>
+</div>
+<div id="tn-str" role="group" aria-label="Cordas do violão. Toque para ouvir a nota"></div>
+<button id="tn-mic" class="solid tn-mic so-web">Ligar microfone</button>
+<p class="tn-help so-web">Toque uma corda solta por vez. Ponteiro no meio e cor verde: afinada. Toque numa corda acima para ouvir a nota ou afinar só ela.</p>
+<p class="tn-help so-artifact">Aqui o microfone não funciona. Toque numa corda acima para ouvir a nota e afine de ouvido. No app web o afinador escuta o violão.</p>
+</div>
 <div id="plhead" hidden></div>
 <form id="plnew" class="r" hidden autocomplete="off"><input id="pl-name" maxlength="60" placeholder="Nova playlist, ex.: Churrasco sábado" aria-label="Nome da nova playlist"><button class="solid">Criar</button></form>
 <div id="gen" role="group" aria-label="Filtrar por gênero"></div><ul id="list"></ul><p id="msg" role="status">Abrindo suas cifras…</p>
@@ -1833,7 +2234,8 @@ Letra da música aqui
   const byId = (id) => (songs || []).find((s) => s.id == id);
 
   /* abas da lista: todas, repertório (estrela) ou playlists. "only" é o nome antigo do repertório */
-  let tab = ls('tab') || (ls('only') ? 'fav' : 'all');
+  /* seções: início, músicas (todas ou só o repertório, "fav"), playlists e afinador. Abre sempre no início */
+  let tab = 'home';
   let gen = null;
   /* playlists: cada uma é um documento com nome e a ordem das músicas, só de quem criou */
   let pls = {},
@@ -1937,7 +2339,8 @@ Letra da música aqui
     return `<li class="web"><button class="go" data-web ${fetching ? 'disabled' : ''}><span class="cv"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><b>${fetching ? 'Buscando “' + esc(fetching) + '”…' : (WEB ? 'Pedir “' + esc(q) + '”' : 'Buscar “' + esc(q) + '” na internet e salvar')}</b><small><span>${fetching ? 'Achando a cifra mais tocada' : WEB ? 'O Claude Code traz a cifra' : 'Traz a versão mais tocada'}</span></small></button></li>`;
   };
   const tabs = () => {
-    for (const t of ['all', 'fav', 'pl']) $('tab-' + t).setAttribute('aria-pressed', tab == t);
+    const m = { fav: 'all' };
+    for (const t of ['home', 'all', 'pl', 'af']) $('tab-' + t).setAttribute('aria-pressed', (m[tab] || tab) == t);
   };
   /* aba Playlists: sem playlist aberta mostra todas; com uma aberta, as músicas dela na ordem */
   const plList = () => {
@@ -1946,16 +2349,20 @@ Letra da música aqui
     const k = norm($('q').value),
       P = pls[plOpen];
     if (plOpen && !P) plOpen = null;
-    $('plnew').hidden = !!plOpen;
+    $('plnew').hidden = !!plOpen || !plForm;
     $('plhead').hidden = !plOpen;
     if (!plOpen) {
       const ids = plOrder().filter((id) => norm(pls[id].name).includes(k));
-      $('list').innerHTML = ids
-        .map(
-          (id) =>
-            `<li class="pl"><button class="go" data-pl="${esc(id)}"><span class="cv">${plSongs(id).length}</span><b>${esc(pls[id].name)}</b><small><span>${n2(plSongs(id).length)}</span></small></button></li>`,
-        )
-        .join('');
+      $('list').innerHTML =
+        (uid && !k
+          ? `<li class="pl add"><button class="go" data-plnew aria-expanded="${plForm}"><span class="cv">+</span><b>Nova playlist</b><small><span>Para a próxima roda</span></small></button></li>`
+          : '') +
+        ids
+          .map(
+            (id) =>
+              `<li class="pl" style="--g:${plHue(id)}"><button class="go" data-pl="${esc(id)}"><span class="cv">${plSongs(id).length}</span><b>${esc(pls[id].name)}</b><small><span>${plLive(id) ? 'Ao vivo' : n2(plSongs(id).length)}</span></small></button></li>`,
+          )
+          .join('');
       $('msg').textContent = !uid
         ? 'Entre na sua conta Claude para criar playlists.'
         : ids.length
@@ -1988,18 +2395,283 @@ Letra da música aqui
         ? ''
         : 'Playlist vazia. Abra uma cifra e toque em Opções, Pôr numa playlist.';
   };
+  /* cor da playlist: o gênero que mais aparece nela. "Ao vivo": metade ou mais das músicas vem do mesmo vídeo */
+  const plHue = (id) => {
+    const c = {};
+    for (const s of plSongs(id)) c[gOf(s)] = (c[gOf(s)] || 0) + 1;
+    const g = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+    return g ? hue(g) : 'var(--soft)';
+  };
+  const plLive = (id) => {
+    const L = plSongs(id),
+      c = {};
+    for (const s of L) {
+      const v = String(s.yt || '').match(/[?&]v=([\w-]{11})|youtu\.be\/([\w-]{11})/);
+      if (v) c[v[1] || v[2]] = (c[v[1] || v[2]] || 0) + 1;
+    }
+    return L.length > 2 && Math.max(0, ...Object.values(c)) >= L.length / 2;
+  };
+  let plForm = false;
+  const homeDraw = () => {
+    const card = (id) => {
+        const n = plSongs(id).length;
+        return `<button class="hc" style="--g:${plHue(id)}" data-pl="${esc(id)}"><span class="hn">${n}</span><span><b>${esc(pls[id].name)}</b><br><small>${n2(n)}</small></span></button>`;
+      },
+      sc = (s) =>
+        `<button class="hs" style="--g:${hue(gOf(s))}" data-id="${esc(s.id)}"><span class="cv">${esc(keyName(s))}</span><b>${esc(s.title)}</b><small>${esc(s.artist || 'Sem artista')}</small></button>`,
+      row = (t, html, more = '') =>
+        html ? `<section><div class="hh"><h2>${t}</h2>${more}</div><div class="row">${html}</div></section>` : '';
+    const ids = plOrder(),
+      live = ids.filter(plLive),
+      rep = ids.filter((id) => !plLive(id)),
+      rec = (ls('rec') || []).map(byId).filter(Boolean).slice(0, 10),
+      fav = songs
+        .filter((s) => mine[s.id]?.fav)
+        .sort((a, b) => String(a.title).localeCompare(b.title, 'pt-BR'))
+        .slice(0, 12),
+      gs = {};
+    for (const x of songs) gs[gOf(x)] = (gs[gOf(x)] || 0) + 1;
+    const gk = Object.keys(gs).sort((a, b) => gs[b] - gs[a] || a.localeCompare(b, 'pt-BR'));
+    $('homev').innerHTML =
+      row('Tocadas há pouco', rec.map(sc).join('')) +
+      row('Repertórios prontos', rep.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
+      row('Shows ao vivo', live.map(card).join('')) +
+      row('Seu repertório', fav.map(sc).join(''), '<button class="lk" data-tab="fav">Ver tudo</button>') +
+      (songs.length
+        ? `<section><div class="hh"><h2>Gêneros</h2><span class="ct">${n2(songs.length)}</span></div><div class="gg">${gk
+            .map((g) => `<button style="--g:${hue(g)}" data-g="${esc(g)}"><b>${esc(g)}</b><small>${gs[g]}</small></button>`)
+            .join('')}</div></section>`
+        : `<p class="tn-help">Seu caderno está vazio. ${WEB ? 'Peça' : 'Busque ou cole'} a primeira cifra no botão +.</p>`);
+  };
+
+  /* ---- afinador: escuta o violão pelo microfone (só no app web) e mostra a nota e quanto falta ---- */
+  const CORDAS = [
+    ['E', 2, 82.41],
+    ['A', 2, 110],
+    ['D', 3, 146.83],
+    ['G', 3, 196],
+    ['B', 3, 246.94],
+    ['E', 4, 329.63],
+  ];
+  let tn = null,
+    tnAlvo = -1,
+    tnAc = null;
+  const tunerDraw = () => {
+    if ($('tn-str').childElementCount) return;
+    $('tn-str').innerHTML = CORDAS.map(
+      ([n, o], i) =>
+        `<button data-s="${i}" aria-pressed="false" aria-label="${6 - i}ª corda, ${n}${o}"><b>${n}</b><small>${6 - i}ª</small></button>`,
+    ).join('');
+    $('tn-notes').innerHTML = SH.map((n) => `<span data-n="${n}">${n}</span>`).join('');
+    let t = '';
+    for (let c = -50; c <= 50; c += 10) {
+      const a = ((c * 0.9 - 90) * Math.PI) / 180,
+        r1 = c % 50 ? 122 : 110,
+        f = (x) => x.toFixed(1);
+      t += `<line class="${c % 50 ? '' : 'mj'}" x1="${f(150 + r1 * Math.cos(a))}" y1="${f(160 + r1 * Math.sin(a))}" x2="${f(150 + 134 * Math.cos(a))}" y2="${f(160 + 134 * Math.sin(a))}"/>`;
+    }
+    $('tn-tk').innerHTML = t;
+  };
+  /* acha a frequência pelo método YIN: compara o som com ele mesmo deslocado */
+  const yin = (b, sr) => {
+    let e = 0;
+    for (let i = 0; i < b.length; i++) e += b[i] * b[i];
+    if (Math.sqrt(e / b.length) < 0.008) return 0;
+    const lo = Math.floor(sr / 1100),
+      hi = Math.floor(sr / 60),
+      W = b.length - hi,
+      d = new Float32Array(hi + 2);
+    for (let t = 1; t <= hi + 1; t++) {
+      let s = 0;
+      for (let i = 0; i < W; i++) {
+        const x = b[i] - b[i + t];
+        s += x * x;
+      }
+      d[t] = s;
+    }
+    let run = 0;
+    d[0] = 1;
+    for (let t = 1; t <= hi + 1; t++) {
+      run += d[t];
+      d[t] = run ? (d[t] * t) / run : 1;
+    }
+    let T = -1;
+    for (let t = lo; t <= hi; t++)
+      if (d[t] < 0.15) {
+        while (t < hi && d[t + 1] < d[t]) t++;
+        T = t;
+        break;
+      }
+    if (T < 1) return 0;
+    const p = d[T - 1],
+      q = d[T],
+      r = d[T + 1],
+      k = p - 2 * q + r;
+    return sr / (T + (k ? (p - r) / (2 * k) : 0));
+  };
+  const tnSay = (m) => {
+    if ($('tn-msg').textContent != m) $('tn-msg').textContent = m;
+  };
+  const tunerShow = (f) => {
+    const card = $('tn-card');
+    for (const x of $('tn-notes').children) x.classList.remove('on');
+    for (const x of $('tn-str').children) x.classList.remove('hit');
+    if (!f) {
+      card.dataset.s = '';
+      $('tn-note').textContent = '–';
+      $('tn-oct').textContent = '';
+      $('tn-hz').textContent = tn ? 'Escutando…' : 'Microfone desligado';
+      $('tn-ndl').style.transform = 'rotate(0deg)';
+      if (tn) tnSay(tnAlvo < 0 ? 'Toque uma corda solta.' : `Toque a ${6 - tnAlvo}ª corda (${CORDAS[tnAlvo][0]}).`);
+      return;
+    }
+    let ref, name, oct;
+    if (tnAlvo >= 0) [name, oct, ref] = CORDAS[tnAlvo];
+    else {
+      const m = Math.round(12 * Math.log2(f / 440)) + 69;
+      ref = 440 * 2 ** ((m - 69) / 12);
+      name = SH[m % 12];
+      oct = Math.floor(m / 12) - 1;
+    }
+    const c = 1200 * Math.log2(f / ref),
+      ok = Math.abs(c) <= 5;
+    $('tn-note').textContent = name;
+    $('tn-oct').textContent = oct;
+    $('tn-hz').textContent = f.toFixed(1).replace('.', ',') + ' Hz';
+    $('tn-ndl').style.transform = `rotate(${Math.max(-50, Math.min(50, c)) * 0.9}deg)`;
+    card.dataset.s = ok ? 'ok' : 'off';
+    $('tn-notes').querySelector(`[data-n="${name}"]`)?.classList.add('on');
+    tnSay(
+      ok
+        ? 'Afinada'
+        : Math.abs(c) > 50
+          ? c < 0
+            ? 'Bem baixa: aperte a tarraxa'
+            : 'Bem alta: afrouxe a tarraxa'
+          : c < 0
+            ? 'Baixa: aperte um pouco'
+            : 'Alta: afrouxe um pouco',
+    );
+    /* a corda mais perto do som acende; quando afinada, fica marcada */
+    const i =
+      tnAlvo >= 0
+        ? tnAlvo
+        : CORDAS.reduce(
+            (a, x, j) => (Math.abs(Math.log2(f / x[2])) < Math.abs(Math.log2(f / CORDAS[a][2])) ? j : a),
+            0,
+          );
+    const bt = $('tn-str').children[i];
+    if (Math.abs(1200 * Math.log2(f / CORDAS[i][2])) < 60) {
+      bt.classList.add('hit');
+      if (Math.abs(1200 * Math.log2(f / CORDAS[i][2])) <= 5) bt.classList.add('ok');
+    }
+  };
+  const tunerOff = () => {
+    if (!tn) return;
+    clearInterval(tn.iv);
+    tn.st.getTracks().forEach((t) => t.stop());
+    tn.ac.close().catch(() => {});
+    tn = null;
+    $('tn-mic').textContent = 'Ligar microfone';
+    tunerShow(0);
+    tnSay('Ligue o microfone e toque uma corda solta.');
+  };
+  const tunerOn = async () => {
+    if (tn) return tunerOff();
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        }),
+        ac = new AudioContext(),
+        an = ac.createAnalyser();
+      an.fftSize = 4096;
+      ac.createMediaStreamSource(st).connect(an);
+      const buf = new Float32Array(an.fftSize),
+        h = [];
+      let quiet = 0;
+      tn = {
+        st,
+        ac,
+        iv: setInterval(() => {
+          an.getFloatTimeDomainData(buf);
+          const f = yin(buf, ac.sampleRate);
+          if (!f || f < 60 || f > 1100) {
+            if (++quiet > 20) {
+              h.length = 0;
+              tunerShow(0);
+            }
+            return;
+          }
+          quiet = 0;
+          /* a mediana dos últimos sons tira os saltos do ponteiro */
+          h.push(f);
+          if (h.length > 5) h.shift();
+          tunerShow([...h].sort((a, b) => a - b)[h.length >> 1]);
+        }, 80),
+      };
+      $('tn-mic').textContent = 'Desligar microfone';
+      tunerShow(0);
+    } catch {
+      tnSay('Não consegui usar o microfone. Libere o acesso nas permissões do navegador.');
+    }
+  };
+  /* nota de referência: um som de corda que some aos poucos */
+  const toque = (f) => {
+    try {
+      tnAc ||= new AudioContext();
+      const ac = tnAc,
+        t = ac.currentTime,
+        g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.35, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+      g.connect(ac.destination);
+      for (const [m, v] of [
+        [1, 1],
+        [2, 0.5],
+        [3, 0.25],
+      ]) {
+        const o = ac.createOscillator(),
+          a = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.value = f * m;
+        a.gain.value = v;
+        o.connect(a).connect(g);
+        o.start(t);
+        o.stop(t + 2.6);
+      }
+    } catch {}
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) tunerOff();
+  });
+
   const list = () => {
     if (!songs) return;
+    if ((tab == 'home' || tab == 'af') && $('q').value.trim()) tab = 'all';
+    const side = tab == 'home' || tab == 'af';
+    $('homev').hidden = tab != 'home';
+    $('tuner').hidden = tab != 'af';
+    $('list').hidden = $('msg').hidden = side;
+    $('list').classList.toggle('grid', tab == 'pl' && !plOpen);
+    if (tab != 'af') tunerOff();
+    if (side) {
+      tabs();
+      $('gen').hidden = $('plnew').hidden = $('plhead').hidden = true;
+      return tab == 'home' ? homeDraw() : tunerDraw();
+    }
     if (tab == 'pl') return plList();
     $('plnew').hidden = $('plhead').hidden = true;
     const only = tab == 'fav';
     const gs = {};
     for (const x of songs) if (!only || mine[x.id]?.fav) gs[gOf(x)] = (gs[gOf(x)] || 0) + 1;
     if (gen && !gs[gen]) gen = null;
-    const gk = Object.keys(gs).sort((a, b) => (a == NOG) - (b == NOG) || a.localeCompare(b, 'pt-BR'));
-    $('gen').hidden = !gk.length;
+    const gk = Object.keys(gs).sort((a, b) => (a == NOG) - (b == NOG) || gs[b] - gs[a] || a.localeCompare(b, 'pt-BR'));
+    $('gen').hidden = !songs.length;
     $('gen').classList.toggle('has', !!gen);
-    $('gen').innerHTML = gk
+    $('gen').innerHTML =
+      `<button class="fv" data-fav aria-pressed="${only}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg>Repertório ${songs.filter((x) => mine[x.id]?.fav).length}</button>` +
+      gk
       .map(
         (g) =>
           `<button style="--g:${hue(g)}" data-g="${esc(g)}" aria-pressed="${g == gen}">${esc(g)} ${gs[g]}</button>`,
@@ -2011,10 +2683,17 @@ Letra da música aqui
     const k = norm($('q').value),
       r = order().filter((s) => norm(s.title + ' ' + s.artist).includes(k));
     tabs();
+    let L0 = '';
     $('list').innerHTML = r
       .map((s) => {
         const f = !!mine[s.id]?.fav;
-        return `<li style="--g:${hue(gOf(s))}" class="${s.id == cur ? 'on' : ''}"><button class="go" data-id="${esc(s.id)}" aria-current="${s.id == cur}"><span class="cv" aria-label="Tom ${esc(keyName(s))}">${esc(keyName(s))}</span><b>${esc(s.title)}</b><small><span>${esc(s.artist || 'Sem artista')}</span><span>${esc(gOf(s))}</span></small></button><button class="fav ic" data-f="${esc(s.id)}" aria-pressed="${f}" aria-label="No repertório: ${esc(s.title)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg></button></li>`;
+        /* sem busca, a lista ganha a letra inicial separando os grupos */
+        let lt = '';
+        if (!k) {
+          const c = (norm(s.title).match(/[a-z0-9]/)?.[0] || '#').toUpperCase().replace(/\d/, '#');
+          if (c != L0) lt = `<li class="lt" aria-hidden="true">${(L0 = c)}</li>`;
+        }
+        return lt + `<li style="--g:${hue(gOf(s))}" class="${s.id == cur ? 'on' : ''}"><button class="go" data-id="${esc(s.id)}" aria-current="${s.id == cur}"><span class="cv" aria-label="Tom ${esc(keyName(s))}">${esc(keyName(s))}</span><b>${esc(s.title)}</b><small><span>${esc(s.artist || 'Sem artista')}</span><span>${esc(gOf(s))}</span></small></button><button class="fav ic" data-f="${esc(s.id)}" aria-pressed="${f}" aria-label="No repertório: ${esc(s.title)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg></button></li>`;
       })
       .join('') + webRow();
     $('msg').textContent = r.length
@@ -2204,6 +2883,7 @@ Letra da música aqui
     view('song');
     list();
     ls('last', id);
+    ls('rec', [id, ...(ls('rec') || []).filter((x) => x != id)].slice(0, 12));
     if (top) scrollTo(0, 0);
   };
   const home = () => {
@@ -2663,6 +3343,12 @@ Letra da música aqui
       m = e.target.closest('[data-mv]');
     if (m) return plMove(m);
     if (e.target.closest('[data-web]')) return fromList();
+    if (e.target.closest('[data-plnew]')) {
+      plForm = !plForm;
+      list();
+      if (plForm) $('pl-name').focus();
+      return;
+    }
     if (g?.dataset.pl) return plGo(g.dataset.pl);
     if (g) {
       ls('draft', null);
@@ -2744,21 +3430,63 @@ Letra da música aqui
     }
   };
   $('gen').onclick = (e) => {
+    if (e.target.closest('[data-fav]')) {
+      tab = tab == 'fav' ? 'all' : 'fav';
+      list();
+      if (cur && st) nav();
+      return;
+    }
     const b = e.target.closest('[data-g]');
     if (!b) return;
     gen = gen == b.dataset.g ? null : b.dataset.g;
     list();
     if (cur && st) nav();
   };
-  for (const t of ['all', 'fav', 'pl'])
+  for (const t of ['home', 'all', 'pl', 'af'])
     $('tab-' + t).onclick = () => {
       if (tab == t && t == 'pl') plOpen = null;
       tab = t;
       plEdit = false;
-      ls('tab', t);
+      if (t != 'all') $('q').value = '';
       list();
       if (cur && st) nav();
+      scrollTo(0, 0);
+      $('lib').scrollTo?.(0, 0);
     };
+  /* início: cartões levam à playlist, à música, ao gênero ou a uma seção */
+  $('homev').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const go = (t) => {
+      tab = t;
+      scrollTo(0, 0);
+      $('lib').scrollTo?.(0, 0);
+    };
+    if (b.dataset.pl) {
+      go('pl');
+      return plGo(b.dataset.pl);
+    }
+    if (b.dataset.id) return open(b.dataset.id);
+    if (b.dataset.g) {
+      gen = b.dataset.g;
+      go('all');
+    } else if (b.dataset.tab) {
+      if (b.dataset.tab == 'pl') plOpen = null;
+      go(b.dataset.tab);
+    }
+    list();
+    if (cur && st) nav();
+  };
+  $('tn-mic').onclick = tunerOn;
+  $('tn-str').onclick = (e) => {
+    const b = e.target.closest('[data-s]');
+    if (!b) return;
+    const i = +b.dataset.s;
+    tnAlvo = tnAlvo == i ? -1 : i;
+    for (const x of $('tn-str').children) x.setAttribute('aria-pressed', +x.dataset.s == tnAlvo);
+    toque(CORDAS[i][2]);
+    tnSay(tnAlvo < 0 ? 'Automático: ele acha a corda que você tocar.' : `Afinando a ${6 - i}ª corda (${CORDAS[i][0]}).`);
+  };
 
   /* ---- playlists ---- */
   const plGo = (id) => {
@@ -2773,6 +3501,7 @@ Letra da música aqui
     const id = plNew($('pl-name').value);
     if (!id) return;
     $('pl-name').value = '';
+    plForm = false;
     plGo(id);
   };
   $('plhead').onclick = (e) => {
