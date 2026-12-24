@@ -3,19 +3,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cifras fáceis de violão</title>
 <meta name="claude:search" content="Caderno de cifras para violão em português, feito para tocar em roda. A pessoa escreve o nome da música e o app busca a cifra mais tocada na internet e salva, ou cola o texto, ou traz as músicas de um vídeo do YouTube. Troca acordes difíceis por simples, indica o capotraste, muda o tom, rola a letra, mantém a tela acesa e monta playlists na ordem do show. Cada gênero tem uma cor viva. Também: songbook, setlist, transpositor.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
 <style>
 /* cada gênero tem uma cor (--g): capa na lista, topo da cifra e acordes na letra. O resto fica neutro. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #1b1b20);
-  --ink: light-dark(#0d0d12, #f5f5f8);
-  --mut: light-dark(#5d5d69, #aeaebb);
-  --line: light-dark(#e3e3e9, #383841);
-  --soft: light-dark(#f1f1f5, #29292f);
-  --dock: light-dark(#0d0d12, #32323a);
+  /* noite de barzinho: madeira escura à noite, cimento queimado de dia */
+  --bg: light-dark(#e9e3d8, #1e1610);
+  --ink: light-dark(#271c14, #f3e6cf);
+  --mut: light-dark(#6c5c4d, #b5a089);
+  --line: light-dark(#cbbfac, #463629);
+  --soft: light-dark(#ddd4c5, #2c2118);
+  --dock: light-dark(#271c14, #3b2c20);
   --g: #ffd23f;
-  --k: #0d0d12;
+  --k: #21170f;
+  --sign: 'Alfa Slab One', 'Mona Sans', serif;
   --pad: clamp(18px, 4vw, 52px);
 }
 :root[data-theme='light'] {
@@ -1762,6 +1764,213 @@ html:not([data-appweb]) .so-web {
 }
 #toast button {
   text-decoration: underline;
+}
+/* ---- barzinho ---- */
+/* letreiro pintado à mão nos títulos */
+.hd h1,
+#hero h2,
+#lib h2,
+#none h2,
+.hc .hn,
+.hs .cv {
+  font-family: var(--sign);
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: 0;
+  line-height: 1.02;
+}
+#hero h2 {
+  font-size: clamp(34px, 4.6vw, 58px);
+}
+/* textura leve de parede e madeira, para não parecer plástico */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.28;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .2  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#app {
+  position: relative;
+  z-index: 1;
+}
+#lib,
+#main {
+  background: transparent;
+}
+/* a luz da lâmpada sobre o palco, por cima da cor do gênero */
+#hero {
+  background:
+    radial-gradient(70% 60% at 30% 45%, rgb(255 244 214 / 0.42), transparent 72%),
+    var(--g);
+}
+#dia {
+  background: transparent;
+}
+.pin #dia {
+  background: var(--bg);
+}
+/* capas como objetos de verdade em cima da mesa */
+.hc,
+.hs .cv,
+.go > .cv {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -2px 0 rgb(0 0 0 / 0.12),
+    0 8px 16px -10px rgb(0 0 0 / 0.6);
+}
+.hc {
+  background:
+    radial-gradient(140% 80% at 20% 0%, rgb(255 244 214 / 0.4), transparent 60%),
+    var(--g);
+}
+
+/* ---- degradês ---- */
+/* a sala fica mais clara perto da lâmpada, lá em cima, e escurece no fundo */
+body {
+  background:
+    radial-gradient(90% 55% at 50% -10%, light-dark(rgb(255 250 238 / 0.7), rgb(255 190 110 / 0.13)), transparent 70%),
+    linear-gradient(light-dark(#efe9df, #241a13), var(--bg) 60%, light-dark(#e2dace, #17110c));
+  background-attachment: fixed;
+}
+/* capas com volume: claro em cima, a cor do gênero no meio, sombra embaixo */
+.hc {
+  background:
+    radial-gradient(140% 80% at 20% 0%, rgb(255 244 214 / 0.45), transparent 60%),
+    linear-gradient(165deg, color-mix(in srgb, var(--g), #fff 18%), var(--g) 45%, color-mix(in srgb, var(--g), #3a1a00 22%));
+}
+.hs .cv,
+.go > .cv {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--g), #fff 22%), var(--g) 50%, color-mix(in srgb, var(--g), #3a1a00 20%));
+}
+#play {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g), #fff 25%), var(--g) 55%, color-mix(in srgb, var(--g), #3a1a00 18%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 6px 18px -6px color-mix(in srgb, var(--g), transparent 30%);
+}
+#bar,
+#adj {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dock), #fff 9%), var(--dock));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 14px 44px #0007;
+}
+#new {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ink), #fff 30%), var(--ink));
+  box-shadow: 0 8px 20px -8px #000a;
+}
+
+/* ---- botões animados ---- */
+button,
+#ouvir,
+.hc,
+.hs {
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s,
+    box-shadow 0.2s,
+    color 0.2s;
+}
+button:active:not(:disabled),
+#ouvir:active,
+.hs:active {
+  transform: scale(0.93);
+  transition-duration: 0.08s;
+}
+@media (hover: hover) {
+  .hc:hover,
+  .hs:hover .cv {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+  #ouvir:hover svg {
+    transform: scale(1.25);
+  }
+  #new:hover svg {
+    transform: rotate(90deg);
+  }
+}
+#ouvir svg,
+#new svg,
+.tabs button svg {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* a seção escolhida dá um pulinho */
+.tabs [aria-pressed='true'] svg {
+  animation: pulo 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pulo {
+  40% {
+    transform: translateY(-5px) scale(1.15);
+  }
+}
+/* tocando: o botão respira no ritmo, como luz de palco */
+body.roll #play {
+  animation: palco 2.4s ease-in-out infinite;
+}
+@keyframes palco {
+  50% {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 0 7px color-mix(in srgb, var(--g), transparent 70%), 0 0 30px color-mix(in srgb, var(--g), transparent 40%);
+  }
+}
+/* ao abrir uma música, o título acende como letreiro */
+#hero h2 {
+  animation: acende 0.6s ease-out;
+}
+@keyframes acende {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+
+/* ---- rolagem ---- */
+@supports (animation-timeline: view()) {
+  /* nas fileiras do início, a capa do meio cresce e as das pontas recuam */
+  .row > * {
+    animation: fila linear both;
+    animation-timeline: view(inline);
+  }
+  @keyframes fila {
+    0%,
+    100% {
+      transform: scale(0.88);
+      opacity: 0.55;
+    }
+    30%,
+    70% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  /* as músicas da lista entram ao rolar */
+  #list li {
+    animation: entra linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  @keyframes entra {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+    }
+  }
+  /* rolando a música, o topo encolhe e escurece para a letra ganhar a tela */
+  #hero {
+    animation: recolhe linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 360px;
+  }
+  @keyframes recolhe {
+    to {
+      opacity: 0.35;
+      transform: scale(0.96);
+      filter: saturate(0.7);
+    }
+  }
+}
+/* barra de rolagem de madeira */
+html {
+  scrollbar-color: light-dark(#b9a88f, #5a4636) transparent;
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
