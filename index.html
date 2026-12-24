@@ -877,6 +877,28 @@ h2 {
   font-weight: 600;
   margin-top: 14px;
 }
+/* ouvir antes de tocar, para lembrar a música */
+#ouvir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  color: inherit;
+  font-weight: 650;
+  font-size: 15px;
+  text-decoration: none;
+}
+#ouvir svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+#ouvir:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
 #tip {
   margin-top: 14px;
   max-width: 75ch;
@@ -1781,7 +1803,7 @@ html:not([data-appweb]) .so-web {
 <div class="top"><button class="ic" id="back" aria-label="Voltar ao caderno"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span><button id="more" aria-expanded="false" aria-controls="menu">Opções</button>
 <div id="plpick" hidden><p>Pôr nas playlists</p><div id="pp-list"></div><form id="pp-new" class="r" autocomplete="off"><input id="pp-name" maxlength="60" placeholder="Nova playlist" aria-label="Nome da nova playlist"><button class="solid">Criar</button></form></div>
 <div id="menu" hidden><button id="addpl">Pôr numa playlist</button><button id="adjust" class="so-artifact">Ajustar acordes na letra</button><button id="edit" class="so-artifact">Editar texto</button><button id="pedir-fix" class="so-web">Pedir correção</button><span id="yt"><a target="_blank" rel="noopener noreferrer" style="display:block">Ouvir no YouTube</a></span><span id="src"><a target="_blank" rel="noopener noreferrer" style="display:block"></a></span><button id="del" class="so-artifact">Excluir</button><button id="pedir-del" class="so-web">Pedir para excluir</button></div></div>
-<div id="hero"><h2 id="ti"></h2><p id="art"></p><p id="tip" role="status"></p></div>
+<div id="hero"><h2 id="ti"></h2><p id="art"></p><a id="ouvir" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span></span></a><p id="tip" role="status"></p></div>
 <div id="dia" aria-label="Acordes da música"></div>
 <div id="sheet"></div>
 <div id="next"><button id="n-prev" class="ghost"></button><button id="n-next" class="ghost"></button></div>
@@ -2725,6 +2747,11 @@ Letra da música aqui
     const yo = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}(&t=\d+s)?$/.test(s.yt || '');
     $('yt').hidden = !yo;
     if (yo) $('yt').firstElementChild.href = s.yt;
+    /* com vídeo salvo abre no ponto da música; sem vídeo, procura no YouTube */
+    $('ouvir').href = yo
+      ? s.yt
+      : 'https://www.youtube.com/results?search_query=' + encodeURIComponent([s.title, s.artist].filter(Boolean).join(' '));
+    $('ouvir').lastElementChild.textContent = yo ? 'Ouvir no YouTube' : 'Procurar no YouTube';
     if (so) {
       const a = $('src').firstElementChild;
       a.href = s.src;
