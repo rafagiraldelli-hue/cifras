@@ -57,6 +57,13 @@ dialog h2 { font: 400 22px/1.2 var(--sign); margin: 0; }
 dialog p { margin: 6px 0 0; color: var(--mut); }
 #cod { font: 400 72px/1.1 var(--sign); color: var(--gk); margin: 14px 0 4px; }
 dialog button { margin-top: 18px; width: 100%; background: var(--g); color: #21170f; }
+#pede { margin-top: 16px; }
+#pede input { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--bg); text-align: center; font-size: 18px; }
+#pede button { margin-top: 10px; min-height: 54px; font-size: 18px; }
+#pede button:disabled { opacity: 0.6; }
+#pst { min-height: 22px; font-weight: 650; color: var(--ink); }
+.sala #cod { font-size: 34px; margin-top: 10px; }
+.sala #d-cod form[method] button { background: var(--soft); color: var(--ink); }
 #qr { margin: 16px auto 0; width: 220px; padding: 12px; background: #fff; border-radius: 16px; }
 #qr svg { display: block; width: 100%; height: auto; }
 @media print {
@@ -83,7 +90,7 @@ dialog button { margin-top: 18px; width: 100%; background: var(--g); color: #211
   <div id="res"></div>
   <button id="mais" hidden>Mostrar mais</button>
 </main>
-<dialog id="d-cod" aria-labelledby="dc-t"><h2 id="dc-t"></h2><p id="dc-a"></p><div id="cod"></div><p id="dc-d"></p><form method="dialog"><button>Fechar</button></form></dialog>
+<dialog id="d-cod" aria-labelledby="dc-t"><h2 id="dc-t"></h2><p id="dc-a"></p><form id="pede" hidden><input id="nome" maxlength="30" autocomplete="given-name" placeholder="Seu nome" aria-label="Seu nome"><button id="vai"></button><p id="pst" role="status"></p></form><div id="cod"></div><p id="dc-d"></p><form method="dialog"><button>Fechar</button></form></dialog>
 <dialog id="d-qr" aria-labelledby="dq-t"><h2 id="dq-t">Abra no seu celular</h2><p>Aponte a câmera e escolha sua música.</p><div id="qr"></div><p id="qr-l"></p><form method="dialog"><button>Fechar</button></form></dialog>
 <script>
 'use strict';
@@ -95,10 +102,17 @@ let L = [],
   mais = 250;
 const U = new URLSearchParams(location.search);
 let modo = U.get('v') == 'cifras' ? 2 : 1;
+/* sala do dono: com ela, o pedido vai direto; sem ela, a pessoa fala o código */
+const SALA = /^[a-z0-9]{10}$/.test(U.get('s') || '') ? U.get('s') : '';
+document.documentElement.classList.toggle('sala', !!SALA);
+const busca = () => {
+  const p = [SALA && 's=' + SALA, modo == 2 && 'v=cifras'].filter(Boolean).join('&');
+  return p && '?' + p;
+};
 /* modo 1: para cantar no karaokê; modo 2: para o violão tocar */
 const troca = () => {
   for (const b of $('modo').children) b.setAttribute('aria-pressed', b.dataset.v == modo);
-  $('dica').textContent = modo == 1 ? 'Escolha o que quer cantar e diga o código a quem está com o karaokê.' : 'Escolha o que quer ouvir e diga o código a quem está com o violão.';
+  $('dica').textContent = SALA ? (modo == 1 ? 'Escolha o que quer cantar. Vai direto para a fila.' : 'Escolha o que quer ouvir. O pedido vai direto para quem está tocando.') : modo == 1 ? 'Escolha o que quer cantar e diga o código a quem está com o karaokê.' : 'Escolha o que quer ouvir e diga o código a quem está com o violão.';
   const n = new Map();
   for (const m of L) if (m.f & modo) n.set(m.g, (n.get(m.g) || 0) + 1);
   if (!n.has(gen)) gen = '';
@@ -110,7 +124,7 @@ $('modo').onclick = (e) => {
   if (!b) return;
   modo = +b.dataset.v;
   mais = 250;
-  history.replaceState(null, '', modo == 2 ? '?v=cifras' : location.pathname);
+  history.replaceState(null, '', location.pathname + busca());
   troca();
 };
 const mostrar = () => {
@@ -154,11 +168,99 @@ $('res').onclick = (e) => {
   $('dc-t').textContent = m.t;
   $('dc-a').textContent = m.a;
   $('cod').textContent = m.c;
-  $('dc-d').textContent = modo == 1 ? 'Diga este código para cantar.' : 'Diga este código a quem vai tocar.';
+  $('dc-d').textContent = SALA ? 'Código da música' : modo == 1 ? 'Diga este código para cantar.' : 'Diga este código a quem vai tocar.';
+  $('pede').hidden = !SALA;
+  $('nome').value = guarda('nome') || '';
+  $('vai').textContent = modo == 1 ? 'Quero cantar' : 'Pedir esta música';
+  $('vai').disabled = false;
+  $('pst').textContent = '';
+  escolhida = m;
   $('d-cod').showModal();
 };
+/* ---- pedir direto na sala (PeerJS) ---- */
+let escolhida = null,
+  vez = 0,
+  peer = null,
+  con = null;
+const guarda = (k, v) => {
+  try {
+    if (v === undefined) return localStorage.getItem('cifras-conv-' + k);
+    localStorage.setItem('cifras-conv-' + k, v);
+  } catch {
+    return null;
+  }
+};
+const novo = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const EU = guarda('eu') || novo();
+guarda('eu', EU);
+const peerLib = () =>
+  window.Peer
+    ? Promise.resolve()
+    : new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        s.onload = ok;
+        s.onerror = no;
+        document.head.append(s);
+      });
+let resposta = () => {};
+const ligar = () => {
+  if (con?.open) return;
+  con?.close();
+  if (!peer || peer.destroyed || peer.disconnected) {
+    peer?.destroy();
+    peer = new Peer();
+    peer.on('error', () => {}); /* a sala pode estar com a tela apagada: tenta de novo */
+  }
+  const p = peer,
+    f = () => {
+      con = p.connect('cifrasfaceis-sala-' + SALA, { reliable: true });
+      con?.on('data', (m) => m?.tipo == 'resposta' && resposta(m));
+    };
+  p.open ? f() : p.once('open', f);
+};
+$('pede').onsubmit = async (e) => {
+  e.preventDefault();
+  const m = escolhida,
+    nome = $('nome').value.trim(),
+    eu = ++vez,
+    pedido = { tipo: 'pedido', id: novo(), cod: m.c, modo, nome, de: EU },
+    diz = (t) => eu == vez && ($('pst').textContent = t);
+  if (modo == 1 && !nome) return diz('Escreva seu nome.'), $('nome').focus();
+  guarda('nome', nome);
+  $('vai').disabled = true;
+  diz('Enviando…');
+  let pronto = false;
+  resposta = (r) => {
+    if (r.id != pedido.id || pronto) return;
+    pronto = true;
+    if (eu == vez) $('vai').disabled = !r.nao;
+    diz(r.nao ? String(r.nao).slice(0, 120) : pedido.modo == 2 ? 'Pedido feito!' : r.pos ? `Está na fila! Você é o número ${r.pos | 0}.` : 'É a sua vez! Vá cantar.');
+  };
+  try {
+    await peerLib();
+  } catch {
+    $('vai').disabled = false;
+    return diz('Sem internet. Diga o código a quem está com o controle.');
+  }
+  /* insiste por 1 minuto: o mesmo pedido repetido não entra duas vezes */
+  for (let i = 0; i < 20 && !pronto && eu == vez; i++) {
+    if (con?.open) con.send(pedido);
+    else if (i % 3 == 0) ligar();
+    if (i == 5) diz('Ainda tentando…');
+    for (let k = 0; k < 10 && !pronto; k++) {
+      await new Promise((x) => setTimeout(x, 300));
+      if (con?.open && k < 9 && !pedido.foi) (pedido.foi = 1), con.send(pedido);
+    }
+  }
+  if (!pronto && eu == vez) {
+    $('vai').disabled = false;
+    diz('Não consegui falar com a sala. Diga o código a quem está com o controle.');
+  }
+};
+$('d-cod').onclose = () => vez++;
 $('b-qr').onclick = () => {
-  const u = location.origin + location.pathname + (modo == 2 ? '?v=cifras' : '');
+  const u = location.origin + location.pathname + busca();
   $('qr-l').textContent = u.replace(/^https?:\/\//, '');
   $('d-qr').showModal();
   const s = document.createElement('script');
