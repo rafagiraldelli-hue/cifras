@@ -119,8 +119,21 @@ main { padding: 4px var(--pad) 0; max-width: 760px; margin: 0 auto; }
 .busca { position: relative; }
 .busca svg { position: absolute; left: 14px; top: 15px; color: var(--mut); }
 .abas { display: flex; gap: 6px; margin: 12px 0 6px; overflow-x: auto; scrollbar-width: none; }
-.abas button { min-height: 38px; background: var(--soft); white-space: nowrap; }
+.abas button { flex: none; min-height: 38px; background: var(--soft); white-space: nowrap; }
 .abas [aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+#gen { margin-top: 0; }
+#gen[hidden] { display: none; }
+#gen button { min-height: 36px; padding: 0 13px; font-size: 14px; }
+#gen small { opacity: 0.65; margin-left: 5px; font-size: 12px; }
+.sub { font: 400 18px var(--sign); padding: 18px 2px 4px !important; display: block !important; border: 0 !important; }
+.lista .abre { display: block; width: 100%; background: none; color: inherit; text-align: left; padding: 0; min-height: 44px; border-radius: 8px; }
+.lista .fav { width: 44px; padding: 0; background: none; color: var(--mut); display: grid; place-items: center; }
+.lista .fav[aria-pressed='true'] { color: var(--gk); }
+.lista .fav[aria-pressed='true'] svg { fill: currentColor; }
+.lista li.m { grid-template-columns: 1fr auto auto; }
+.cab { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; }
+.cab b { flex: 1; font: 400 20px/1.15 var(--sign); }
+.cab[hidden] { display: none; }
 #info { color: var(--mut); font-size: 14px; margin: 8px 2px; }
 
 ul.lista { list-style: none; margin: 0; padding: 0; }
@@ -246,7 +259,9 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 </header>
 <main>
   <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar música ou artista" autocomplete="off" aria-label="Buscar música ou artista"></div>
-  <div class="abas" role="group" aria-label="Onde buscar"><button data-aba="cat" aria-pressed="true">Catálogo</button><button data-aba="pl" aria-pressed="false">Playlists</button><button data-aba="yt" aria-pressed="false">YouTube</button></div>
+  <div class="abas" role="group" aria-label="Onde buscar"><button data-aba="cat" aria-pressed="true">Catálogo</button><button data-aba="pl" aria-pressed="false">Repertórios</button><button data-aba="art" aria-pressed="false">Cantores</button><button data-aba="yt" aria-pressed="false">YouTube</button></div>
+  <div class="abas" id="gen" role="group" aria-label="Gênero"></div>
+  <div class="cab" id="cab" hidden><button class="ic" id="cab-x" aria-label="Voltar à lista"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="cab-t"></b><button class="solid" id="cab-tudo">Tocar tudo</button></div>
   <p id="info" role="status"></p>
   <ul class="lista" id="res"></ul>
   <div id="chave" hidden>
@@ -307,6 +322,18 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 
 <script>
 'use strict';
+/* classe:inicio */
+/* gêneros do catálogo, do maior para o menor; os muito pequenos entram num parecido */
+const PAR = { Soul: 'MPB', Funk: 'Pop', Folclore: 'MPB', 'Gospel/Religioso': 'Católica', Gospel: 'Católica' };
+const generoDe = (g) => PAR[g] || g || 'Outros';
+const contar = (L, f) => {
+  const m = new Map();
+  for (const c of L) m.set(f(c), (m.get(f(c)) || 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
+};
+const GRUPOS = ['Por estilo', 'Shows e lives', 'Missa'];
+const grupoDe = (nome) => (/^missa/i.test(nome) ? 'Missa' : / - |^studio bar|^ao vivo/i.test(nome) ? 'Shows e lives' : 'Por estilo');
+/* classe:fim */
 /* fila:inicio — a fila é só dado; estas funções não mexem na tela e são testadas em dev/testes/karaoke-video.test.mjs */
 const filaNova = () => ({ agora: null, fila: [], tocando: false, vol: 80, seek: null, direto: false });
 const porNaFila = (F, it, ja) => {
@@ -415,6 +442,8 @@ fetch('cifras.json')
     SONGS = d.songs || {};
     for (const [id, s] of Object.entries(d.songs || {})) if (s.ky?.length) CAT.push({ id: 's:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
     for (const [id, s] of Object.entries(d.kar || {})) if (s.ky?.length) CAT.push({ id: 'k:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
+    for (const c of CAT) c.gen = generoDe(c.genre);
+    ARTS = contar(CAT.filter((c) => c.artist), (c) => c.artist);
     for (const c of CAT) c.busca = norm(c.title + ' ' + c.artist + ' ' + c.genre);
     CAT.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
     const porId = new Map(CAT.map((c) => [c.id, c]));
@@ -422,34 +451,82 @@ fetch('cifras.json')
       .map((p) => ({ name: p.name, itens: (p.songs || []).map((x) => porId.get('s:' + x)).filter(Boolean) }))
       .filter((p) => p.itens.length)
       .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    chips();
     mostrar();
   })
   .catch(() => ($('info').textContent = 'Não consegui abrir o catálogo. Confira a internet e recarregue.'));
 
+const FAV = new Set(ls('kfav') || []);
+const CANT = ls('kcant') || {}; /* id: quantas vezes já tocou aqui */
+let gen = ls('kgen') || '',
+  dentro = null, /* repertório ou cantor aberto: {nome, itens} */
+  mais = 120;
+const CORA = '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.2C1.8 7 4.2 4.5 7 4.5c2 0 3.8 1.2 5 3 1.2-1.8 3-3 5-3 2.8 0 5.2 2.5 4 6.3-1.5 4.6-9 9.2-9 9.2z"/></svg>';
 const linha = (c, i) =>
-  `<li><div><div class="t">${esc(c.title)}</div><div class="a">${esc(c.artist)}${c.ky.length > 1 ? ` <b>${c.ky.length} versões</b>` : ''}</div></div><button class="por" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Fila</button></li>`;
-let VIS = [];
+  `<li class="m"><div><div class="t">${esc(c.title)}</div><div class="a">${esc(c.artist)}${c.ky.length > 1 ? ` <b>${c.ky.length} versões</b>` : ''}</div></div>${/^[sk]:/.test(c.id) ? `<button class="fav" data-fav="${i}" aria-pressed="${FAV.has(c.id)}" aria-label="Favorita: ${esc(c.title)}">${CORA}</button>` : '<span></span>'}<button class="por" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Fila</button></li>`;
+let VIS = [],
+  ARTS = [];
+const chips = () => {
+  const L = [['', 'Todas', CAT.length], ['*fav', 'Favoritas', CAT.filter((c) => FAV.has(c.id)).length], ['*cant', 'Já cantei', CAT.filter((c) => CANT[c.id]).length], ...contar(CAT, (c) => c.gen).map(([g, n]) => [g, g, n])];
+  if (gen && gen[0] != '*' && CAT.length && !L.some((x) => x[0] == gen)) gen = '';
+  $('gen').innerHTML = L.map(([v, t, n]) => `<button data-g="${esc(v)}" aria-pressed="${v == gen}">${esc(t)}<small>${n}</small></button>`).join('');
+};
+$('gen').onclick = (e) => {
+  const b = e.target.closest('[data-g]');
+  if (!b) return;
+  gen = b.dataset.g;
+  ls('kgen', gen);
+  mais = 120;
+  for (const x of $('gen').children) x.setAttribute('aria-pressed', x == b);
+  mostrar();
+};
+const abrirLista = (nome, itens) => {
+  dentro = { nome, itens };
+  mais = 120;
+  $('q').value = '';
+  mostrar();
+  scrollTo(0, 0);
+};
+$('cab-x').onclick = () => {
+  dentro = null;
+  mostrar();
+};
+$('cab-tudo').onclick = () => dentro && tocarTudo(dentro);
 const mostrar = () => {
-  const q = norm($('q').value.trim());
+  const q = norm($('q').value.trim()),
+    ws = q.split(/\s+/).filter(Boolean);
   $('chave').hidden = true;
-  if (aba == 'pl') {
-    const L = PL.filter((p) => !q || norm(p.name).includes(q));
-    $('info').textContent = L.length ? `${L.length} playlists com karaokê` : 'Nenhuma playlist com esse nome.';
-    $('res').className = 'lista pls';
-    $('res').innerHTML = L.map(
-      (p, i) => `<li><div><div class="t">${esc(p.name)}</div><div class="a">${p.itens.length} músicas com vídeo</div></div><button class="por" data-pl="${PL.indexOf(p)}">Tocar tudo</button></li>`,
-    ).join('');
-    return;
-  }
+  $('gen').hidden = aba != 'cat';
+  $('cab').hidden = !dentro;
   $('res').className = 'lista';
   if (aba == 'yt') return yt();
-  const ws = q.split(/\s+/).filter(Boolean);
-  VIS = ws.length
-    ? CAT.filter((c) => ws.every((w) => c.busca.includes(w))).sort((a, b) => (norm(b.title).startsWith(q) ? 1 : 0) - (norm(a.title).startsWith(q) ? 1 : 0))
-    : CAT;
-  $('info').textContent = CAT.length ? (ws.length ? `${VIS.length} no catálogo` : `${CAT.length} músicas no catálogo`) : 'Carregando…';
-  $('res').innerHTML = VIS.slice(0, 120).map(linha).join('') + (VIS.length > 120 ? '<li><div class="a">Digite mais para achar o resto.</div></li>' : '');
-  if (ws.length && !VIS.length) $('info').textContent = 'Não está no catálogo. Toque em YouTube para buscar lá.';
+  if (dentro) $('cab-t').textContent = dentro.nome;
+  else if (aba == 'pl') {
+    const L = PL.filter((p) => ws.every((w) => norm(p.name).includes(w)));
+    $('info').textContent = L.length ? `${L.length} repertórios. Toque no nome para ver as músicas.` : 'Nenhum repertório com esse nome.';
+    $('res').innerHTML = GRUPOS.map((g) => {
+      const P = L.filter((p) => grupoDe(p.name) == g);
+      return P.length
+        ? `<li class="sub">${g}</li>` +
+            P.map((p) => `<li><button class="abre" data-abre="${PL.indexOf(p)}"><div class="t">${esc(p.name)}</div><div class="a">${p.itens.length} músicas com vídeo</div></button><button class="por" data-pl="${PL.indexOf(p)}">Tocar tudo</button></li>`).join('')
+        : '';
+    }).join('');
+    return;
+  } else if (aba == 'art') {
+    const L = ARTS.map((x, i) => [...x, i]).filter(([n]) => ws.every((w) => norm(n).includes(w)));
+    $('info').textContent = L.length ? `${L.length} cantores e grupos, os com mais músicas primeiro.` : 'Nenhum cantor com esse nome.';
+    $('res').innerHTML = L.map(([n, k, i]) => `<li><button class="abre" data-art="${i}"><div class="t">${esc(n)}</div><div class="a">${k} ${k == 1 ? 'música' : 'músicas'}</div></button></li>`).join('');
+    return;
+  }
+  const base = dentro ? dentro.itens : gen == '*fav' ? CAT.filter((c) => FAV.has(c.id)) : gen == '*cant' ? CAT.filter((c) => CANT[c.id]).sort((a, b) => CANT[b.id] - CANT[a.id]) : gen ? CAT.filter((c) => c.gen == gen) : CAT;
+  VIS = ws.length ? base.filter((c) => ws.every((w) => c.busca.includes(w))).sort((a, b) => (norm(b.title).startsWith(q) ? 1 : 0) - (norm(a.title).startsWith(q) ? 1 : 0)) : base;
+  const onde = dentro ? 'nesta lista' : gen == '*fav' ? 'nas favoritas' : gen == '*cant' ? 'já cantadas' : gen ? 'em ' + gen : 'no catálogo';
+  $('info').textContent = !CAT.length ? 'Carregando…' : `${VIS.length} ${VIS.length == 1 ? 'música' : 'músicas'} ${onde}`;
+  $('res').innerHTML = VIS.slice(0, mais).map(linha).join('') + (VIS.length > mais ? '<li><button class="ghost" id="mais">Mostrar mais</button></li>' : '');
+  if (CAT.length && !VIS.length)
+    $('info').textContent = !ws.length
+      ? gen == '*fav' ? 'Toque no coração de uma música para guardar aqui.' : 'As músicas que tocarem neste celular aparecem aqui.'
+      : dentro || gen ? `Nada com esse nome ${onde}.` : 'Não está no catálogo. Toque em YouTube para buscar lá.';
 };
 let qt = 0;
 $('q').oninput = () => {
@@ -459,6 +536,8 @@ $('q').oninput = () => {
 for (const b of document.querySelectorAll('[data-aba]'))
   b.onclick = () => {
     aba = b.dataset.aba;
+    dentro = null;
+    mais = 120;
     for (const x of document.querySelectorAll('[data-aba]')) x.setAttribute('aria-pressed', x == b);
     mostrar();
   };
@@ -563,21 +642,43 @@ $('fp-x').onclick = () => ($('f-por').hidden = true);
 $('fp-quem').onkeydown = (e) => {
   if (e.key == 'Enter') confirmar(false);
 };
+const tocarTudo = (p) => {
+  for (const c of p.itens) F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cid: c.id, title: c.title, artist: c.artist, quem: '', ops: c.ky, op: 0 });
+  mudou();
+  toast(`${p.itens.length} músicas de ${p.nome} na fila.`);
+};
 $('res').onclick = (e) => {
-  const b = e.target.closest('.por');
+  const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.pl != null) {
-    const p = PL[+b.dataset.pl];
-    for (const c of p.itens) F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cid: c.id, title: c.title, artist: c.artist, quem: '', ops: c.ky, op: 0 });
-    mudou();
-    return toast(`${p.itens.length} músicas de ${p.name} na fila.`);
+  const D = b.dataset;
+  if (b.id == 'mais') {
+    mais += 200;
+    return mostrar();
   }
-  abrirPor(VIS[+b.dataset.i]);
+  if (D.fav != null) {
+    const id = VIS[+D.fav].id;
+    FAV.has(id) ? FAV.delete(id) : FAV.add(id);
+    ls('kfav', [...FAV]);
+    b.setAttribute('aria-pressed', FAV.has(id));
+    return chips();
+  }
+  if (D.abre != null) return abrirLista(PL[+D.abre].name, PL[+D.abre].itens);
+  if (D.art != null) return abrirLista(ARTS[+D.art][0], CAT.filter((c) => c.artist == ARTS[+D.art][0]));
+  if (D.pl != null) return tocarTudo({ nome: PL[+D.pl].name, itens: PL[+D.pl].itens });
+  if (D.i != null) abrirPor(VIS[+D.i]);
 };
 
 /* ---- palco e fila ---- */
+let contada = ls('kpos')?.key || '';
 const desenhar = () => {
   const a = F.agora;
+  /* conta em "Já cantei" quando a música passa de 30 s */
+  if (a?.cid && a.key != contada && pos.key == a.key && pos.pos > 30) {
+    contada = a.key;
+    CANT[a.cid] = (CANT[a.cid] || 0) + 1;
+    ls('kcant', CANT);
+    chips();
+  }
   $('ag-k').textContent = a ? (F.tocando ? 'Tocando agora' : 'Pausado') : 'Fila vazia';
   $('ag-t').textContent = a ? a.title : 'Escolha uma música';
   $('ag-q').textContent = a ? (a.quem ? a.quem + ' canta' : a.artist) : '';
