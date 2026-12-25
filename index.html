@@ -2031,36 +2031,148 @@ html {
   padding: max(12px, env(safe-area-inset-top)) clamp(14px, 4vw, 48px) max(10px, env(safe-area-inset-bottom));
   overflow: hidden;
 }
-#k-tvf {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  padding: 24px;
-  text-align: center;
-  background: color-mix(in oklab, var(--bg) 94%, transparent);
-}
-#k-tvf[hidden],
-#tvw[hidden] {
+#tvw[hidden],
+#tvs[hidden] {
   display: none;
 }
-#k-tvf p {
-  margin: 0;
-  max-width: 30em;
+#tvs {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: end center;
+  background: rgb(0 0 0 / 0.45);
 }
-#k-cod {
-  font: 400 48px/1 var(--sign);
-  width: 5ch;
+.tvs-box {
+  width: min(520px, 100%);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 22px 22px 0 0;
+  padding: 22px 20px max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 -10px 40px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 700px) {
+  #tvs {
+    place-items: center;
+  }
+  .tvs-box {
+    border-radius: 22px;
+  }
+}
+.tvs-box h2 {
+  font: 400 22px var(--sign);
+  margin: 0;
+}
+.tvs-box p {
+  margin: 0;
+  color: var(--mut);
+}
+#tvs-l {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+#tvs-l li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+}
+.tvs-go {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 12px;
+  align-items: center;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  min-height: 56px;
+}
+.tvs-go svg {
+  grid-row: span 2;
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.tvs-go span {
+  font-weight: 750;
+}
+.tvs-go small {
+  color: var(--mut);
+}
+.tvs-go.on {
+  background: var(--gk, var(--g));
+  color: var(--k);
+}
+.tvs-go.on small {
+  color: inherit;
+}
+.tvs-nome {
+  font-size: 14px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+#tvs-cod {
+  width: 7ch;
+  font: 400 22px var(--sign);
   text-align: center;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.1em;
+}
+#tvs-st:empty {
+  display: none;
+}
+#cast svg,
+#k-tv svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+#k-tv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#k-tv[hidden],
+#cast[hidden] {
+  display: none;
+}
+#cast.on {
+  color: var(--g);
+}
+#tvw-par {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 60px);
+  text-align: left;
+}
+#tvw-par > div:last-child {
+  display: grid;
+  gap: 10px;
+}
+#tvw-qr {
+  width: clamp(160px, 22vw, 300px);
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 12px;
   padding: 8px;
 }
-#k-tvst {
-  color: var(--mut);
-  min-height: 1.3em;
+#tvw-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#tvw-qr:empty {
+  display: none;
 }
 #k-tv.on {
   background: var(--gk);
@@ -2351,7 +2463,7 @@ html.kon body {
 <main id="main">
 <section id="none"><h2>Escolha uma música</h2><p class="so-artifact">Ou traga uma da internet no botão +.</p><p class="so-web">Ou peça uma nova no botão +.</p></section>
 <section id="song" hidden>
-<div class="top"><button class="ic" id="back" aria-label="Voltar ao caderno"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span><button id="more" aria-expanded="false" aria-controls="menu">Opções</button>
+<div class="top"><button class="ic" id="back" aria-label="Voltar ao caderno"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span><button class="ic" id="cast" hidden aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="20" r="1" fill="currentColor"/></svg></button><button id="more" aria-expanded="false" aria-controls="menu">Opções</button>
 <div id="plpick" hidden><p>Pôr nas playlists</p><div id="pp-list"></div><form id="pp-new" class="r" autocomplete="off"><input id="pp-name" maxlength="60" placeholder="Nova playlist" aria-label="Nome da nova playlist"><button class="solid">Criar</button></form></div>
 <div id="menu" hidden><button id="addpl">Pôr numa playlist</button><button id="adjust" class="so-artifact">Ajustar acordes na letra</button><button id="edit" class="so-artifact">Editar texto</button><button id="pedir-fix" class="so-web">Pedir correção</button><span id="yt"><a target="_blank" rel="noopener noreferrer" style="display:block">Ouvir no YouTube</a></span><span id="src"><a target="_blank" rel="noopener noreferrer" style="display:block"></a></span><button id="del" class="so-artifact">Excluir</button><button id="pedir-del" class="so-web">Pedir para excluir</button></div></div>
 <div id="hero"><h2 id="ti"></h2><p id="art"></p><a id="ouvir" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span></span></a><button id="kar2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>Karaokê</button><p id="tip" role="status"></p></div>
@@ -2415,12 +2527,11 @@ Letra da música aqui
 <div id="k-bar"><i></i></div>
 <div id="k-palco"><div id="k-ant" class="kl"></div><div id="k-cur" class="kl"></div><div id="k-prox" class="kl"></div>
 <div id="k-conta" hidden></div><div id="k-fim" hidden><p></p><button id="k-tocar">Tocar</button></div></div>
-<footer><span id="k-sec"></span><span id="k-ac"></span><span class="k-ctl"><span class="st" role="group" aria-label="Andamento"><button id="k-" aria-label="Mais devagar">−</button><output id="k-vel"></output><button id="k+" aria-label="Mais rápido">+</button></span><button id="k-pausa">Pausar</button><button id="k-tv" hidden>TV</button><button id="k-sair">Sair</button></span></footer>
+<footer><span id="k-sec"></span><span id="k-ac"></span><span class="k-ctl"><span class="st" role="group" aria-label="Andamento"><button id="k-" aria-label="Mais devagar">−</button><output id="k-vel"></output><button id="k+" aria-label="Mais rápido">+</button></span><button id="k-pausa">Pausar</button><button id="k-tv" hidden aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="20" r="1" fill="currentColor"/></svg><span>TV</span></button><button id="k-sair">Sair</button></span></footer>
 <p id="k-dica">Toque na letra para passar a linha. Segure para pausar.</p>
-<form id="k-tvf" hidden><p>Na TV, abra o navegador em <b>rafagiraldelli-hue.github.io/cifras/?tv</b> e digite aqui o código que aparecer.</p>
-<input id="k-cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Código da TV"><div class="r"><button type="button" id="k-tvx" class="ghost">Cancelar</button><button id="k-tvok">Conectar</button></div><p id="k-tvst" role="status"></p></form>
 </div>
-<div id="tvw" hidden><h1>Cifras fáceis</h1><p>No celular, abra uma cifra, toque em <b>Karaokê</b> e depois em <b>TV</b>. Digite este código:</p><b id="tvw-cod">····</b><p id="tvw-st" role="status">Preparando…</p></div>
+<div id="tvw" hidden><h1>Cifras TV</h1><div id="tvw-par"><div id="tvw-qr" aria-hidden="true"></div><div><p>Aponte a câmera do celular para o código ao lado.</p><p>Ou, no app, toque em <b>transmitir</b> e digite:</p><b id="tvw-cod">····</b></div></div><p id="tvw-st" role="status">Preparando…</p></div>
+<div id="tvs" hidden role="dialog" aria-modal="true" aria-labelledby="tvs-h"><div class="tvs-box"><h2 id="tvs-h">Transmitir para a TV</h2><ul id="tvs-l"></ul><p id="tvs-vazio">Na TV, abra o navegador em <b>rafagiraldelli-hue.github.io/cifras/tv</b> e aponte a câmera do celular para o QR code. Dica: fixe essa página na tela inicial da TV.</p><form id="tvs-f" class="r" autocomplete="off"><input id="tvs-cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Código" aria-label="Código da TV"><button class="solid">Conectar</button></form><p id="tvs-st" role="status"></p><div class="r"><button type="button" id="tvs-off" class="ghost" hidden>Desconectar</button><button type="button" id="tvs-fecha" class="ghost">Fechar</button></div></div></div>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 
 <script>
@@ -3800,7 +3911,7 @@ Letra da música aqui
     document.documentElement.classList.toggle('kon', !!on);
     removeEventListener('keydown', kTecla, true);
     $('kara').classList.toggle('remoto', !!(on && remoto));
-    $('k-tvf').hidden = true;
+    $('tvs').hidden = true;
     if (!on) kEnvia({ on: false });
     if (!on) {
       $('kara').hidden = true;
@@ -3852,24 +3963,34 @@ Letra da música aqui
     K.last = performance.now();
     K.raf = requestAnimationFrame(kTick);
   };
-  /* ---- "Abrir na TV": o navegador da TV mostra um código; o celular conecta e manda o estado do karaokê.
-     A conexão é direta (WebRTC) com o pareamento grátis do PeerJS. Só vai o id da música e o estado, nada pessoal. ---- */
+  /* ---- Transmitir para a TV: o navegador da TV abre /cifras/tv e fica esperando com um código fixo e um QR code.
+     O celular guarda as TVs; depois da primeira vez, um toque conecta. Conexão direta (WebRTC) com o pareamento
+     grátis do PeerJS. Só vai o id da música e o estado do karaokê, nada pessoal. ---- */
   const TVM = new URLSearchParams(location.search).has('tv');
   const PID = 'cifrasfaceis-tv-';
+  const CAST_OK = !TVM && (WEB || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
   let tvConn = null,
     tvPeer = null,
-    tvBeat = 0;
-  $('k-tv').hidden = !(WEB || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) || TVM;
-  const peerLib = () =>
-    window.Peer
+    tvBeat = 0,
+    tvCod = '';
+  const unpkg = (src, ok) =>
+    ok()
       ? Promise.resolve()
-      : new Promise((ok, no) => {
+      : new Promise((res, no) => {
           const x = document.createElement('script');
-          x.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-          x.onload = ok;
+          x.src = src;
+          x.onload = res;
           x.onerror = no;
           document.head.append(x);
         });
+  const peerLib = () => unpkg('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', () => !!window.Peer);
+  const tvLista = () => (Array.isArray(ls('tvs')) ? ls('tvs') : []).filter((x) => /^\d{4}$/.test(x?.cod));
+  const tvGuarda = (cod, nome) => {
+    const L = tvLista().filter((x) => x.cod != cod);
+    const velho = tvLista().find((x) => x.cod == cod);
+    L.unshift({ cod, nome: String(nome || velho?.nome || 'TV ' + cod).slice(0, 30), t: Date.now() });
+    ls('tvs', L.slice(0, 8));
+  };
   /* o estado que a TV precisa para mostrar o mesmo que o celular */
   function kEnvia(extra) {
     if (!tvConn?.open || TVM) return;
@@ -3891,66 +4012,131 @@ Letra da música aqui
     } catch {}
   }
   const tvLigada = (on) => {
-    $('k-tv').classList.toggle('on', on);
-    $('k-tv').textContent = on ? 'TV ligada' : 'TV';
+    for (const b of ['k-tv', 'cast']) {
+      $(b).classList.toggle('on', on);
+      $(b).setAttribute('aria-label', on ? 'TV conectada: toque para ver' : 'Transmitir para a TV');
+    }
     clearInterval(tvBeat);
     if (on) tvBeat = setInterval(() => !$('kara').hidden && kEnvia(), 1000);
   };
-  $('k-tv').onclick = () => {
-    if (tvConn?.open) {
-      kEnvia({ on: false });
-      tvConn.close();
-      tvConn = null;
-      tvLigada(false);
-      return toast('TV desligada.');
-    }
-    kPausa(true);
-    $('k-tvst').textContent = '';
-    $('k-tvf').hidden = false;
-    $('k-cod').value = '';
-    $('k-cod').focus();
-  };
-  $('k-tvx').onclick = () => ($('k-tvf').hidden = true);
-  $('k-tvf').onsubmit = async (e) => {
-    e.preventDefault();
-    const c = $('k-cod').value.replace(/\D/g, '');
-    if (c.length != 4) return ($('k-tvst').textContent = 'O código tem 4 números.');
-    $('k-tvst').textContent = 'Conectando…';
+  const tvConecta = async (cod) => {
+    $('tvs-st').textContent = 'Conectando…';
     try {
       await peerLib();
-      tvPeer = tvPeer && !tvPeer.destroyed ? tvPeer : new Peer();
-      const fazer = () => {
-        const cn = tvPeer.connect(PID + c, { reliable: true });
-        const t0 = setTimeout(() => !cn.open && ($('k-tvst').textContent = 'A TV não respondeu. Confira o código e se a TV está na página.'), 9000);
-        cn.on('open', () => {
-          clearTimeout(t0);
-          tvConn = cn;
-          tvLigada(true);
-          $('k-tvf').hidden = true;
-          kEnvia();
-          toast('TV conectada.');
-        });
-        cn.on('close', () => {
-          if (tvConn == cn) {
-            tvConn = null;
-            tvLigada(false);
-            toast('A TV desconectou. Espelhe a tela se precisar.');
-          }
-        });
-      };
-      tvPeer.open ? fazer() : tvPeer.once('open', fazer);
-      tvPeer.once('error', () => ($('k-tvst').textContent = 'Não consegui conectar. Confira a internet e o código.'));
     } catch {
-      $('k-tvst').textContent = 'Não consegui carregar a conexão. Confira a internet.';
+      return ($('tvs-st').textContent = 'Não consegui carregar a conexão. Confira a internet.');
+    }
+    if (tvConn) {
+      try {
+        tvConn.close();
+      } catch {}
+      tvConn = null;
+    }
+    tvPeer = tvPeer && !tvPeer.destroyed && !tvPeer.disconnected ? tvPeer : new Peer();
+    const fazer = () => {
+      const cn = tvPeer.connect(PID + cod, { reliable: true });
+      const t0 = setTimeout(() => {
+        if (!cn.open) $('tvs-st').textContent = 'A TV não respondeu. Ela precisa estar com a página Cifras TV aberta.';
+      }, 9000);
+      cn.on('open', () => {
+        clearTimeout(t0);
+        tvConn = cn;
+        tvCod = cod;
+        tvGuarda(cod);
+        tvLigada(true);
+        $('tvs').hidden = true;
+        kEnvia();
+        toast('Conectado: ' + (tvLista().find((x) => x.cod == cod)?.nome || 'TV') + '. Abra o Karaokê de uma música.');
+      });
+      cn.on('close', () => {
+        if (tvConn == cn) {
+          tvConn = null;
+          tvLigada(false);
+          toast('A TV desconectou.');
+        }
+      });
+    };
+    tvPeer.open ? fazer() : tvPeer.once('open', fazer);
+    tvPeer.once('error', (e) => {
+      $('tvs-st').textContent =
+        e?.type == 'peer-unavailable' ? 'Não achei essa TV. Confira se a página Cifras TV está aberta nela.' : 'Não consegui conectar. Confira a internet.';
+    });
+  };
+  const tvDesliga = () => {
+    kEnvia({ on: false });
+    try {
+      tvConn?.close();
+    } catch {}
+    tvConn = null;
+    tvLigada(false);
+  };
+  /* a janela de transmitir: as TVs guardadas, um toque conecta */
+  const tvAbrir = () => {
+    if (!$('kara').hidden) kPausa(true);
+    const L = tvLista();
+    $('tvs-l').innerHTML = L.length
+      ? L.map(
+          (x) => `<li><button type="button" class="tvs-go${tvConn?.open && tvCod == x.cod ? ' on' : ''}" data-cod="${esc(x.cod)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span>${esc(x.nome)}</span><small>${tvConn?.open && tvCod == x.cod ? 'Conectada' : 'Toque para conectar'}</small></button><input class="tvs-nome" data-cod="${esc(x.cod)}" value="${esc(x.nome)}" maxlength="30" aria-label="Nome desta TV"><button type="button" class="tvs-x ghost" data-cod="${esc(x.cod)}" aria-label="Esquecer ${esc(x.nome)}">Esquecer</button></li>`,
+        ).join('')
+      : '';
+    $('tvs-vazio').hidden = !!L.length;
+    $('tvs-off').hidden = !tvConn?.open;
+    $('tvs-st').textContent = '';
+    $('tvs-cod').value = '';
+    $('tvs').hidden = false;
+    $('tvs').querySelector('.tvs-go, #tvs-cod').focus();
+  };
+  $('cast').hidden = $('k-tv').hidden = !CAST_OK;
+  $('cast').onclick = $('k-tv').onclick = tvAbrir;
+  $('tvs-fecha').onclick = () => ($('tvs').hidden = true);
+  $('tvs-off').onclick = () => {
+    tvDesliga();
+    $('tvs').hidden = true;
+    toast('TV desligada.');
+  };
+  $('tvs').onclick = (e) => {
+    if (e.target == $('tvs')) return ($('tvs').hidden = true);
+    const g = e.target.closest('.tvs-go'),
+      x = e.target.closest('.tvs-x');
+    if (g) tvConecta(g.dataset.cod);
+    if (x) {
+      ls('tvs', tvLista().filter((y) => y.cod != x.dataset.cod));
+      if (tvCod == x.dataset.cod) tvDesliga();
+      tvAbrir();
     }
   };
-  /* lado da TV: espera o código, depois segue o celular. O que chega é tratado como dado: só id e números. */
+  $('tvs').onchange = (e) => {
+    const n = e.target.closest('.tvs-nome');
+    if (n && n.value.trim()) tvGuarda(n.dataset.cod, n.value.trim());
+  };
+  $('tvs').onkeydown = (e) => {
+    if (e.key == 'Escape') {
+      e.stopPropagation();
+      $('tvs').hidden = true;
+    }
+  };
+  $('tvs-f').onsubmit = (e) => {
+    e.preventDefault();
+    const c = $('tvs-cod').value.replace(/\D/g, '');
+    if (c.length != 4) return ($('tvs-st').textContent = 'O código tem 4 números.');
+    tvConecta(c);
+  };
+  /* veio do QR code da TV: guarda e conecta */
+  if (CAST_OK) {
+    const par = new URLSearchParams(location.search).get('par');
+    if (/^\d{4}$/.test(par || '')) {
+      history.replaceState(null, '', location.pathname);
+      tvGuarda(par);
+      setTimeout(() => tvConecta(par), 600);
+    }
+  }
+  /* lado da TV: espera o celular, depois segue o que ele manda. O que chega é tratado como dado: só id e números. */
   const tvRecebe = (m) => {
     if (!m || typeof m != 'object') return;
     if (!m.on) {
       if (!$('kara').hidden) kara(0);
       $('tvw').hidden = false;
-      $('tvw-st').textContent = 'Celular conectado. Abra o karaokê de uma música.';
+      $('tvw-st').textContent = 'Celular conectado. Abra o Karaokê de uma música.';
       return;
     }
     if (!byId(m.song)) return;
@@ -3978,6 +4164,7 @@ Letra da música aqui
     if (ii != K.i) kDraw();
   };
   const tvEspera = async () => {
+    document.title = 'Cifras TV';
     $('tvw').hidden = false;
     document.documentElement.classList.add('kon');
     awake(1);
@@ -3986,29 +4173,50 @@ Letra da música aqui
     } catch {
       return ($('tvw-st').textContent = 'Não consegui carregar a conexão. Confira a internet da TV e recarregue.');
     }
+    /* o código desta TV é fixo: o celular que já conectou uma vez acha de novo */
+    let c = ls('tvcod');
+    if (!/^\d{4}$/.test(c || '')) ls('tvcod', (c = String(Math.floor(1000 + Math.random() * 9000))));
+    let tenta = 0;
+    const qr = async (cod) => {
+      try {
+        await unpkg('https://unpkg.com/qrcode-generator@1.4.4/qrcode.js', () => !!window.qrcode);
+        const q = qrcode(0, 'M');
+        q.addData(location.origin + location.pathname.replace(/tv\/?$/, '') + '?par=' + cod);
+        q.make();
+        $('tvw-qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      } catch {
+        $('tvw-qr').hidden = true;
+      }
+    };
     const novo = () => {
-      const c = String(Math.floor(1000 + Math.random() * 9000));
       const p = new Peer(PID + c);
       p.on('open', () => {
+        tenta = 0;
         $('tvw-cod').textContent = c;
         $('tvw-st').textContent = 'Esperando o celular…';
+        qr(c);
       });
       p.on('connection', (cn) => {
-        cn.on('open', () => ($('tvw-st').textContent = 'Celular conectado. Abra o karaokê de uma música.'));
+        cn.on('open', () => {
+          $('tvw-st').textContent = 'Celular conectado. Abra o Karaokê de uma música.';
+        });
         cn.on('data', tvRecebe);
         cn.on('close', () => {
           if (!$('kara').hidden) kara(0);
           $('tvw').hidden = false;
-          $('tvw-st').textContent = 'O celular desconectou. Digite o código de novo.';
+          $('tvw-st').textContent = 'O celular desconectou. Esperando de novo…';
         });
       });
       p.on('error', (e) => {
         if (e?.type == 'unavailable-id') {
           p.destroy();
-          novo();
+          /* o código ainda está preso de uma abertura anterior: espera e tenta o mesmo; depois de um tempo, troca */
+          if (++tenta > 6) ls('tvcod', (c = String(Math.floor(1000 + Math.random() * 9000))));
+          $('tvw-st').textContent = 'Preparando…';
+          setTimeout(novo, 3000);
         } else $('tvw-st').textContent = 'Conexão instável. Se não voltar, recarregue a página.';
       });
-      p.on('disconnected', () => p.reconnect?.());
+      p.on('disconnected', () => !p.destroyed && p.reconnect?.());
     };
     novo();
   };
