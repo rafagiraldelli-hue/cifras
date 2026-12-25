@@ -134,6 +134,14 @@ h2 {
 .hd h1 {
   font-size: 40px;
 }
+.hd a.ic {
+  width: 52px;
+  height: 52px;
+  margin: 0 10px 0 auto;
+  border-radius: 99px;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
 #new {
   width: 52px;
   height: 52px;
@@ -2455,7 +2463,7 @@ html.kon body {
 </head><body><div id="app">
 
 <aside id="lib">
-<div><div class="hd"><h1>Cifras</h1><button id="new" class="solid ic" aria-label="Adicionar cifra" title="Adicionar cifra"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div><div class="hd"><h1>Cifras</h1><a class="ic so-web" href="catalogo.html?v=cifras&amp;qr" aria-label="QR do catálogo para os convidados" title="QR do catálogo para os convidados"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></a><button id="new" class="solid ic" aria-label="Adicionar cifra" title="Adicionar cifra"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <input id="q" type="search" placeholder="Buscar ou trazer uma música" aria-label="Buscar música ou artista no caderno ou na internet">
 <nav class="tabs" aria-label="Seções"><button id="tab-home" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></button><button id="tab-all" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Músicas</span></button><button id="tab-pl" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Playlists</span></button><button id="tab-af" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 19L16 9"/><path d="M4 16a8 8 0 0 1 16 0"/><circle cx="12" cy="19" r="1.4"/></svg><span>Afinador</span></button><a id="tab-kv" class="so-web" href="karaoke.html"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M10 9l5 2.5-5 2.5z"/></svg><span>Karaokê</span></a></nav>
 <div id="homev"></div>
@@ -2558,6 +2566,13 @@ Letra da música aqui
   /* no app web (GitHub) a ponte avisa: o que muda as cifras vira pedido */
   const WEB = !!window.claude?.web;
   if (WEB) document.documentElement.dataset.appweb = '';
+  /* código de cada música no catálogo dos convidados (só no app web): digitar o número acha a música */
+  let COD = {};
+  if (WEB)
+    fetch('codigos.json')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => (COD = d))
+      .catch(() => {});
   const ls = (k, v) => {
     try {
       if (v === undefined) return JSON.parse(localStorage.getItem('cifras-' + k));
@@ -3393,7 +3408,7 @@ Letra da música aqui
       .map((g) => `<option value="${esc(g)}">`)
       .join('');
     const k = norm($('q').value),
-      r = order().filter((s) => norm(s.title + ' ' + s.artist).includes(k));
+      r = order().filter((s) => norm(s.title + ' ' + s.artist).includes(k) || (k && COD['s:' + s.id] == k));
     tabs();
     let L0 = '';
     $('list').innerHTML = r

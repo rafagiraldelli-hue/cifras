@@ -285,6 +285,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 <header>
   <a class="ic" id="sair" href="./" aria-label="Voltar às cifras"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
   <h1 id="tit">Karaokê</h1>
+  <a class="ic" href="catalogo.html?qr" aria-label="QR do catálogo para os convidados"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></a>
   <button class="ic" id="cast" aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><small>TV</small></button>
   <div id="tela" hidden><button id="cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 </header>
@@ -577,7 +578,7 @@ const inicio = () => {
     `</div>${E.length > 8 ? `<button class="ghost largo" id="e-mais">${todosE ? 'Mostrar menos' : `Mais ${E.length - 8} estilos`}</button>` : ''}<h2>Cantores</h2><div class="cantores">` +
     ARTS.slice(0, 10).map(([n]) => `<button data-art="${esc(n)}">${esc(n)}</button>`).join('') +
     '<button class="solid" data-t="art">Ver todos</button></div>' +
-    '<a class="ghost ytl" href="catalogo.html"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg><span>Catálogo com códigos<small>Os convidados escolhem e te dizem o número</small></span></a>' +
+    '<a class="ghost ytl" href="catalogo.html?qr"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg><span>Catálogo para os convidados<small>Eles abrem pelo QR, escolhem e te dizem o código</small></span></a>' +
     '<button class="ghost ytl" data-t="yt"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg><span>Buscar no YouTube<small>Para música que não está aqui</small></span></button>';
 };
 $('ini').onclick = (e) => {

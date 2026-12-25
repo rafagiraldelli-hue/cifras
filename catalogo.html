@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Catálogo do karaokê</title>
-<meta name="description" content="Escolha a música e diga o código para cantar.">
+<title>Catálogo de músicas</title>
+<meta name="description" content="Escolha a música e diga o código.">
 <meta name="theme-color" content="#1e1610">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,6 +36,8 @@ button:active { transform: scale(0.96); }
 .topo { padding-top: max(22px, env(safe-area-inset-top)); }
 h1 { font: 400 30px/1.1 var(--sign); margin: 0; }
 .topo p { margin: 6px 0 0; color: var(--mut); }
+.modos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.modos button { min-height: 50px; font-size: 17px; }
 .linha { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
 .linha button { flex: none; }
 .fixo { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-block: 12px 8px; margin-top: 8px; }
@@ -60,7 +62,7 @@ dialog button { margin-top: 18px; width: 100%; background: var(--g); color: #211
 @media print {
   :root { color-scheme: light; --bg: #fff; }
   body { background: #fff; font-size: 11px; }
-  .fixo, #mais, .linha button, dialog { display: none !important; }
+  .fixo, .modos, #mais, .linha button, dialog { display: none !important; }
   .dentro { max-width: none; padding: 0; }
   #res { columns: 2; column-gap: 24px; }
   #res h2 { font-size: 13px; margin: 8px 0 0; break-after: avoid; }
@@ -70,7 +72,8 @@ dialog button { margin-top: 18px; width: 100%; background: var(--g); color: #211
 </style>
 </head>
 <body>
-<header class="dentro topo"><div class="linha"><h1>Catálogo do karaokê</h1><button id="b-qr">Mostrar QR</button></div><p>Escolha a música e diga o código a quem está com o controle.</p></header>
+<header class="dentro topo"><div class="linha"><h1>Catálogo de músicas</h1><button id="b-qr">Mostrar QR</button></div><p id="dica"></p>
+  <div class="modos" id="modo" role="group" aria-label="Catálogo"><button data-v="1">Karaokê</button><button data-v="2">Cifras</button></div></header>
 <div class="fixo"><div class="dentro">
   <input id="q" type="search" placeholder="Música, cantor ou código" autocomplete="off" aria-label="Buscar música, cantor ou código">
   <div class="rola" id="gen" role="group" aria-label="Estilo"></div>
@@ -80,7 +83,7 @@ dialog button { margin-top: 18px; width: 100%; background: var(--g); color: #211
   <div id="res"></div>
   <button id="mais" hidden>Mostrar mais</button>
 </main>
-<dialog id="d-cod" aria-labelledby="dc-t"><h2 id="dc-t"></h2><p id="dc-a"></p><div id="cod"></div><p>Diga este código para cantar.</p><form method="dialog"><button>Fechar</button></form></dialog>
+<dialog id="d-cod" aria-labelledby="dc-t"><h2 id="dc-t"></h2><p id="dc-a"></p><div id="cod"></div><p id="dc-d"></p><form method="dialog"><button>Fechar</button></form></dialog>
 <dialog id="d-qr" aria-labelledby="dq-t"><h2 id="dq-t">Abra no seu celular</h2><p>Aponte a câmera e escolha sua música.</p><div id="qr"></div><p id="qr-l"></p><form method="dialog"><button>Fechar</button></form></dialog>
 <script>
 'use strict';
@@ -90,10 +93,30 @@ const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,
 let L = [],
   gen = '',
   mais = 250;
+const U = new URLSearchParams(location.search);
+let modo = U.get('v') == 'cifras' ? 2 : 1;
+/* modo 1: para cantar no karaokê; modo 2: para o violão tocar */
+const troca = () => {
+  for (const b of $('modo').children) b.setAttribute('aria-pressed', b.dataset.v == modo);
+  $('dica').textContent = modo == 1 ? 'Escolha o que quer cantar e diga o código a quem está com o karaokê.' : 'Escolha o que quer ouvir e diga o código a quem está com o violão.';
+  const n = new Map();
+  for (const m of L) if (m.f & modo) n.set(m.g, (n.get(m.g) || 0) + 1);
+  if (!n.has(gen)) gen = '';
+  $('gen').innerHTML = [['', 'Todos'], ...[...n].sort((x, y) => y[1] - x[1]).map(([g]) => [g, g])].map(([v, t]) => `<button data-g="${esc(v)}" aria-pressed="${v == gen}">${esc(t)}</button>`).join('');
+  if (L.length) mostrar();
+};
+$('modo').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  modo = +b.dataset.v;
+  mais = 250;
+  history.replaceState(null, '', modo == 2 ? '?v=cifras' : location.pathname);
+  troca();
+};
 const mostrar = () => {
   const q = norm($('q').value.trim()),
     ws = q.split(/\s+/).filter(Boolean),
-    V = L.filter((m) => (!gen || m.g == gen) && (!ws.length || String(m.c) == q || ws.every((w) => m.b.includes(w))));
+    V = L.filter((m) => m.f & modo && (!gen || m.g == gen) && (!ws.length || String(m.c) == q || ws.every((w) => m.b.includes(w))));
   /* o código digitado inteiro vem primeiro */
   const i = V.findIndex((m) => String(m.c) == q);
   if (i > 0) V.unshift(V.splice(i, 1)[0]);
@@ -110,11 +133,8 @@ const mostrar = () => {
 fetch('catalogo.json')
   .then((r) => (r.ok ? r.json() : Promise.reject()))
   .then((d) => {
-    L = d.map(([c, t, a, g]) => ({ c, t, a, g, b: norm(t + ' ' + a) }));
-    const n = new Map();
-    for (const m of L) n.set(m.g, (n.get(m.g) || 0) + 1);
-    $('gen').innerHTML = [['', 'Todos'], ...[...n].sort((x, y) => y[1] - x[1]).map(([g]) => [g, g])].map(([v, t]) => `<button data-g="${esc(v)}" aria-pressed="${v == gen}">${esc(t)}</button>`).join('');
-    mostrar();
+    L = d.map(([c, t, a, g, f]) => ({ c, t, a, g, f, b: norm(t + ' ' + a) }));
+    troca();
   })
   .catch(() => ($('info').textContent = 'Não consegui abrir o catálogo. Confira a internet e recarregue.'));
 let t = 0;
@@ -134,25 +154,29 @@ $('res').onclick = (e) => {
   $('dc-t').textContent = m.t;
   $('dc-a').textContent = m.a;
   $('cod').textContent = m.c;
+  $('dc-d').textContent = modo == 1 ? 'Diga este código para cantar.' : 'Diga este código a quem vai tocar.';
   $('d-cod').showModal();
 };
 $('b-qr').onclick = () => {
-  const u = location.origin + location.pathname;
+  const u = location.origin + location.pathname + (modo == 2 ? '?v=cifras' : '');
   $('qr-l').textContent = u.replace(/^https?:\/\//, '');
   $('d-qr').showModal();
-  if ($('qr').firstChild) return;
   const s = document.createElement('script');
   s.src = 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js';
-  s.onload = () => {
+  const faz = () => {
     const q = qrcode(0, 'M');
     q.addData(u);
     q.make();
     $('qr').innerHTML = q.createSvgTag({ scalable: true, margin: 0 });
   };
+  if (window.qrcode) return faz();
+  s.onload = faz;
   s.onerror = () => ($('qr').hidden = true);
   document.head.append(s);
 };
 for (const d of document.querySelectorAll('dialog')) d.onclick = (e) => void (e.target == d && d.close());
+troca();
+if (U.has('qr')) $('b-qr').click();
 /* imprimir leva tudo o que está filtrado */
 addEventListener('beforeprint', () => ((mais = 1e9), mostrar()));
 addEventListener('afterprint', () => ((mais = 250), mostrar()));
