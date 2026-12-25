@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karaokê</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e1610">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+/* Karaokê com vídeos: o celular monta a fila e controla; a TV toca. Mesmo palco do app de cifras. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9e3d8, #1e1610);
+  --ink: light-dark(#271c14, #f3e6cf);
+  --mut: light-dark(#6c5c4d, #b5a089);
+  --line: light-dark(#cbbfac, #463629);
+  --soft: light-dark(#ddd4c5, #2c2118);
+  --card: light-dark(#f3eee6, #261c14);
+  --g: #ffd23f;
+  --gk: light-dark(#8a6a00, #ffd23f);
+  --k: #21170f;
+  --sign: 'Alfa Slab One', 'Mona Sans', serif;
+  --pad: clamp(16px, 4vw, 40px);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 450 16px/1.45 'Mona Sans', system-ui, sans-serif;
+  background:
+    radial-gradient(70% 40% at 50% -8%, rgb(255 214 140 / 0.2), transparent 70%),
+    var(--bg);
+  padding-bottom: 210px;
+}
+button, input { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-weight: 650;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+}
+button:active:not(:disabled) { transform: scale(0.93); transition-duration: 0.08s; }
+:focus-visible { outline: 3px solid var(--gk); outline-offset: 2px; }
+input {
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  width: 100%;
+}
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.solid { background: var(--g); color: var(--k); }
+.ghost { box-shadow: inset 0 0 0 1.5px var(--line); }
+.ic { width: 46px; padding: 0; display: inline-grid; place-items: center; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: max(10px, env(safe-area-inset-top)) var(--pad) 10px;
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+header h1 { font: 400 26px var(--sign); margin: 0 auto 0 4px; letter-spacing: 0.01em; }
+header a { color: inherit; height: 46px; border-radius: 99px; }
+#cast.on { color: var(--k); background: var(--g); }
+#cast small { font-size: 12px; font-weight: 700; margin-left: 4px; }
+#cast:has(small:not(:empty)) { width: auto; padding: 0 12px; }
+
+main { padding: 4px var(--pad) 0; max-width: 760px; margin: 0 auto; }
+#q { font-size: 18px; min-height: 52px; padding-left: 46px; background: var(--card) no-repeat 14px 50% / 20px; }
+.busca { position: relative; }
+.busca svg { position: absolute; left: 14px; top: 15px; color: var(--mut); }
+.abas { display: flex; gap: 6px; margin: 12px 0 6px; overflow-x: auto; scrollbar-width: none; }
+.abas button { min-height: 38px; background: var(--soft); white-space: nowrap; }
+.abas [aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+#info { color: var(--mut); font-size: 14px; margin: 8px 2px; }
+
+ul.lista { list-style: none; margin: 0; padding: 0; }
+.lista li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.lista .t { font-weight: 700; line-height: 1.25; }
+.lista .a { color: var(--mut); font-size: 14px; }
+.lista .a b { font-weight: 600; color: var(--gk); }
+.lista .por { background: var(--soft); padding: 0 14px; display: inline-flex; gap: 6px; align-items: center; }
+.lista .por svg { width: 18px; height: 18px; }
+.lista .por.ja { background: var(--g); color: var(--k); }
+.pls li { grid-template-columns: 1fr auto; }
+
+#chave { margin-top: 14px; padding: 16px; border-radius: 18px; background: var(--card); display: grid; gap: 10px; }
+#chave h2 { font: 400 20px var(--sign); margin: 0; }
+#chave ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+#chave p { margin: 0; color: var(--mut); }
+#chave a { color: var(--gk); font-weight: 650; }
+#chave .r { display: flex; gap: 8px; }
+
+/* o palco: o que toca agora e os controles, sempre à mão */
+#palco {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  color: #f3e6cf;
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgb(255 210 120 / 0.16), transparent 70%),
+    linear-gradient(180deg, #3b2b1f, #1b130d);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
+  padding: 12px var(--pad) max(12px, env(safe-area-inset-bottom));
+}
+#palco .top { display: flex; align-items: center; gap: 10px; }
+#agora { flex: 1; display: grid; text-align: left; padding: 0; min-height: 48px; border-radius: 12px; }
+#agora small { color: #d8c3a4; font-size: 13px; font-weight: 600; }
+#agora b { font: 400 19px/1.2 var(--sign); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#agora span { font-size: 14px; color: #e9d7bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nfila { min-height: 36px; background: rgb(255 255 255 / 0.1); font-size: 14px; white-space: nowrap; }
+#barra { height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.14); margin: 10px 0 4px; overflow: hidden; }
+#barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb13b, var(--g)); transition: width 1s linear; }
+#tempo { display: flex; justify-content: space-between; font-size: 12px; color: #cdb797; font-variant-numeric: tabular-nums; }
+.ctl { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
+.ctl .ic { width: 52px; height: 52px; background: rgb(255 255 255 / 0.08); }
+#tocar { width: 64px; height: 64px; background: var(--g); color: var(--k); }
+#tocar svg { width: 28px; height: 28px; fill: currentColor; stroke: none; }
+.vol { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: #cdb797; }
+.vol input { min-height: 0; padding: 0; border: 0; background: none; accent-color: var(--g); flex: 1; }
+.vol svg { width: 18px; height: 18px; }
+
+/* a fila, aberta por cima */
+.folha {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-items: end;
+  background: rgb(0 0 0 / 0.45);
+}
+.folha > div {
+  max-height: 86dvh;
+  overflow: auto;
+  background: var(--bg);
+  border-radius: 24px 24px 0 0;
+  padding: 18px var(--pad) max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 12px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+.folha h2 { font: 400 22px var(--sign); margin: 0; }
+.folha p { margin: 0; color: var(--mut); }
+.folha .r { display: flex; gap: 8px; flex-wrap: wrap; }
+#fila li { grid-template-columns: auto 1fr auto; touch-action: none; }
+#fila li.arr { opacity: 0.6; background: var(--soft); }
+#fila .pega { cursor: grab; color: var(--mut); width: 40px; padding: 0; touch-action: none; }
+#fila .x { width: 40px; padding: 0; color: var(--mut); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { min-height: 36px; background: var(--soft); font-size: 14px; }
+.chips [aria-pressed='true'] { background: var(--g); color: var(--k); }
+#tvs-l li button.go { grid-column: 1 / -1; justify-self: stretch; text-align: left; background: var(--soft); border-radius: 14px; min-height: 56px; }
+#tvs-l li button.go.on { background: var(--g); color: var(--k); }
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 230px;
+  transform: translate(-50%, 20px);
+  z-index: 30;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  max-width: 90vw;
+  text-align: center;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media (min-width: 900px) {
+  #palco { left: 50%; right: auto; transform: translateX(-50%); width: 760px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="ic" href="./" aria-label="Voltar às cifras"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1>Karaokê</h1>
+  <button class="ic" id="cast" aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><small></small></button>
+</header>
+<main>
+  <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar música ou artista" autocomplete="off" aria-label="Buscar música ou artista"></div>
+  <div class="abas" role="group" aria-label="Onde buscar"><button data-aba="cat" aria-pressed="true">Catálogo</button><button data-aba="pl" aria-pressed="false">Playlists</button><button data-aba="yt" aria-pressed="false">YouTube</button></div>
+  <p id="info" role="status"></p>
+  <ul class="lista" id="res"></ul>
+  <div id="chave" hidden>
+    <h2>Buscar no YouTube</h2>
+    <p>Para buscar qualquer música, cole aqui uma chave grátis do YouTube. Ela fica só neste celular. O catálogo funciona sem ela.</p>
+    <ol>
+      <li>Entre em <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer">YouTube Data API</a> com sua conta Google e toque em Ativar.</li>
+      <li>Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Credenciais</a>, Criar credenciais, Chave de API.</li>
+      <li>Em Restrições do aplicativo, escolha Sites e adicione <b>rafagiraldelli-hue.github.io/*</b>.</li>
+      <li>Copie a chave e cole abaixo.</li>
+    </ol>
+    <div class="r"><input id="key" autocomplete="off" placeholder="Chave do YouTube" aria-label="Chave do YouTube"><button class="solid" id="key-ok">Salvar</button></div>
+  </div>
+</main>
+
+<section id="palco" aria-label="Tocando agora">
+  <div class="top">
+    <button id="agora" aria-label="Ver a fila"><small id="ag-k">Fila vazia</small><b id="ag-t">Escolha uma música</b><span id="ag-q"></span></button>
+    <button id="nfila" aria-label="Ver a fila">Fila 0</button>
+  </div>
+  <div id="barra"><i></i></div>
+  <div id="tempo"><span id="t-pos">0:00</span><span id="t-dur">0:00</span></div>
+  <div class="ctl">
+    <button class="ic" id="volta" aria-label="Voltar 10 segundos"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button class="ic" id="tocar" aria-label="Tocar"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+    <button class="ic" id="pular" aria-label="Pular para a próxima"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg></button>
+  </div>
+  <label class="vol"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume da TV"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg></label>
+</section>
+
+<div class="folha" id="f-fila" hidden role="dialog" aria-modal="true" aria-labelledby="ff-h"><div>
+  <h2 id="ff-h">Fila</h2>
+  <p id="ff-vazia">Nada na fila. Busque uma música e toque em Pôr na fila.</p>
+  <ul class="lista" id="fila"></ul>
+  <div class="r"><button class="ghost" id="ff-limpa">Limpar a fila</button><button class="solid" id="ff-fecha">Fechar</button></div>
+</div></div>
+
+<div class="folha" id="f-por" hidden role="dialog" aria-modal="true" aria-labelledby="fp-h"><div>
+  <h2 id="fp-h"></h2>
+  <p id="fp-a"></p>
+  <div id="fp-tons" class="chips" role="group" aria-label="Versão"></div>
+  <label for="fp-quem">Quem canta (se quiser)</label>
+  <input id="fp-quem" maxlength="30" autocomplete="off" placeholder="Nome">
+  <div id="fp-nomes" class="chips"></div>
+  <div class="r"><button class="ghost" id="fp-x">Cancelar</button><button class="ghost" id="fp-ja">Tocar agora</button><button class="solid" id="fp-ok">Pôr na fila</button></div>
+</div></div>
+
+<div class="folha" id="f-tv" hidden role="dialog" aria-modal="true" aria-labelledby="ft-h"><div>
+  <h2 id="ft-h">Transmitir para a TV</h2>
+  <ul class="lista" id="tvs-l"></ul>
+  <p id="tvs-vazio">Na TV, abra o navegador em <b>rafagiraldelli-hue.github.io/cifras/tv</b> e digite aqui o código que aparecer. Dica: fixe essa página na tela inicial da TV.</p>
+  <form id="tvs-f" class="r" autocomplete="off"><input id="tvs-cod" inputmode="numeric" maxlength="4" placeholder="Código" aria-label="Código da TV" style="width:8ch;flex:none"><button class="solid">Conectar</button></form>
+  <p id="tvs-st" role="status"></p>
+  <div class="r"><button class="ghost" id="tvs-off" hidden>Desconectar</button><button class="ghost" id="tvs-fecha">Fechar</button></div>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* fila:inicio — a fila é só dado; estas funções não mexem na tela e são testadas em dev/testes/karaoke-video.test.mjs */
+const filaNova = () => ({ agora: null, fila: [], tocando: false, vol: 80, seek: null, direto: false });
+const porNaFila = (F, it, ja) => {
+  if (!F.agora) return { ...F, agora: it, tocando: true, direto: false };
+  if (ja) return { ...F, agora: it, fila: [F.agora, ...F.fila], tocando: true, direto: false };
+  return { ...F, fila: [...F.fila, it] };
+};
+const pular = (F) => ({ ...F, agora: F.fila[0] || null, fila: F.fila.slice(1), direto: false, tocando: F.fila.length ? true : false });
+const fimDe = (F, key) => (F.agora && F.agora.key == key ? pular(F) : F);
+/* o vídeo não toca fora do YouTube: tenta a próxima versão; sem outra, pula */
+const erroEm = (F, key) => {
+  if (!F.agora || F.agora.key != key) return { F, pulou: false };
+  if (F.agora.op + 1 < F.agora.ops.length) return { F: { ...F, agora: { ...F.agora, op: F.agora.op + 1 }, direto: true }, pulou: false };
+  return { F: pular(F), pulou: true };
+};
+const mover = (F, i, j) => {
+  const L = [...F.fila];
+  if (i < 0 || i >= L.length || j < 0 || j >= L.length) return F;
+  L.splice(j, 0, L.splice(i, 1)[0]);
+  return { ...F, fila: L };
+};
+const tirar = (F, i) => ({ ...F, fila: F.fila.filter((_, k) => k != i) });
+const paraTV = (F, t0) => ({
+  modo: 'video',
+  item: F.agora ? { key: F.agora.key, v: F.agora.ops[F.agora.op].v, title: F.agora.title, artist: F.agora.artist, quem: F.agora.quem } : null,
+  prox: F.fila.slice(0, 3).map((x) => ({ title: x.title, quem: x.quem })),
+  tocando: !!F.agora && F.tocando,
+  vol: F.vol,
+  seek: F.seek,
+  direto: F.direto,
+  t0: t0 || 0,
+});
+/* fila:fim */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ls = (k, v) => {
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem('cifras-' + k));
+    localStorage.setItem('cifras-' + k, JSON.stringify(v));
+  } catch {
+    return null;
+  }
+};
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const mmss = (s) => ((s = Math.max(0, Math.round(s || 0))), Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
+let tt = 0;
+const toast = (t) => {
+  $('toast').textContent = t;
+  $('toast').classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => $('toast').classList.remove('on'), 3200);
+};
+{
+  const tema = ls('ui')?.theme;
+  if (tema == 'light' || tema == 'dark') document.documentElement.dataset.theme = tema;
+}
+
+/* ---- catálogo: músicas do app com vídeo (ky) e as só de karaokê (kar) ---- */
+let CAT = [],
+  PL = [],
+  aba = 'cat',
+  F = Object.assign(filaNova(), ls('kfila') || {}),
+  pos = ls('kpos') || { key: '', pos: 0, dur: 0 };
+const salvar = () => ls('kfila', F);
+fetch('cifras.json')
+  .then((r) => r.json())
+  .then((d) => {
+    for (const [id, s] of Object.entries(d.songs || {})) if (s.ky?.length) CAT.push({ id: 's:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
+    for (const [id, s] of Object.entries(d.kar || {})) if (s.ky?.length) CAT.push({ id: 'k:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
+    for (const c of CAT) c.busca = norm(c.title + ' ' + c.artist + ' ' + c.genre);
+    CAT.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+    const porId = new Map(CAT.map((c) => [c.id, c]));
+    PL = Object.values(d.playlists || {})
+      .map((p) => ({ name: p.name, itens: (p.songs || []).map((x) => porId.get('s:' + x)).filter(Boolean) }))
+      .filter((p) => p.itens.length)
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    mostrar();
+  })
+  .catch(() => ($('info').textContent = 'Não consegui abrir o catálogo. Confira a internet e recarregue.'));
+
+const linha = (c, i) =>
+  `<li><div><div class="t">${esc(c.title)}</div><div class="a">${esc(c.artist)}${c.ky.length > 1 ? ` <b>${c.ky.length} versões</b>` : ''}</div></div><button class="por" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Fila</button></li>`;
+let VIS = [];
+const mostrar = () => {
+  const q = norm($('q').value.trim());
+  $('chave').hidden = true;
+  if (aba == 'pl') {
+    const L = PL.filter((p) => !q || norm(p.name).includes(q));
+    $('info').textContent = L.length ? `${L.length} playlists com karaokê` : 'Nenhuma playlist com esse nome.';
+    $('res').className = 'lista pls';
+    $('res').innerHTML = L.map(
+      (p, i) => `<li><div><div class="t">${esc(p.name)}</div><div class="a">${p.itens.length} músicas com vídeo</div></div><button class="por" data-pl="${PL.indexOf(p)}">Tocar tudo</button></li>`,
+    ).join('');
+    return;
+  }
+  $('res').className = 'lista';
+  if (aba == 'yt') return yt();
+  const ws = q.split(/\s+/).filter(Boolean);
+  VIS = ws.length
+    ? CAT.filter((c) => ws.every((w) => c.busca.includes(w))).sort((a, b) => (norm(b.title).startsWith(q) ? 1 : 0) - (norm(a.title).startsWith(q) ? 1 : 0))
+    : CAT;
+  $('info').textContent = CAT.length ? (ws.length ? `${VIS.length} no catálogo` : `${CAT.length} músicas no catálogo`) : 'Carregando…';
+  $('res').innerHTML = VIS.slice(0, 120).map(linha).join('') + (VIS.length > 120 ? '<li><div class="a">Digite mais para achar o resto.</div></li>' : '');
+  if (ws.length && !VIS.length) $('info').textContent = 'Não está no catálogo. Toque em YouTube para buscar lá.';
+};
+let qt = 0;
+$('q').oninput = () => {
+  clearTimeout(qt);
+  qt = setTimeout(mostrar, aba == 'yt' ? 600 : 120);
+};
+for (const b of document.querySelectorAll('[data-aba]'))
+  b.onclick = () => {
+    aba = b.dataset.aba;
+    for (const x of document.querySelectorAll('[data-aba]')) x.setAttribute('aria-pressed', x == b);
+    mostrar();
+  };
+
+/* ---- busca no YouTube: chave grátis do dono, só neste celular ---- */
+const decod = (s) => new DOMParser().parseFromString(String(s || ''), 'text/html').documentElement.textContent;
+let ytSeq = 0;
+const yt = async () => {
+  const k = ls('ytkey'),
+    q = $('q').value.trim();
+  if (!k) {
+    $('res').innerHTML = '';
+    $('info').textContent = '';
+    $('chave').hidden = false;
+    return;
+  }
+  if (!q) {
+    $('res').innerHTML = '';
+    return ($('info').textContent = 'Digite o nome da música para buscar no YouTube.');
+  }
+  const n = ++ytSeq;
+  $('info').textContent = 'Buscando no YouTube…';
+  try {
+    const u = new URL('https://www.googleapis.com/youtube/v3/search');
+    for (const [a, b] of Object.entries({ part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '15', regionCode: 'BR', relevanceLanguage: 'pt', q: q + ' karaokê', key: k }))
+      u.searchParams.set(a, b);
+    const r = await fetch(u),
+      j = await r.json();
+    if (n != ytSeq) return;
+    if (!r.ok) {
+      const motivo = j?.error?.errors?.[0]?.reason || '';
+      $('res').innerHTML = '';
+      if (/quota/i.test(motivo)) return ($('info').textContent = 'Acabaram as buscas de hoje no YouTube. Amanhã volta. O catálogo continua funcionando.');
+      $('info').innerHTML = 'A chave do YouTube não funcionou. <button class="ghost" id="key-de-novo">Trocar a chave</button>';
+      $('key-de-novo').onclick = () => (ls('ytkey', null), mostrar());
+      return;
+    }
+    VIS = (j.items || [])
+      .filter((x) => x.id?.videoId)
+      .map((x) => ({ id: 'y:' + x.id.videoId, title: decod(x.snippet?.title), artist: decod(x.snippet?.channelTitle), genre: '', ky: [{ v: x.id.videoId, n: '' }] }));
+    $('info').textContent = VIS.length ? 'Do YouTube. Vídeo que não tocar na TV é pulado sozinho.' : 'Nada no YouTube com esse nome.';
+    $('res').innerHTML = VIS.map(linha).join('');
+  } catch {
+    if (n == ytSeq) $('info').textContent = 'Sem internet para buscar no YouTube.';
+  }
+};
+$('key-ok').onclick = () => {
+  const k = $('key').value.trim();
+  if (!/^[\w-]{30,60}$/.test(k)) return toast('Essa chave parece incompleta. Copie de novo.');
+  ls('ytkey', k);
+  $('key').value = '';
+  toast('Chave salva neste celular.');
+  mostrar();
+};
+
+/* ---- pôr na fila: escolher a versão e quem canta ---- */
+let escolhido = null,
+  versao = 0;
+const nomes = () => (Array.isArray(ls('kquem')) ? ls('kquem') : []);
+const abrirPor = (c) => {
+  escolhido = c;
+  versao = 0;
+  $('fp-h').textContent = c.title;
+  $('fp-a').textContent = c.artist;
+  $('fp-tons').innerHTML =
+    c.ky.length > 1 ? c.ky.map((x, i) => `<button data-v="${i}" aria-pressed="${i == 0}">${esc(x.n || (i ? 'Versão ' + (i + 1) : 'Original'))}</button>`).join('') : '';
+  $('fp-quem').value = '';
+  $('fp-nomes').innerHTML = nomes()
+    .map((n) => `<button data-n="${esc(n)}">${esc(n)}</button>`)
+    .join('');
+  $('f-por').hidden = false;
+  $('fp-quem').focus();
+};
+$('fp-tons').onclick = (e) => {
+  const b = e.target.closest('[data-v]');
+  if (!b) return;
+  versao = +b.dataset.v;
+  for (const x of $('fp-tons').children) x.setAttribute('aria-pressed', x == b);
+};
+$('fp-nomes').onclick = (e) => {
+  const b = e.target.closest('[data-n]');
+  if (b) $('fp-quem').value = b.dataset.n;
+};
+const confirmar = (ja) => {
+  const c = escolhido,
+    quem = $('fp-quem').value.trim().slice(0, 30);
+  if (!c) return;
+  if (quem) ls('kquem', [quem, ...nomes().filter((n) => n != quem)].slice(0, 12));
+  /* a versão escolhida primeiro; as outras ficam de reserva se o vídeo não tocar */
+  const ops = [c.ky[versao], ...c.ky.filter((_, i) => i != versao)];
+  const it = { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: c.title, artist: c.artist, quem, ops, op: 0 };
+  const tinha = !!F.agora;
+  F = porNaFila(F, it, ja);
+  $('f-por').hidden = true;
+  mudou();
+  toast(ja || !tinha ? 'Tocando agora: ' + c.title : 'Na fila: ' + c.title + ' (' + F.fila.length + 'ª)');
+  if (!tv?.open) toast('Na fila. Conecte a TV no botão do topo.');
+};
+$('fp-ok').onclick = () => confirmar(false);
+$('fp-ja').onclick = () => confirmar(true);
+$('fp-x').onclick = () => ($('f-por').hidden = true);
+$('fp-quem').onkeydown = (e) => {
+  if (e.key == 'Enter') confirmar(false);
+};
+$('res').onclick = (e) => {
+  const b = e.target.closest('.por');
+  if (!b) return;
+  if (b.dataset.pl != null) {
+    const p = PL[+b.dataset.pl];
+    for (const c of p.itens) F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: c.title, artist: c.artist, quem: '', ops: c.ky, op: 0 });
+    mudou();
+    return toast(`${p.itens.length} músicas de ${p.name} na fila.`);
+  }
+  abrirPor(VIS[+b.dataset.i]);
+};
+
+/* ---- palco e fila ---- */
+const desenhar = () => {
+  const a = F.agora;
+  $('ag-k').textContent = a ? (F.tocando ? 'Tocando agora' : 'Pausado') : 'Fila vazia';
+  $('ag-t').textContent = a ? a.title : 'Escolha uma música';
+  $('ag-q').textContent = a ? (a.quem ? a.quem + ' canta' : a.artist) : '';
+  $('nfila').textContent = 'Fila ' + F.fila.length;
+  $('tocar').setAttribute('aria-label', F.tocando ? 'Pausar' : 'Tocar');
+  $('tocar').innerHTML = F.tocando ? '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
+  $('vol').value = F.vol;
+  const p = a && pos.key == a.key ? pos : { pos: 0, dur: 0 };
+  $('barra').firstElementChild.style.width = p.dur ? (100 * p.pos) / p.dur + '%' : '0';
+  $('t-pos').textContent = mmss(p.pos);
+  $('t-dur').textContent = mmss(p.dur);
+  $('ff-vazia').hidden = !!F.fila.length;
+  $('fila').innerHTML = F.fila
+    .map(
+      (x, i) =>
+        `<li data-i="${i}"><button class="pega" aria-label="Arrastar ${esc(x.title)}"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></button><div><div class="t">${i + 1}. ${esc(x.title)}</div><div class="a">${esc(x.quem ? x.quem + ' canta' : x.artist)}</div></div><button class="x" data-x="${i}" aria-label="Tirar ${esc(x.title)} da fila"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`,
+    )
+    .join('');
+};
+const mudou = () => {
+  salvar();
+  desenhar();
+  envia();
+};
+$('tocar').onclick = () => {
+  if (!F.agora) return F.fila.length ? ((F = pular(F)), mudou()) : toast('A fila está vazia.');
+  F = { ...F, tocando: !F.tocando };
+  mudou();
+};
+$('pular').onclick = () => {
+  if (!F.agora) return;
+  F = pular(F);
+  mudou();
+};
+$('volta').onclick = () => {
+  F = { ...F, seek: { seq: (F.seek?.seq || 0) + 1, rel: -10 } };
+  mudou();
+};
+let vt = 0;
+$('vol').oninput = () => {
+  F = { ...F, vol: +$('vol').value };
+  clearTimeout(vt);
+  vt = setTimeout(mudou, 120);
+};
+$('agora').onclick = $('nfila').onclick = () => (($('f-fila').hidden = false), desenhar());
+$('ff-fecha').onclick = () => ($('f-fila').hidden = true);
+$('ff-limpa').onclick = () => {
+  F = { ...F, fila: [] };
+  mudou();
+};
+$('fila').onclick = (e) => {
+  const x = e.target.closest('[data-x]');
+  if (x) {
+    F = tirar(F, +x.dataset.x);
+    mudou();
+  }
+};
+/* arrastar pela alça para mudar a ordem */
+$('fila').onpointerdown = (e) => {
+  const h = e.target.closest('.pega');
+  if (!h) return;
+  e.preventDefault();
+  const li = h.closest('li');
+  let de = +li.dataset.i,
+    para = de;
+  li.classList.add('arr');
+  h.setPointerCapture(e.pointerId);
+  h.onpointermove = (m) => {
+    const alvo = document.elementFromPoint(m.clientX, m.clientY)?.closest('#fila li');
+    if (alvo && alvo != li) {
+      const j = +alvo.dataset.i;
+      alvo.parentNode.insertBefore(li, j > para ? alvo.nextSibling : alvo);
+      para = j;
+      [...$('fila').children].forEach((x, k) => (x.dataset.i = k));
+    }
+  };
+  h.onpointerup = h.onpointercancel = () => {
+    h.onpointermove = h.onpointerup = h.onpointercancel = null;
+    F = mover(F, de, para);
+    mudou();
+  };
+};
+for (const f of ['f-fila', 'f-por', 'f-tv']) {
+  /* com chaves: um onclick que devolve false cancela o clique (e o envio do formulário) */
+  $(f).onclick = (e) => {
+    if (e.target == $(f)) $(f).hidden = true;
+  };
+  $(f).onkeydown = (e) => {
+    if (e.key == 'Escape') $(f).hidden = true;
+  };
+}
+
+/* ---- TV: a mesma conexão do botão transmitir do app de cifras (PeerJS, código da TV) ---- */
+const PID = 'cifrasfaceis-tv-';
+let tv = null,
+  peer = null,
+  tvCod = '',
+  beat = 0,
+  volta = 0;
+const tvLista = () => (Array.isArray(ls('tvs')) ? ls('tvs') : []).filter((x) => /^\d{4}$/.test(x?.cod));
+const tvGuarda = (cod) => {
+  const v = tvLista().find((x) => x.cod == cod);
+  ls('tvs', [{ cod, nome: v?.nome || 'TV ' + cod, t: Date.now() }, ...tvLista().filter((x) => x.cod != cod)].slice(0, 8));
+};
+const peerLib = () =>
+  window.Peer
+    ? Promise.resolve()
+    : new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        s.onload = ok;
+        s.onerror = no;
+        document.head.append(s);
+      });
+function envia() {
+  if (!tv?.open) return;
+  try {
+    tv.send(paraTV(F, F.agora && pos.key == F.agora.key ? Math.max(0, pos.pos - 2) : 0));
+  } catch {}
+}
+const ligada = (on) => {
+  $('cast').classList.toggle('on', on);
+  $('cast').querySelector('small').textContent = on ? (tvLista().find((x) => x.cod == tvCod)?.nome || 'TV') : '';
+  clearInterval(beat);
+  if (on) beat = setInterval(envia, 3000);
+};
+const doTV = (m) => {
+  if (!m || typeof m != 'object' || !F.agora) return;
+  if (m.ev == 'estado' && m.key == F.agora.key) {
+    pos = { key: m.key, pos: +m.pos || 0, dur: +m.dur || 0 };
+    ls('kpos', pos);
+    desenhar();
+  } else if (m.ev == 'fim') {
+    F = fimDe(F, m.key);
+    mudou();
+  } else if (m.ev == 'erro') {
+    const r = erroEm(F, m.key);
+    F = r.F;
+    if (r.pulou) toast('Esse vídeo não toca fora do YouTube. Pulei para a próxima.');
+    mudou();
+  } else if (m.ev == 'mudo') toast('Na TV, aperte OK no controle para ligar o som.');
+};
+const conectar = async (cod, quieto) => {
+  if (!quieto) $('tvs-st').textContent = 'Conectando…';
+  try {
+    await peerLib();
+  } catch {
+    return quieto || ($('tvs-st').textContent = 'Não consegui carregar a conexão. Confira a internet.');
+  }
+  if (tv?.open && tvCod == cod) return ($('f-tv').hidden = true);
+  /* trocar de TV ou reconectar: começa uma conexão nova do zero */
+  if (tv || peer?.disconnected) {
+    try {
+      tv?.close();
+      peer?.destroy();
+    } catch {}
+    tv = peer = null;
+    ligada(false);
+  }
+  peer = peer && !peer.destroyed ? peer : new Peer();
+  const fazer = () => {
+    const cn = peer.connect(PID + cod, { reliable: true });
+    const t0 = setTimeout(() => !cn.open && !quieto && ($('tvs-st').textContent = 'A TV não respondeu. Ela precisa estar com a página Cifras TV aberta.'), 9000);
+    cn.on('open', () => {
+      clearTimeout(t0);
+      /* duas tentativas abriram: fica só a primeira */
+      if (tv?.open && tv != cn) return cn.close();
+      clearInterval(volta);
+      tv = cn;
+      tvCod = cod;
+      tvGuarda(cod);
+      ligada(true);
+      $('f-tv').hidden = true;
+      envia();
+      toast('TV conectada.');
+    });
+    cn.on('data', doTV);
+    cn.on('close', () => {
+      if (tv == cn) {
+        tv = null;
+        ligada(false);
+        toast('A TV desconectou. Tentando de novo…');
+        /* a TV recarregou ou o Wi-Fi piscou: tenta voltar sozinho por 2 minutos; a música continua de onde parou */
+        let n = 0;
+        clearInterval(volta);
+        volta = setInterval(() => {
+          if (tv?.open || ++n > 24) return clearInterval(volta);
+          conectar(cod, true);
+        }, 5000);
+      }
+    });
+  };
+  peer.open ? fazer() : peer.once('open', fazer);
+  peer.once('error', (e) => quieto || ($('tvs-st').textContent = e?.type == 'peer-unavailable' ? 'Não achei essa TV. Confira se a página Cifras TV está aberta nela.' : 'Não consegui conectar. Confira a internet.'));
+};
+$('cast').onclick = () => {
+  const L = tvLista();
+  $('tvs-l').innerHTML = L.map(
+    (x) => `<li><button class="go${tv?.open && tvCod == x.cod ? ' on' : ''}" data-cod="${esc(x.cod)}"><b>${esc(x.nome)}</b><br><small>${tv?.open && tvCod == x.cod ? 'Conectada' : 'Toque para conectar'}</small></button></li>`,
+  ).join('');
+  $('tvs-vazio').hidden = !!L.length;
+  $('tvs-off').hidden = !tv?.open;
+  $('tvs-st').textContent = '';
+  $('f-tv').hidden = false;
+};
+$('tvs-l').onclick = (e) => {
+  const b = e.target.closest('[data-cod]');
+  if (b) conectar(b.dataset.cod);
+};
+$('tvs-f').onsubmit = (e) => {
+  e.preventDefault();
+  const c = $('tvs-cod').value.replace(/\D/g, '');
+  if (c.length != 4) return ($('tvs-st').textContent = 'O código tem 4 números.');
+  conectar(c);
+};
+$('tvs-fecha').onclick = () => ($('f-tv').hidden = true);
+$('tvs-off').onclick = () => {
+  clearInterval(volta);
+  try {
+    tv?.send({ modo: 'video', sair: true });
+    tv?.close();
+  } catch {}
+  tv = null;
+  ligada(false);
+  $('f-tv').hidden = true;
+};
+/* abre e já tenta a última TV usada, sem barulho se ela estiver desligada */
+{
+  const ult = tvLista()[0];
+  if (ult && Date.now() - (ult.t || 0) < 12 * 3600e3) conectar(ult.cod, true);
+}
+desenhar();
+</script>
+</body>
+</html>
