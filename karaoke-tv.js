@@ -17,11 +17,18 @@
   font-size:clamp(14px,1.5vw,24px);line-height:1.35;transition:opacity .6s}
 #kvt-px.some{opacity:0}
 #kvt-px b{display:block;font:400 clamp(14px,1.4vw,22px) 'Alfa Slab One',serif;color:#ffd24a;margin-bottom:.4vh}
-#kvt-som{position:absolute;left:50%;bottom:8vh;transform:translateX(-50%);padding:2vh 3vw;border-radius:18px;background:#ffd24a;color:#1a120c;
+#kvt-som{position:absolute;left:50%;top:8vh;transform:translateX(-50%);padding:2vh 3vw;border-radius:18px;background:#ffd24a;color:#1a120c;
   font:700 clamp(20px,2.4vw,38px) 'Mona Sans',sans-serif;box-shadow:0 10px 40px rgb(0 0 0/.5)}
 #kvt-msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:6vw;gap:2vh;
   background:linear-gradient(180deg,#3a2a1e,#1a120c);font-size:clamp(22px,3vw,46px)}
 #kvt-msg b{font:400 clamp(34px,5vw,80px) 'Alfa Slab One',serif;color:#ffd24a}
+/* letra por cima dos playbacks que não a mostram: a linha da vez enche de amarelo, a próxima embaixo */
+#kvt-lt{position:absolute;left:0;right:0;bottom:0;padding:6vh 4vw 5vh;text-align:center;pointer-events:none;
+  background:linear-gradient(transparent,rgb(0 0 0/.72) 45%)}
+#kvt-l1{display:inline-block;font:800 clamp(28px,4.2vw,70px)/1.2 'Mona Sans',sans-serif;color:transparent;
+  background:linear-gradient(90deg,#ffd24a var(--p,0%),#fff var(--p,0%));-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 2px 4px rgb(0 0 0/.9))}
+#kvt-l2{margin-top:1vh;font:600 clamp(20px,2.8vw,46px)/1.2 'Mona Sans',sans-serif;color:#fff;opacity:.72;filter:drop-shadow(0 2px 4px #000)}
 @media (prefers-reduced-motion:reduce){#kvt-px{transition:none}}`;
   const el = (h) => {
     const d = document.createElement('div');
@@ -34,6 +41,7 @@
     if (raiz) return;
     document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
     raiz = el(`<div id="kvt" hidden><div id="kvt-p"><div id="kvt-yt"></div></div>
+<div id="kvt-lt" hidden><div id="kvt-l1"></div><div id="kvt-l2"></div></div>
 <div id="kvt-px" class="some"><b>A seguir</b><div id="kvt-pxl"></div></div>
 <div id="kvt-in" hidden><small>Agora</small><div id="kvt-quem"></div><div id="kvt-mus"></div><div id="kvt-art"></div><div id="kvt-n"></div></div>
 <div id="kvt-msg" hidden><b>Karaokê</b><div id="kvt-msgt"></div></div>
@@ -70,6 +78,28 @@
       s.onerror = () => msg('Não consegui carregar o YouTube. Confira a internet da TV.');
       document.head.append(s);
     });
+    const letra = () => {
+      requestAnimationFrame(letra);
+      const L = estado.item?.letra,
+        caixa = $k('kvt-lt');
+      if (!L || !carregado || !P?.getCurrentTime || !$k('kvt-in').hidden) return (caixa.hidden = true);
+      const t = P.getCurrentTime() + (estado.aj || 0);
+      let j = -1;
+      for (let i = 0; i < L.t.length; i++) if (L.t[i] != null && L.t[i] <= t + 0.25) j = i;
+      /* antes da primeira linha, mostra só a que vem; depois da última, some */
+      const ultima = j == L.l.length - 1 && t - L.t[j] > 8;
+      caixa.hidden = ultima || (j < 0 && L.t[0] - t > 6);
+      if (caixa.hidden) return;
+      const l1 = j < 0 ? '' : L.l[j],
+        l2 = L.l[j + 1] || '';
+      if ($k('kvt-l1').textContent != l1) $k('kvt-l1').textContent = l1;
+      if ($k('kvt-l2').textContent != l2) $k('kvt-l2').textContent = l2;
+      /* a linha é cantada num pedaço do tempo até a próxima: estima pelo tamanho */
+      const ini = L.t[j] ?? 0,
+        fim = Math.min(L.t[j + 1] ?? ini + 5, ini + l1.length * 0.085 + 0.9);
+      $k('kvt-l1').style.setProperty('--p', j < 0 ? '0%' : Math.max(0, Math.min(100, ((t - ini) / Math.max(0.3, fim - ini)) * 100)).toFixed(1) + '%');
+    };
+    requestAnimationFrame(letra);
     clearInterval(beat);
     beat = setInterval(() => {
       if (!P?.getCurrentTime || !carregado) return;
@@ -80,6 +110,13 @@
       const mostra = (pos < 8 || (dur && dur - pos < 30)) && estado.prox?.length;
       $k('kvt-px').classList.toggle('some', !mostra);
     }, 1000);
+  };
+  /* só textos e números, com limite: tudo isso vem de fora */
+  const limpaLetra = (L) => {
+    if (!L || !Array.isArray(L.l) || !Array.isArray(L.t)) return null;
+    const l = L.l.slice(0, 400).map((x) => String(x ?? '').slice(0, 200)),
+      t = L.t.slice(0, 400).map((x) => (Number.isFinite(+x) && x !== null ? +x : null));
+    return l.length && l.length == t.length ? { l, t } : null;
   };
   const msg = (t) => {
     $k('kvt-msgt').textContent = t;
@@ -165,7 +202,8 @@
     await pronto;
     const antes = estado;
     estado = {
-      item: m.item && typeof m.item == 'object' ? { key: String(m.item.key), v: String(m.item.v || ''), title: String(m.item.title || ''), artist: String(m.item.artist || ''), quem: String(m.item.quem || '') } : null,
+      item: m.item && typeof m.item == 'object' ? { key: String(m.item.key), v: String(m.item.v || ''), title: String(m.item.title || ''), artist: String(m.item.artist || ''), quem: String(m.item.quem || ''), letra: limpaLetra(m.item.letra) } : null,
+      aj: Math.max(-15, Math.min(15, +m.aj || 0)),
       prox: Array.isArray(m.prox) ? m.prox.slice(0, 3).map((x) => ({ title: String(x?.title || ''), quem: String(x?.quem || '') })) : [],
       tocando: !!m.tocando,
       vol: Math.max(0, Math.min(100, +m.vol || 0)),

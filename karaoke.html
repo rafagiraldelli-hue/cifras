@@ -81,6 +81,10 @@ header {
 header { flex-wrap: wrap; }
 header h1 { font: 400 26px var(--sign); margin: 0 auto 0 4px; letter-spacing: 0.01em; }
 /* sem TV, o vídeo toca aqui mesmo, no topo, e a fila continua embaixo */
+#aj { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 14px; }
+#aj span { opacity: 0.7; }
+#aj b { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+#aj button { min-height: 36px; padding: 0 14px; font-size: 13px; border-radius: 999px; background: rgb(255 255 255 / 0.09); }
 #tela { position: relative; flex: 1 0 100%; aspect-ratio: 16 / 9; max-height: 42dvh; margin-top: 6px; border-radius: 16px; overflow: hidden; background: #000; }
 #tela #kvt { position: absolute; inset: 0; z-index: 1; }
 #tela #kvt-in { padding: 4%; gap: 2px; }
@@ -91,8 +95,13 @@ header h1 { font: 400 26px var(--sign); margin: 0 auto 0 4px; letter-spacing: 0.
 #tela #kvt-n { font-size: clamp(30px, 10vw, 56px); margin-top: 4px; }
 #tela #kvt-px { font-size: 12px; max-width: 60%; padding: 6px 10px; border-radius: 10px; }
 #tela #kvt-px b { font-size: 12px; }
-#tela #kvt-som { font-size: 15px; padding: 10px 16px; bottom: 12px; white-space: nowrap; }
+#tela #kvt-som { font-size: 15px; padding: 10px 16px; top: 12px; white-space: nowrap; }
 #tela #kvt-msg { font-size: 16px; }
+#tela #kvt-lt { padding: 18px 10px 10px; }
+#tela #kvt-l1 { font-size: 17px; }
+#tela #kvt-l2 { font-size: 13px; margin-top: 2px; }
+#tela:fullscreen #kvt-l1 { font-size: clamp(24px, 5vw, 64px); }
+#tela:fullscreen #kvt-l2 { font-size: clamp(16px, 3vw, 40px); }
 #tela #kvt-msg b { font-size: 24px; }
 #cheia { position: absolute; right: 8px; bottom: 8px; z-index: 2; width: 40px; min-height: 40px; padding: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.72); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }
 #cheia svg { width: 20px; height: 20px; }
@@ -265,7 +274,8 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
     <button class="ic" id="tocar" aria-label="Tocar"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
     <button class="ic" id="pular" aria-label="Pular para a próxima"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg></button>
   </div>
-  <label class="vol"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume da TV"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg></label>
+  <label class="vol"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg></label>
+  <div id="aj" hidden><span>Letra</span><button id="aj-c">Mais cedo</button><b id="aj-v">0 s</b><button id="aj-t">Mais tarde</button></div>
 </section>
 
 <div class="folha" id="f-fila" hidden role="dialog" aria-modal="true" aria-labelledby="ff-h"><div>
@@ -362,9 +372,47 @@ let CAT = [],
   F = Object.assign(filaNova(), ls('kfila') || {}),
   pos = ls('kpos') || { key: '', pos: 0, dur: 0 };
 const salvar = () => ls('kfila', F);
+/* ---- letra por cima dos playbacks sem letra: o leitor de cifra é o mesmo do app (vem do index.html) ---- */
+let SONGS = {},
+  READ = null;
+const LETRAS = {};
+fetch('index.html')
+  .then((r) => r.text())
+  .then((html) => {
+    const i = html.search(/^  const CH =/m),
+      f = html.indexOf('  const allC =');
+    READ = new Function(html.slice(i, f) + '\nreturn read;')();
+  })
+  .catch(() => {});
+const letraDe = (cid) => {
+  if (!READ || !/^s:/.test(cid || '')) return null;
+  if (cid in LETRAS) return LETRAS[cid];
+  const s = SONGS[cid.slice(2)];
+  let L = null;
+  if (s?.kt?.length) {
+    const l = READ(s.text)
+      .filter((x) => x.k == 'l' && x.t.trim() && !/^\s*parte \d+ de \d+\s*$/i.test(x.t))
+      .map((x) => x.t.trim().replace(/\s+/g, ' '));
+    if (l.length == s.kt.length) L = { l, t: s.kt };
+  }
+  return (LETRAS[cid] = L);
+};
+/* ajuste da letra (segundos) por vídeo, guardado no celular */
+const AJ = ls('kaj') || {};
+const opAgora = () => F.agora?.ops?.[F.agora.op];
+const precisaLetra = () => opAgora()?.n == 'Original' && letraDe(F.agora.cid);
+const msgTV = () => {
+  const m = paraTV(F, t0());
+  if (m.item && precisaLetra()) {
+    m.item.letra = letraDe(F.agora.cid);
+    m.aj = AJ[opAgora().v] || 0;
+  }
+  return m;
+};
 fetch('cifras.json')
   .then((r) => r.json())
   .then((d) => {
+    SONGS = d.songs || {};
     for (const [id, s] of Object.entries(d.songs || {})) if (s.ky?.length) CAT.push({ id: 's:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
     for (const [id, s] of Object.entries(d.kar || {})) if (s.ky?.length) CAT.push({ id: 'k:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
     for (const c of CAT) c.busca = norm(c.title + ' ' + c.artist + ' ' + c.genre);
@@ -476,7 +524,7 @@ const abrirPor = (c) => {
   $('fp-h').textContent = c.title;
   $('fp-a').textContent = c.artist;
   $('fp-tons').innerHTML =
-    c.ky.length > 1 ? c.ky.map((x, i) => `<button data-v="${i}" aria-pressed="${i == 0}">${esc(x.n || (i ? 'Versão ' + (i + 1) : 'Original'))}</button>`).join('') : '';
+    c.ky.length > 1 ? c.ky.map((x, i, a) => { const n = x.n || 'Karaokê', k = a.slice(0, i).filter((y) => (y.n || 'Karaokê') == n).length; return `<button data-v="${i}" aria-pressed="${i == 0}">${esc(k ? n + ' ' + (k + 1) : n)}</button>`; }).join('') : '';
   $('fp-quem').value = '';
   $('fp-nomes').innerHTML = nomes()
     .map((n) => `<button data-n="${esc(n)}">${esc(n)}</button>`)
@@ -501,7 +549,7 @@ const confirmar = (ja) => {
   if (quem) ls('kquem', [quem, ...nomes().filter((n) => n != quem)].slice(0, 12));
   /* a versão escolhida primeiro; as outras ficam de reserva se o vídeo não tocar */
   const ops = [c.ky[versao], ...c.ky.filter((_, i) => i != versao)];
-  const it = { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: c.title, artist: c.artist, quem, ops, op: 0 };
+  const it = { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cid: c.id, title: c.title, artist: c.artist, quem, ops, op: 0 };
   const tinha = !!F.agora;
   F = porNaFila(F, it, ja);
   $('f-por').hidden = true;
@@ -520,7 +568,7 @@ $('res').onclick = (e) => {
   if (!b) return;
   if (b.dataset.pl != null) {
     const p = PL[+b.dataset.pl];
-    for (const c of p.itens) F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: c.title, artist: c.artist, quem: '', ops: c.ky, op: 0 });
+    for (const c of p.itens) F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cid: c.id, title: c.title, artist: c.artist, quem: '', ops: c.ky, op: 0 });
     mudou();
     return toast(`${p.itens.length} músicas de ${p.name} na fila.`);
   }
@@ -542,6 +590,9 @@ const desenhar = () => {
   $('t-pos').textContent = mmss(p.pos);
   $('t-dur').textContent = mmss(p.dur);
   $('ff-vazia').hidden = !!F.fila.length;
+  $('aj').hidden = !precisaLetra();
+  const aj = AJ[opAgora()?.v] || 0;
+  $('aj-v').textContent = (aj > 0 ? '+' : '') + String(aj).replace('.', ',') + ' s';
   $('fila').innerHTML = F.fila
     .map(
       (x, i) =>
@@ -549,6 +600,17 @@ const desenhar = () => {
     )
     .join('');
 };
+const ajuste = (d) => {
+  const v = opAgora()?.v;
+  if (!v) return;
+  AJ[v] = Math.round(((AJ[v] || 0) + d) * 10) / 10;
+  if (!AJ[v]) delete AJ[v];
+  ls('kaj', AJ);
+  desenhar();
+  envia();
+};
+$('aj-c').onclick = () => ajuste(0.5);
+$('aj-t').onclick = () => ajuste(-0.5);
 const mudou = () => {
   salvar();
   desenhar();
@@ -668,7 +730,7 @@ function envia() {
   if (tv?.open) {
     pararLocal();
     try {
-      tv.send(paraTV(F, t0()));
+      tv.send(msgTV());
     } catch {}
     return;
   }
@@ -677,7 +739,7 @@ function envia() {
   local = true;
   $('tela').hidden = false;
   tvJs()
-    .then(() => !tv?.open && local && window.karaokeTV(paraTV(F, t0()), doTV, { dentro: $('tela') }))
+    .then(() => !tv?.open && local && window.karaokeTV(msgTV(), doTV, { dentro: $('tela') }))
     .catch(() => toast('Não consegui abrir o vídeo. Confira a internet.'));
 }
 $('cheia').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $('tela').requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}));
