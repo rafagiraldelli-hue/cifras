@@ -150,6 +150,9 @@ main { padding: 4px var(--pad) 0; max-width: 760px; margin: 0 auto; }
 .ytl { margin-top: 26px; width: 100%; min-height: 60px; border-radius: 16px; text-align: left; display: flex; align-items: center; gap: 12px; }
 .ytl small { display: block; color: var(--mut); font-weight: 450; font-size: 14px; }
 .ytl svg { flex: none; }
+a.ytl { color: inherit; text-decoration: none; font-weight: 650; padding: 0 16px; }
+.ytl + .ytl { margin-top: 10px; }
+.lista .a i { font-style: normal; font-variant-numeric: tabular-nums; color: var(--gk); margin-left: 6px; }
 @media (min-width: 700px) {
   .estilos { grid-template-columns: repeat(4, 1fr); }
 }
@@ -286,7 +289,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
   <div id="tela" hidden><button id="cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 </header>
 <main>
-  <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar música ou artista" autocomplete="off" aria-label="Buscar música ou artista"></div>
+  <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Música, cantor ou código" autocomplete="off" aria-label="Buscar música ou artista"></div>
   <div id="ini"></div>
   <div class="cab" id="cab" hidden><b id="cab-t"></b><button class="solid" id="cab-tudo">Tocar tudo</button></div>
   <div class="abas" id="sub" role="group" aria-label="O que mostrar" hidden><button data-sub="suc">Sucessos</button><button data-sub="todas">Todas</button><button data-sub="art">Cantores</button></div>
@@ -489,12 +492,12 @@ const msgTV = () => {
   }
   return m;
 };
-Promise.all([fetch('cifras.json').then((r) => r.json()), fetch('karaoke.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
-  .then(([d, extra]) => {
+Promise.all([fetch('cifras.json').then((r) => r.json()), fetch('karaoke.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), fetch('codigos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
+  .then(([d, extra, cod]) => {
     SONGS = d.songs || {};
     for (const [id, s] of Object.entries(d.songs || {})) if (s.ky?.length) CAT.push({ id: 's:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
     for (const [id, s] of [...Object.entries(d.kar || {}), ...Object.entries(extra)]) if (s.ky?.length) CAT.push({ id: 'k:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
-    for (const c of CAT) c.gen = generoDe(c.genre);
+    for (const c of CAT) (c.gen = generoDe(c.genre)), (c.cod = String(cod[c.id] || c.id.match(/^k:v(\d+)$/)?.[1] || ''));
     juntarCantores(CAT, norm);
     CAT.filter((c) => /^k:v\d+$/.test(c.id)).forEach((c, i) => (c.rk = i));
     ARTS = contar(CAT.filter((c) => c.artist), (c) => c.artist);
@@ -520,7 +523,7 @@ let V = history.state?.kt || { t: 'ini' },
   todosE = false;
 const CORA = '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.2C1.8 7 4.2 4.5 7 4.5c2 0 3.8 1.2 5 3 1.2-1.8 3-3 5-3 2.8 0 5.2 2.5 4 6.3-1.5 4.6-9 9.2-9 9.2z"/></svg>';
 const linha = (c, i) =>
-  `<li class="m"><button class="abre" data-i="${i}"><div class="t">${esc(c.title)}</div><div class="a">${esc(c.artist)}</div></button>${/^[sk]:/.test(c.id) ? `<button class="fav" data-fav="${i}" aria-pressed="${FAV.has(c.id)}" aria-label="Favorita: ${esc(c.title)}">${CORA}</button>` : '<span></span>'}<button class="por" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Fila</button></li>`;
+  `<li class="m"><button class="abre" data-i="${i}"><div class="t">${esc(c.title)}</div><div class="a">${esc(c.artist)}${c.cod ? ` <i>${c.cod}</i>` : ''}</div></button>${/^[sk]:/.test(c.id) ? `<button class="fav" data-fav="${i}" aria-pressed="${FAV.has(c.id)}" aria-label="Favorita: ${esc(c.title)}">${CORA}</button>` : '<span></span>'}<button class="por" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Fila</button></li>`;
 let VIS = [],
   ARTS = [];
 const ir = (v) => {
@@ -574,6 +577,7 @@ const inicio = () => {
     `</div>${E.length > 8 ? `<button class="ghost largo" id="e-mais">${todosE ? 'Mostrar menos' : `Mais ${E.length - 8} estilos`}</button>` : ''}<h2>Cantores</h2><div class="cantores">` +
     ARTS.slice(0, 10).map(([n]) => `<button data-art="${esc(n)}">${esc(n)}</button>`).join('') +
     '<button class="solid" data-t="art">Ver todos</button></div>' +
+    '<a class="ghost ytl" href="catalogo.html"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg><span>Catálogo com códigos<small>Os convidados escolhem e te dizem o número</small></span></a>' +
     '<button class="ghost ytl" data-t="yt"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg><span>Buscar no YouTube<small>Para música que não está aqui</small></span></button>';
 };
 $('ini').onclick = (e) => {
@@ -598,7 +602,7 @@ const mostrar = () => {
   $('cab').hidden = V.t == 'ini';
   $('info').hidden = casa && !!CAT.length;
   $('sair').setAttribute('aria-label', casa ? 'Voltar às cifras' : 'Voltar');
-  $('q').placeholder = { gen: 'Buscar em ' + V.g, art: 'Buscar cantor', pls: 'Buscar repertório', yt: 'Buscar no YouTube', ini: 'Buscar música ou cantor' }[V.t] || 'Buscar nesta lista';
+  $('q').placeholder = { gen: 'Buscar em ' + V.g, art: 'Buscar cantor', pls: 'Buscar repertório', yt: 'Buscar no YouTube', ini: 'Música, cantor ou código' }[V.t] || 'Buscar nesta lista';
   if (!CAT.length) {
     $('res').innerHTML = '';
     if (V.t != 'yt') return ($('info').textContent = 'Carregando…');
@@ -638,6 +642,9 @@ const mostrar = () => {
   else if (V.t == 'pl') base = PL.find((p) => p.name == V.n)?.itens || [];
   else if (V.t == 'cantor') base = CAT.filter((c) => c.artist == V.n);
   VIS = ws.length ? base.filter((c) => ws.every((w) => c.busca.includes(w))).sort((a, b) => (norm(b.title).startsWith(q) ? 1 : 0) - (norm(a.title).startsWith(q) ? 1 : 0)) : base;
+  /* código do catálogo digitado inteiro: a música dele vem primeiro */
+  const pc = /^\d{3,5}$/.test(q) && CAT.find((c) => c.cod == q);
+  if (pc) VIS = [pc, ...VIS.filter((c) => c != pc)];
   if (['pl', 'cantor', 'fav'].includes(V.t) && base.length) (aberta = { nome: $('cab-t').textContent, itens: base }), ($('cab-tudo').hidden = false);
   /* na busca geral, o cantor com esse nome aparece antes das músicas */
   const cs = V.t == 'ini' ? ARTS.filter(([n]) => tem(n)).slice(0, 3) : [];
@@ -647,6 +654,11 @@ const mostrar = () => {
     $('info').textContent = ws.length ? 'Nada com esse nome aqui.' : V.t == 'fav' ? 'Toque no coração de uma música para guardar aqui.' : V.t == 'cant' ? 'As músicas que tocarem neste celular aparecem aqui.' : 'Lista vazia.';
     if (ws.length) $('res').innerHTML = cs.map(linhaCantor).join('') + `<li><button class="solid" data-busca="${V.t == 'ini' ? 'yt' : 'ini'}">${V.t == 'ini' ? 'Buscar no YouTube' : 'Buscar em tudo'}</button></li>`;
   }
+};
+/* código e Enter: abre direto para pôr na fila */
+$('q').onkeydown = (e) => {
+  const c = e.key == 'Enter' && CAT.find((x) => x.cod && x.cod == $('q').value.trim());
+  if (c) e.preventDefault(), $('q').blur(), abrirPor(c);
 };
 let qt = 0;
 $('q').oninput = () => {

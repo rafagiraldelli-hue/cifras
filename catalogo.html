@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catálogo do karaokê</title>
+<meta name="description" content="Escolha a música e diga o código para cantar.">
+<meta name="theme-color" content="#1e1610">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+/* Catálogo para os convidados: escolhe a música e diz o código a quem está com o controle */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9e3d8, #1e1610);
+  --ink: light-dark(#271c14, #f3e6cf);
+  --mut: light-dark(#6c5c4d, #b5a089);
+  --line: light-dark(#cbbfac, #463629);
+  --soft: light-dark(#ddd4c5, #2c2118);
+  --card: light-dark(#f3eee6, #261c14);
+  --g: #ffd23f;
+  --gk: light-dark(#8a6a00, #ffd23f);
+  --sign: 'Alfa Slab One', 'Mona Sans', serif;
+  --pad: clamp(16px, 4vw, 40px);
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; color: var(--ink); font: 450 16px/1.4 'Mona Sans', system-ui, sans-serif; background: radial-gradient(70% 320px at 50% -60px, rgb(255 214 140 / 0.22), transparent 70%), var(--bg); padding-bottom: 40px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; min-height: 44px; border: 0; background: var(--soft); padding: 0 16px; border-radius: 99px; font-weight: 650; }
+button:active { transform: scale(0.96); }
+:focus-visible { outline: 3px solid var(--gk); outline-offset: 2px; }
+.dentro { max-width: 760px; margin: 0 auto; padding: 0 var(--pad); }
+.topo { padding-top: max(22px, env(safe-area-inset-top)); }
+h1 { font: 400 30px/1.1 var(--sign); margin: 0; }
+.topo p { margin: 6px 0 0; color: var(--mut); }
+.linha { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.linha button { flex: none; }
+.fixo { position: sticky; top: 0; z-index: 3; background: var(--bg); padding-block: 12px 8px; margin-top: 8px; }
+#q { width: 100%; min-height: 52px; font-size: 18px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); }
+.rola { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-top: 10px; }
+.rola button { flex: none; min-height: 40px; padding: 0 14px; font-size: 15px; }
+[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+#info { color: var(--mut); font-size: 14px; margin: 4px 0; }
+#res h2 { font: 400 19px/1.2 var(--sign); margin: 24px 0 4px; }
+.m { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 0; border-radius: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font-weight: 600; line-height: 1.25; }
+.m small { display: block; font-size: 14px; font-weight: 450; color: var(--mut); }
+.m b { font-size: 19px; font-variant-numeric: tabular-nums; color: var(--gk); }
+#mais { margin-top: 16px; width: 100%; }
+dialog { border: 0; border-radius: 24px; padding: 26px; width: min(380px, 90vw); text-align: center; background: var(--card); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+dialog h2 { font: 400 22px/1.2 var(--sign); margin: 0; }
+dialog p { margin: 6px 0 0; color: var(--mut); }
+#cod { font: 400 72px/1.1 var(--sign); color: var(--gk); margin: 14px 0 4px; }
+dialog button { margin-top: 18px; width: 100%; background: var(--g); color: #21170f; }
+#qr { margin: 16px auto 0; width: 220px; padding: 12px; background: #fff; border-radius: 16px; }
+#qr svg { display: block; width: 100%; height: auto; }
+@media print {
+  :root { color-scheme: light; --bg: #fff; }
+  body { background: #fff; font-size: 11px; }
+  .fixo, #mais, .linha button, dialog { display: none !important; }
+  .dentro { max-width: none; padding: 0; }
+  #res { columns: 2; column-gap: 24px; }
+  #res h2 { font-size: 13px; margin: 8px 0 0; break-after: avoid; }
+  .m { min-height: 0; padding: 1px 0; break-inside: avoid; }
+  .m b, .m small { font-size: 11px; color: #000; }
+}
+</style>
+</head>
+<body>
+<header class="dentro topo"><div class="linha"><h1>Catálogo do karaokê</h1><button id="b-qr">Mostrar QR</button></div><p>Escolha a música e diga o código a quem está com o controle.</p></header>
+<div class="fixo"><div class="dentro">
+  <input id="q" type="search" placeholder="Música, cantor ou código" autocomplete="off" aria-label="Buscar música, cantor ou código">
+  <div class="rola" id="gen" role="group" aria-label="Estilo"></div>
+</div></div>
+<main class="dentro">
+  <p id="info" role="status">Carregando…</p>
+  <div id="res"></div>
+  <button id="mais" hidden>Mostrar mais</button>
+</main>
+<dialog id="d-cod" aria-labelledby="dc-t"><h2 id="dc-t"></h2><p id="dc-a"></p><div id="cod"></div><p>Diga este código para cantar.</p><form method="dialog"><button>Fechar</button></form></dialog>
+<dialog id="d-qr" aria-labelledby="dq-t"><h2 id="dq-t">Abra no seu celular</h2><p>Aponte a câmera e escolha sua música.</p><div id="qr"></div><p id="qr-l"></p><form method="dialog"><button>Fechar</button></form></dialog>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let L = [],
+  gen = '',
+  mais = 250;
+const mostrar = () => {
+  const q = norm($('q').value.trim()),
+    ws = q.split(/\s+/).filter(Boolean),
+    V = L.filter((m) => (!gen || m.g == gen) && (!ws.length || String(m.c) == q || ws.every((w) => m.b.includes(w))));
+  /* o código digitado inteiro vem primeiro */
+  const i = V.findIndex((m) => String(m.c) == q);
+  if (i > 0) V.unshift(V.splice(i, 1)[0]);
+  $('info').textContent = V.length ? V.length.toLocaleString('pt-BR') + (V.length == 1 ? ' música' : ' músicas') : 'Nada com esse nome.';
+  let a = null,
+    h = '';
+  for (const m of V.slice(0, mais)) {
+    if (m.a != a) h += `<h2>${esc((a = m.a) || 'Vários')}</h2>`;
+    h += `<button class="m" data-c="${m.c}"><span>${esc(m.t)}</span><b>${m.c}</b></button>`;
+  }
+  $('res').innerHTML = h;
+  $('mais').hidden = V.length <= mais;
+};
+fetch('catalogo.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject()))
+  .then((d) => {
+    L = d.map(([c, t, a, g]) => ({ c, t, a, g, b: norm(t + ' ' + a) }));
+    const n = new Map();
+    for (const m of L) n.set(m.g, (n.get(m.g) || 0) + 1);
+    $('gen').innerHTML = [['', 'Todos'], ...[...n].sort((x, y) => y[1] - x[1]).map(([g]) => [g, g])].map(([v, t]) => `<button data-g="${esc(v)}" aria-pressed="${v == gen}">${esc(t)}</button>`).join('');
+    mostrar();
+  })
+  .catch(() => ($('info').textContent = 'Não consegui abrir o catálogo. Confira a internet e recarregue.'));
+let t = 0;
+$('q').oninput = () => (clearTimeout(t), (t = setTimeout(() => ((mais = 250), mostrar()), 120)));
+$('gen').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  gen = b.dataset.g;
+  mais = 250;
+  for (const x of $('gen').children) x.setAttribute('aria-pressed', x == b);
+  mostrar();
+};
+$('mais').onclick = () => ((mais += 400), mostrar());
+$('res').onclick = (e) => {
+  const m = L.find((x) => x.c == e.target.closest('.m')?.dataset.c);
+  if (!m) return;
+  $('dc-t').textContent = m.t;
+  $('dc-a').textContent = m.a;
+  $('cod').textContent = m.c;
+  $('d-cod').showModal();
+};
+$('b-qr').onclick = () => {
+  const u = location.origin + location.pathname;
+  $('qr-l').textContent = u.replace(/^https?:\/\//, '');
+  $('d-qr').showModal();
+  if ($('qr').firstChild) return;
+  const s = document.createElement('script');
+  s.src = 'https://unpkg.com/qrcode-generator@1.4.4/qrcode.js';
+  s.onload = () => {
+    const q = qrcode(0, 'M');
+    q.addData(u);
+    q.make();
+    $('qr').innerHTML = q.createSvgTag({ scalable: true, margin: 0 });
+  };
+  s.onerror = () => ($('qr').hidden = true);
+  document.head.append(s);
+};
+for (const d of document.querySelectorAll('dialog')) d.onclick = (e) => void (e.target == d && d.close());
+/* imprimir leva tudo o que está filtrado */
+addEventListener('beforeprint', () => ((mais = 1e9), mostrar()));
+addEventListener('afterprint', () => ((mais = 250), mostrar()));
+</script>
+</body>
+</html>
