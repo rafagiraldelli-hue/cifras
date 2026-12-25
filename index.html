@@ -901,6 +901,27 @@ h2 {
 #ouvir:hover {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
+/* karaokê em destaque no topo da cifra: é por aqui que se abre a letra grande para a TV */
+#kar2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0 8px;
+  padding: 9px 18px 9px 14px;
+  border-radius: 999px;
+  background: var(--k);
+  color: #f3e6cf;
+  font-weight: 750;
+  font-size: 15px;
+}
+#kar2 svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 #tip {
   margin-top: 14px;
   max-width: 75ch;
@@ -2333,7 +2354,7 @@ html.kon body {
 <div class="top"><button class="ic" id="back" aria-label="Voltar ao caderno"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span><button id="more" aria-expanded="false" aria-controls="menu">Opções</button>
 <div id="plpick" hidden><p>Pôr nas playlists</p><div id="pp-list"></div><form id="pp-new" class="r" autocomplete="off"><input id="pp-name" maxlength="60" placeholder="Nova playlist" aria-label="Nome da nova playlist"><button class="solid">Criar</button></form></div>
 <div id="menu" hidden><button id="addpl">Pôr numa playlist</button><button id="adjust" class="so-artifact">Ajustar acordes na letra</button><button id="edit" class="so-artifact">Editar texto</button><button id="pedir-fix" class="so-web">Pedir correção</button><span id="yt"><a target="_blank" rel="noopener noreferrer" style="display:block">Ouvir no YouTube</a></span><span id="src"><a target="_blank" rel="noopener noreferrer" style="display:block"></a></span><button id="del" class="so-artifact">Excluir</button><button id="pedir-del" class="so-web">Pedir para excluir</button></div></div>
-<div id="hero"><h2 id="ti"></h2><p id="art"></p><a id="ouvir" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span></span></a><p id="tip" role="status"></p></div>
+<div id="hero"><h2 id="ti"></h2><p id="art"></p><a id="ouvir" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span></span></a><button id="kar2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>Karaokê</button><p id="tip" role="status"></p></div>
 <div id="dia" aria-label="Acordes da música"></div>
 <div id="sheet"></div>
 <div id="next"><button id="n-prev" class="ghost"></button><button id="n-next" class="ghost"></button></div>
@@ -3992,6 +4013,7 @@ Letra da música aqui
     novo();
   };
   $('kbtn').onclick = () => kara(1);
+  $('kar2').onclick = () => kara(1);
   $('k-sair').onclick = () => kara(0);
   $('k-pausa').onclick = () => kPausa();
   $('k-').onclick = () => ((K.rate = Math.max(0.5, Math.round((K.rate - 0.1) * 10) / 10)), kVel());
