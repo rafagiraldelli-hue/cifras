@@ -1,4 +1,4 @@
-// Karaokê com vídeos, lado da TV. O index.html carrega este arquivo (só no app web, com ?tv)
+// Karaokê com vídeos, lado da TV (e do celular, quando não há TV: karaokeTV(m, enviar, {dentro: elemento})). O index.html carrega este arquivo (só no app web, com ?tv)
 // quando o celular manda {modo: 'video'}. O celular manda o estado inteiro; a TV só segue
 // e devolve posição, fim e erro. Tudo que chega é texto de terceiros: entra só por textContent.
 (() => {
@@ -28,7 +28,7 @@
     d.innerHTML = h;
     return d.firstElementChild;
   };
-  let raiz, P, pronto, envia, carregado = '', estado = {}, conta = 0, beat = 0, seqVisto = -1, pxT = 0, somOk = false, parado = '';
+  let raiz, P, pronto, envia, carregado = '', estado = {}, conta = 0, beat = 0, seqVisto = -1, pxT = 0, somOk = false, parado = '', op = {};
   const $k = (id) => document.getElementById(id);
   const montar = () => {
     if (raiz) return;
@@ -38,7 +38,8 @@
 <div id="kvt-in" hidden><small>Agora</small><div id="kvt-quem"></div><div id="kvt-mus"></div><div id="kvt-art"></div><div id="kvt-n"></div></div>
 <div id="kvt-msg" hidden><b>Karaokê</b><div id="kvt-msgt"></div></div>
 <div id="kvt-som" hidden>Aperte OK no controle da TV para ligar o som</div></div>`);
-    document.body.append(raiz);
+    (op.dentro || document.body).append(raiz);
+    if (op.dentro) $k('kvt-som').textContent = 'Toque aqui para ligar o som';
     /* um toque ou OK no controle libera o som (regra do navegador) */
     const liberar = () => {
       somOk = true;
@@ -48,7 +49,8 @@
         if (estado.tocando) P.playVideo();
       }
       $k('kvt-som').hidden = true;
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      /* na TV, a tela cheia vem junto; no celular, só se a pessoa pedir */
+      if (!op.dentro && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
     };
     addEventListener('keydown', liberar, true);
     addEventListener('pointerdown', liberar, true);
@@ -148,8 +150,9 @@
     passo();
     if (n >= 0) conta = setInterval(passo, 1000);
   };
-  window.karaokeTV = async (m, enviar) => {
+  window.karaokeTV = async (m, enviar, opcoes) => {
     envia = enviar;
+    if (!raiz && opcoes) op = opcoes;
     montar();
     if (m.sair) {
       clearInterval(conta);

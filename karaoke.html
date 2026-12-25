@@ -78,7 +78,28 @@ header {
   background: color-mix(in oklab, var(--bg) 88%, transparent);
   backdrop-filter: blur(10px);
 }
+header { flex-wrap: wrap; }
 header h1 { font: 400 26px var(--sign); margin: 0 auto 0 4px; letter-spacing: 0.01em; }
+/* sem TV, o vídeo toca aqui mesmo, no topo, e a fila continua embaixo */
+#tela { position: relative; flex: 1 0 100%; aspect-ratio: 16 / 9; max-height: 42dvh; margin-top: 6px; border-radius: 16px; overflow: hidden; background: #000; }
+#tela #kvt { position: absolute; inset: 0; z-index: 1; }
+#tela #kvt-in { padding: 4%; gap: 2px; }
+#tela #kvt-in small { font-size: 13px; }
+#tela #kvt-quem { font-size: clamp(24px, 8vw, 44px); }
+#tela #kvt-mus { font-size: clamp(16px, 4.6vw, 26px); }
+#tela #kvt-art { font-size: 14px; }
+#tela #kvt-n { font-size: clamp(30px, 10vw, 56px); margin-top: 4px; }
+#tela #kvt-px { font-size: 12px; max-width: 60%; padding: 6px 10px; border-radius: 10px; }
+#tela #kvt-px b { font-size: 12px; }
+#tela #kvt-som { font-size: 15px; padding: 10px 16px; bottom: 12px; white-space: nowrap; }
+#tela #kvt-msg { font-size: 16px; }
+#tela #kvt-msg b { font-size: 24px; }
+#cheia { position: absolute; right: 8px; bottom: 8px; z-index: 2; width: 40px; min-height: 40px; padding: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.72); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }
+#cheia svg { width: 20px; height: 20px; }
+#tela:fullscreen { max-height: none; border-radius: 0; }
+#tela:fullscreen #kvt-quem { font-size: clamp(40px, 7vw, 110px); }
+#tela:fullscreen #kvt-mus { font-size: clamp(22px, 4vw, 64px); }
+#tela:fullscreen #kvt-n { font-size: clamp(50px, 10vw, 160px); }
 header a { color: inherit; height: 46px; border-radius: 99px; }
 #cast.on { color: var(--k); background: var(--g); }
 #cast small { font-size: 12px; font-weight: 700; margin-left: 4px; }
@@ -212,6 +233,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
   <a class="ic" href="./" aria-label="Voltar às cifras"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
   <h1>Karaokê</h1>
   <button class="ic" id="cast" aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><small></small></button>
+  <div id="tela" hidden><button id="cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 </header>
 <main>
   <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Buscar música ou artista" autocomplete="off" aria-label="Buscar música ou artista"></div>
@@ -485,7 +507,7 @@ const confirmar = (ja) => {
   $('f-por').hidden = true;
   mudou();
   toast(ja || !tinha ? 'Tocando agora: ' + c.title : 'Na fila: ' + c.title + ' (' + F.fila.length + 'ª)');
-  if (!tv?.open) toast('Na fila. Conecte a TV no botão do topo.');
+
 };
 $('fp-ok').onclick = () => confirmar(false);
 $('fp-ja').onclick = () => confirmar(true);
@@ -622,12 +644,43 @@ const peerLib = () =>
         s.onerror = no;
         document.head.append(s);
       });
+/* para onde vai a música: a TV, se conectada; se não, este celular (depois do primeiro toque na página,
+   para não sair tocando sozinho enquanto a TV ainda está conectando) */
+let local = false;
+const t0 = () => (F.agora && pos.key == F.agora.key ? Math.max(0, pos.pos - 2) : 0);
+const tvJs = () =>
+  window.karaokeTV
+    ? Promise.resolve()
+    : new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'karaoke-tv.js';
+        s.onload = ok;
+        s.onerror = no;
+        document.head.append(s);
+      });
+const pararLocal = () => {
+  if (!local) return;
+  local = false;
+  window.karaokeTV?.({ sair: true });
+  $('tela').hidden = true;
+};
 function envia() {
-  if (!tv?.open) return;
-  try {
-    tv.send(paraTV(F, F.agora && pos.key == F.agora.key ? Math.max(0, pos.pos - 2) : 0));
-  } catch {}
+  if (tv?.open) {
+    pararLocal();
+    try {
+      tv.send(paraTV(F, t0()));
+    } catch {}
+    return;
+  }
+  if (!navigator.userActivation?.hasBeenActive && !local) return;
+  if (!F.agora && !local) return;
+  local = true;
+  $('tela').hidden = false;
+  tvJs()
+    .then(() => !tv?.open && local && window.karaokeTV(paraTV(F, t0()), doTV, { dentro: $('tela') }))
+    .catch(() => toast('Não consegui abrir o vídeo. Confira a internet.'));
 }
+$('cheia').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $('tela').requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {}));
 const ligada = (on) => {
   $('cast').classList.toggle('on', on);
   $('cast').querySelector('small').textContent = on ? (tvLista().find((x) => x.cod == tvCod)?.nome || 'TV') : '';
@@ -648,7 +701,7 @@ const doTV = (m) => {
     F = r.F;
     if (r.pulou) toast('Esse vídeo não toca fora do YouTube. Pulei para a próxima.');
     mudou();
-  } else if (m.ev == 'mudo') toast('Na TV, aperte OK no controle para ligar o som.');
+  } else if (m.ev == 'mudo') toast(local ? 'Toque no vídeo para ligar o som.' : 'Na TV, aperte OK no controle para ligar o som.');
 };
 const conectar = async (cod, quieto) => {
   if (!quieto) $('tvs-st').textContent = 'Conectando…';
@@ -682,14 +735,15 @@ const conectar = async (cod, quieto) => {
       ligada(true);
       $('f-tv').hidden = true;
       envia();
-      toast('TV conectada.');
+      toast(local ? 'TV conectada. A música continua nela.' : 'TV conectada.');
     });
     cn.on('data', doTV);
     cn.on('close', () => {
       if (tv == cn) {
         tv = null;
         ligada(false);
-        toast('A TV desconectou. Tentando de novo…');
+        toast('A TV desconectou. A música segue no celular enquanto tento de novo.');
+        envia();
         /* a TV recarregou ou o Wi-Fi piscou: tenta voltar sozinho por 2 minutos; a música continua de onde parou */
         let n = 0;
         clearInterval(volta);
@@ -733,6 +787,7 @@ $('tvs-off').onclick = () => {
   tv = null;
   ligada(false);
   $('f-tv').hidden = true;
+  envia();
 };
 /* abre e já tenta a última TV usada, sem barulho se ela estiver desligada */
 {
