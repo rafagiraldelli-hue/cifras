@@ -436,12 +436,11 @@ const msgTV = () => {
   }
   return m;
 };
-fetch('cifras.json')
-  .then((r) => r.json())
-  .then((d) => {
+Promise.all([fetch('cifras.json').then((r) => r.json()), fetch('karaoke.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
+  .then(([d, extra]) => {
     SONGS = d.songs || {};
     for (const [id, s] of Object.entries(d.songs || {})) if (s.ky?.length) CAT.push({ id: 's:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
-    for (const [id, s] of Object.entries(d.kar || {})) if (s.ky?.length) CAT.push({ id: 'k:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
+    for (const [id, s] of [...Object.entries(d.kar || {}), ...Object.entries(extra)]) if (s.ky?.length) CAT.push({ id: 'k:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
     for (const c of CAT) c.gen = generoDe(c.genre);
     ARTS = contar(CAT.filter((c) => c.artist), (c) => c.artist);
     for (const c of CAT) c.busca = norm(c.title + ' ' + c.artist + ' ' + c.genre);
