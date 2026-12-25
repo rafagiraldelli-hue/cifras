@@ -1972,6 +1972,327 @@ body.roll #play {
 html {
   scrollbar-color: light-dark(#b9a88f, #5a4636) transparent;
 }
+/* modo karaokê: letra grande para espelhar na TV, a linha da vez acende enquanto é cantada */
+#kbtn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 14px;
+  font-weight: 750;
+}
+#kbtn svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+@media (max-width: 480px) {
+  #kbtn span {
+    display: none;
+  }
+  #kbtn {
+    padding: 0 12px;
+  }
+}
+#kara {
+  --gk: light-dark(color-mix(in oklab, var(--g) 62%, #000), var(--g));
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  color: var(--ink);
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgb(255 236 190 / 0.16), transparent 70%),
+    linear-gradient(180deg, var(--soft), var(--bg));
+  padding: max(12px, env(safe-area-inset-top)) clamp(14px, 4vw, 48px) max(10px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+#k-tvf {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: color-mix(in oklab, var(--bg) 94%, transparent);
+}
+#k-tvf[hidden],
+#tvw[hidden] {
+  display: none;
+}
+#k-tvf p {
+  margin: 0;
+  max-width: 30em;
+}
+#k-cod {
+  font: 400 48px/1 var(--sign);
+  width: 5ch;
+  text-align: center;
+  letter-spacing: 0.15em;
+  padding: 8px;
+}
+#k-tvst {
+  color: var(--mut);
+  min-height: 1.3em;
+}
+#k-tv.on {
+  background: var(--gk);
+  color: var(--k);
+}
+#kara.remoto footer .k-ctl,
+#kara.remoto #k-dica {
+  display: none;
+}
+#tvw {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  padding: 32px;
+  color: var(--ink);
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgb(255 236 190 / 0.16), transparent 70%),
+    linear-gradient(180deg, var(--soft), var(--bg));
+}
+#tvw h1 {
+  font: 400 clamp(28px, 4vw, 56px) var(--sign);
+  margin: 0;
+}
+#tvw p {
+  margin: 0;
+  font-size: clamp(16px, 2.2vw, 28px);
+  max-width: 34em;
+}
+#tvw-cod {
+  font: 400 clamp(80px, 16vw, 220px) / 1 var(--sign);
+  letter-spacing: 0.12em;
+  color: light-dark(color-mix(in oklab, var(--g) 55%, #000), var(--g));
+}
+#tvw-st {
+  color: var(--mut);
+}
+html.kon,
+html.kon body {
+  overflow: hidden;
+}
+#kara[hidden] {
+  display: none;
+}
+#kara header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+#k-ti {
+  font-family: var(--sign);
+  font-weight: 400;
+  font-size: clamp(18px, 3vw, 34px);
+  margin: 0;
+  line-height: 1.1;
+}
+#k-art {
+  margin: 2px 0 0;
+  color: var(--mut);
+  font-size: clamp(13px, 1.6vw, 18px);
+}
+#k-tom {
+  color: var(--gk);
+  font-size: clamp(15px, 2vw, 22px);
+  white-space: nowrap;
+}
+#k-tom small {
+  color: var(--mut);
+  font-weight: 500;
+  margin-left: 6px;
+}
+#k-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  margin: 10px 0 0;
+  overflow: hidden;
+}
+#k-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--g) 60%, transparent), var(--g));
+}
+#k-palco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 3vh, 34px);
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  min-height: 0;
+}
+.kl {
+  max-width: 100%;
+  line-height: 1.15;
+  font-weight: 650;
+  transition:
+    opacity 0.25s,
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.kl .p {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: pre;
+  vertical-align: bottom;
+}
+.kl .p b {
+  -webkit-text-fill-color: var(--gk);
+  color: var(--gk);
+  font-size: 0.62em;
+  font-weight: 800;
+  min-height: 1.15em;
+  line-height: 1.15;
+  padding-right: 0.25em;
+}
+.kl.so .p b {
+  font-size: 1em;
+  min-height: 0;
+  margin: 0 0.35em;
+}
+#k-ant,
+#k-prox {
+  font-size: clamp(16px, min(3vw, 5vh), 40px);
+}
+#k-ant {
+  opacity: 0.35;
+}
+#k-prox {
+  opacity: 0.55;
+}
+#k-cur {
+  font-size: clamp(26px, min(6.2vw, 10vh), 96px);
+  --pct: 0%;
+  background: linear-gradient(90deg, var(--gk) 0 50%, var(--ink) 50% 100%);
+  background-size: 200% 100%;
+  background-position: calc(100% - var(--pct)) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#k-cur.entra {
+  animation: k-entra 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes k-entra {
+  from {
+    transform: translateY(18px) scale(0.96);
+    opacity: 0.4;
+  }
+}
+#k-conta {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--sign);
+  font-size: clamp(90px, 22vw, 260px);
+  color: var(--gk);
+  background: color-mix(in oklab, var(--bg) 70%, transparent);
+}
+#k-fim {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 18px;
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  font-size: clamp(20px, 3.4vw, 40px);
+}
+#k-fim[hidden],
+#k-conta[hidden] {
+  display: none;
+}
+#k-fim p {
+  margin: 0;
+  font-family: var(--sign);
+}
+#k-tocar {
+  justify-self: center;
+  background: var(--g);
+  color: var(--k);
+  font-weight: 750;
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 18px;
+}
+#kara footer {
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+#k-sec {
+  color: var(--gk);
+  font-weight: 800;
+  font-size: clamp(14px, 2vw, 24px);
+}
+#k-sec:empty,
+#k-ac:empty {
+  display: none;
+}
+#k-ac {
+  color: var(--mut);
+  font-size: clamp(13px, 1.8vw, 20px);
+}
+#k-ac b {
+  color: var(--ink);
+}
+.k-ctl {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.k-ctl > button {
+  min-height: 44px;
+  padding: 0 14px;
+}
+#k-vel {
+  min-width: 3.2em;
+  text-align: center;
+}
+#k-dica {
+  margin: 6px 0 0;
+  color: var(--mut);
+  font-size: 12px;
+  text-align: center;
+}
+@media (max-height: 460px) {
+  #k-dica {
+    display: none;
+  }
+  #k-bar {
+    margin-top: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #k-cur {
+    --pct: 100% !important;
+  }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b1b20">
@@ -2064,10 +2385,21 @@ Letra da música aqui
 <h3>Afinar de ouvido</h3><div id="tune"></div></div>
 <div id="row"><div class="st" id="tom-wrap" role="group" aria-label="Tom"><button id="t-" aria-label="Meio tom abaixo">−</button><button id="tom" aria-expanded="false" aria-controls="p-tom"></button><button id="t+" aria-label="Meio tom acima">+</button></div>
 <div class="st" id="sp-wrap" role="group" aria-label="Velocidade da rolagem"><button id="v-" aria-label="Rolar mais devagar">−</button><output id="vel"></output><button id="v+" aria-label="Rolar mais rápido">+</button></div>
-<button id="play"></button><button id="tools" aria-expanded="false" aria-controls="p-tools"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Ajustes</span></button><span id="beat" hidden></span></div></div>
+<button id="play"></button><button id="kbtn" aria-label="Karaokê: letra grande para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg><span>Karaokê</span></button><button id="tools" aria-expanded="false" aria-controls="p-tools"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Ajustes</span></button><span id="beat" hidden></span></div></div>
 <div id="adj" hidden><p id="a-none">Toque em um acorde e depois na sílaba certa. Para pôr um acorde novo, toque direto na letra.</p>
 <div id="a-sel" hidden><div id="a-chips"></div><div class="r"><button id="a-l" aria-label="Mover para a esquerda">←</button><button id="a-r" aria-label="Mover para a direita">→</button><input id="a-name" aria-label="Nome do acorde" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="a-del">Excluir</button><button id="a-off">Soltar</button></div></div>
 <div class="r"><button id="a-undo">Desfazer</button><button id="a-ok">Concluir</button></div></div>
+<div id="kara" hidden role="dialog" aria-modal="true" aria-label="Karaokê">
+<header><div><h2 id="k-ti"></h2><p id="k-art"></p></div><b id="k-tom"></b></header>
+<div id="k-bar"><i></i></div>
+<div id="k-palco"><div id="k-ant" class="kl"></div><div id="k-cur" class="kl"></div><div id="k-prox" class="kl"></div>
+<div id="k-conta" hidden></div><div id="k-fim" hidden><p></p><button id="k-tocar">Tocar</button></div></div>
+<footer><span id="k-sec"></span><span id="k-ac"></span><span class="k-ctl"><span class="st" role="group" aria-label="Andamento"><button id="k-" aria-label="Mais devagar">−</button><output id="k-vel"></output><button id="k+" aria-label="Mais rápido">+</button></span><button id="k-pausa">Pausar</button><button id="k-tv" hidden>TV</button><button id="k-sair">Sair</button></span></footer>
+<p id="k-dica">Toque na letra para passar a linha. Segure para pausar.</p>
+<form id="k-tvf" hidden><p>Na TV, abra o navegador em <b>rafagiraldelli-hue.github.io/cifras/?tv</b> e digite aqui o código que aparecer.</p>
+<input id="k-cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Código da TV"><div class="r"><button type="button" id="k-tvx" class="ghost">Cancelar</button><button id="k-tvok">Conectar</button></div><p id="k-tvst" role="status"></p></form>
+</div>
+<div id="tvw" hidden><h1>Cifras fáceis</h1><p>No celular, abra uma cifra, toque em <b>Karaokê</b> e depois em <b>TV</b>. Digite este código:</p><b id="tvw-cod">····</b><p id="tvw-st" role="status">Preparando…</p></div>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 
 <script>
@@ -2936,6 +3268,61 @@ Letra da música aqui
           : 'Seu caderno está vazio. Busque ou cole a primeira cifra no botão +.';
   };
 
+  /* karaoke:inicio */
+  /* modo karaokê: cada linha de letra ou só de acordes é um passo; o tempo de cada passo vem
+     de "kt" (segundos da gravação, uma por linha de letra) ou do BPM. Sem DOM: dev/testes lê daqui. */
+  const passos = (ls) => {
+    const o = [];
+    let sec = null;
+    ls.forEach((l, li) => {
+      if (l.k == 's') sec = l.s;
+      const letra = l.k == 'l' && l.t.trim() && !/^\s*parte \d+ de \d+\s*$/i.test(l.t);
+      if (!letra && l.k != 'o') return;
+      o.push({ li, k: letra ? 'l' : 'o', sec, n: (l.a || []).filter((x) => x.c).length });
+      sec = null;
+    });
+    return o;
+  };
+  /* quanto um passo dura sem tempo gravado: linha de letra 8 batidas, linha de acordes 4 por acorde */
+  const durPasso = (p, bpm) => (60 / bpm) * (p.k == 'l' ? 8 : Math.max(p.n, 1) * 4);
+  const tempos = (ps, kt, bpm) => {
+    const nl = ps.filter((p) => p.k == 'l').length,
+      t = Array(ps.length).fill(null);
+    if (Array.isArray(kt) && nl && kt.length == nl) {
+      let j = 0;
+      ps.forEach((p, i) => p.k == 'l' && (t[i] = kt[j++]));
+      const f = t.findIndex((x) => x != null);
+      for (let i = f - 1; i >= 0; i--) t[i] = Math.max(0, t[i + 1] - durPasso(ps[i], bpm));
+      for (let i = f + 1; i < ps.length; i++)
+        if (t[i] == null) {
+          const nx = t.slice(i + 1).find((x) => x != null);
+          t[i] = Math.max(t[i - 1], Math.min(t[i - 1] + durPasso(ps[i - 1], bpm), nx ?? Infinity));
+        }
+      return t;
+    }
+    let a = 0;
+    return ps.map((p) => ((a += durPasso(p, bpm)), a - durPasso(p, bpm)));
+  };
+  /* o toque de quem toca mostra o andamento real (segundos da música por segundo de verdade):
+     puxa a velocidade aos poucos, entre 0,5 e 2. Toque muito longe do previsto é pular, não andamento. */
+  const acerto = (rate, esperado, real) => {
+    if (real < 0.3 || esperado <= 0 || real <= 0) return rate;
+    const quer = esperado / real;
+    if (quer / rate < 0.4 || quer / rate > 2.5) return rate;
+    return Math.min(2, Math.max(0.5, rate * 0.6 + quer * 0.4));
+  };
+  /* um toque (tela ou pedal). O andamento é medido de toque a toque.
+     Se a linha acabou de trocar sozinha, o toque diz "cheguei agora nesta": confirma em vez de pular. */
+  const toqueK = (k, agora, ts) => {
+    if (agora - k.toque < 0.25) return k;
+    const fim = (ts[k.i + 1] ?? ts[k.i] + 4) - ts[k.i],
+      confirma = k.auto && agora - k.passo < (0.5 * fim) / k.rate,
+      i = confirma ? k.i : k.i + 1;
+    if (i >= ts.length) return { ...k, fim: true };
+    const rate = k.iToque < i ? acerto(k.rate, ts[i] - ts[k.iToque], agora - k.toque) : k.rate;
+    return { ...k, i, t: ts[i], rate, passo: agora, auto: false, toque: agora, iToque: i };
+  };
+  /* karaoke:fim */
   const draw = () => {
     const s = byId(cur);
     if (!s) return;
@@ -3264,6 +3651,372 @@ Letra da música aqui
     last = performance.now();
     raf = requestAnimationFrame(tick);
   };
+
+  /* ---- karaokê: a cifra em tela cheia para espelhar na TV ---- */
+  const K = { i: 0, t: 0, rate: 1, raf: 0, last: 0, pausa: false, conta: 0, passo: 0, ps: [], ts: [], fim: 0 };
+  const kNm = () => {
+    const s = byId(cur),
+      key = s.key || keyOf(cs),
+      sh = st.t - st.capo,
+      fl = useFlat(key, sh);
+    return { key, nm: (c) => show(c, sh, st.easy, fl) };
+  };
+  /* uma linha do karaokê: acordes em cima da sílaba, como na cifra, mas sem botões */
+  const kLinha = (p, nm) => {
+    const l = p && lines[p.li];
+    if (!l) return '';
+    if (p.k == 'o') return l.a.filter((x) => x.c).map((x) => `<span class="p"><b>${esc(nm(x.c))}</b></span>`).join('');
+    const a = l.a.filter((x) => x.c && x.p < l.t.length);
+    let h = '',
+      e = a[0]?.p ?? l.t.length;
+    if (e > 0) h += `<span class="p"><b></b>${esc(l.t.slice(0, e))}</span>`;
+    a.forEach((x, i) => {
+      const n = a[i + 1]?.p ?? l.t.length;
+      h += `<span class="p"><b>${esc(nm(x.c))}</b>${esc(l.t.slice(x.p, n)).trim() ? esc(l.t.slice(x.p, n)) : '\u00a0'}</span>`;
+    });
+    h += l.a
+      .filter((x) => x.c && x.p >= l.t.length)
+      .map((x) => `<span class="p"><b>${esc(nm(x.c))}</b>\u00a0</span>`)
+      .join('');
+    return h;
+  };
+  const kFimDe = () => K.ts[K.ps.length - 1] + durPasso(K.ps[K.ps.length - 1], bpm());
+  const kFimPasso = (i) => K.ts[i + 1] ?? kFimDe();
+  const kDraw = () => {
+    const { nm } = kNm(),
+      ps = K.ps,
+      i = K.i;
+    for (const [id, p] of [
+      ['k-ant', ps[i - 1]],
+      ['k-cur', ps[i]],
+      ['k-prox', ps[i + 1]],
+    ]) {
+      $(id).innerHTML = kLinha(p, nm);
+      $(id).classList.toggle('so', p?.k == 'o');
+    }
+    $('k-cur').classList.remove('entra');
+    void $('k-cur').offsetWidth;
+    $('k-cur').classList.add('entra');
+    const nx = ps[i + 1];
+    $('k-sec').textContent = nx?.sec ? nx.sec + ' a seguir' : '';
+    let ac = '';
+    for (let j = i + 1; j < ps.length && !ac; j++) ac = lines[ps[j].li]?.a?.find((x) => x.c)?.c || '';
+    $('k-ac').innerHTML = ac ? `Próximo acorde: <b>${esc(nm(ac))}</b>` : '';
+    kEnvia();
+  };
+  const kVel = () => (($('k-vel').textContent = K.rate.toFixed(1).replace('.', ',') + '×'), kEnvia());
+  const kTick = (n) => {
+    const dt = Math.min(0.1, (n - K.last) / 1000);
+    K.last = n;
+    if (!K.pausa && !K.conta && !K.fim) {
+      K.t += dt * K.rate;
+      let mudou = false;
+      while (K.i + 1 < K.ps.length && K.t >= K.ts[K.i + 1]) {
+        K.i++;
+        K.passo = n / 1000;
+        K.auto = true;
+        mudou = true;
+      }
+      if (mudou) kDraw();
+      if (K.t >= kFimDe()) kAcabou();
+    }
+    const a = K.ts[K.i],
+      b = kFimPasso(K.i);
+    $('k-cur').style.setProperty('--pct', Math.max(0, Math.min(100, ((K.t - a) / Math.max(0.01, b - a)) * 100)) + '%');
+    $('k-bar').firstElementChild.style.width = Math.min(100, (K.t / kFimDe()) * 100) + '%';
+    K.raf = requestAnimationFrame(kTick);
+  };
+  const kAcabou = () => {
+    K.fim = 1;
+    const nx = !$('n-next').hidden && byId($('n-next').dataset.id);
+    $('k-fim').firstElementChild.textContent = nx ? 'Próxima: ' + nx.title : 'Fim';
+    $('k-tocar').hidden = !nx;
+    $('k-tocar').dataset.id = nx ? nx.id : '';
+    $('k-fim').hidden = false;
+    if (nx && !$('kara').classList.contains('remoto')) $('k-tocar').focus();
+    kEnvia();
+  };
+  const kPasso = (d) => {
+    if (K.conta || K.fim) return;
+    const now = performance.now() / 1000;
+    if (d > 0) {
+      const r = toqueK(K, now, K.ts);
+      if (r === K) return;
+      if (r.fim) return kAcabou();
+      Object.assign(K, r);
+      kVel();
+    } else if (K.i > 0) {
+      K.i--;
+      K.t = K.ts[K.i];
+      Object.assign(K, { passo: now, auto: false, toque: now, iToque: K.i });
+    } else return;
+    kDraw();
+  };
+  const kPausa = (on = !K.pausa) => {
+    K.pausa = on;
+    $('k-pausa').textContent = on ? 'Continuar' : 'Pausar';
+    kEnvia();
+  };
+  const kTecla = (e) => {
+    if (e.target.closest?.('input')) return;
+    if (e.repeat) return e.preventDefault(), e.stopImmediatePropagation();
+    if (e.target.closest?.('#kara button') && (e.key == ' ' || e.key == 'Enter')) return;
+    const k = e.key;
+    if (k == 'ArrowRight' || k == 'PageDown' || k == ' ' || k == 'ArrowDown') kPasso(1);
+    else if (k == 'ArrowLeft' || k == 'PageUp' || k == 'ArrowUp') kPasso(-1);
+    else if (k == 'Escape') kara(0);
+    else return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  let kHold = 0,
+    kLong = false;
+  const kara = (on, remoto = false) => {
+    cancelAnimationFrame(K.raf);
+    clearTimeout(K.conta);
+    clearTimeout(kHold);
+    K.raf = K.conta = 0;
+    document.documentElement.classList.toggle('kon', !!on);
+    removeEventListener('keydown', kTecla, true);
+    $('kara').classList.toggle('remoto', !!(on && remoto));
+    $('k-tvf').hidden = true;
+    if (!on) kEnvia({ on: false });
+    if (!on) {
+      $('kara').hidden = true;
+      try {
+        if (document.fullscreenElement && !document.body.classList.contains('roll')) document.exitFullscreen?.()?.catch(() => {});
+      } catch {}
+      $('kbtn').focus();
+      return;
+    }
+    const s = byId(cur);
+    if (!s) return kara(0);
+    stop();
+    panel();
+    const { key } = kNm();
+    K.ps = passos(lines);
+    if (!K.ps.length) return kara(0), toast('Esta cifra não tem linhas para o karaokê.');
+    K.ts = tempos(K.ps, s.kt, bpm());
+    Object.assign(K, { i: 0, t: K.ts[0], rate: 1, pausa: false, fim: 0, auto: false, toque: 0, iToque: 0 });
+    $('k-ti').textContent = s.title;
+    $('k-art').textContent = s.artist || '';
+    $('k-tom').innerHTML = esc(show(key, st.t, 1, useFlat(key, st.t))) + (st.capo ? `<small>capo ${st.capo}</small>` : '');
+    $('kara').style.setProperty('--g', hue(gOf(s)));
+    $('k-fim').hidden = true;
+    kPausa(false);
+    kVel();
+    kDraw();
+    $('kara').hidden = false;
+    if (!remoto) addEventListener('keydown', kTecla, true);
+    awake(1);
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => {});
+    } catch {}
+    /* contagem antes de entrar a primeira linha */
+    let n = 3;
+    const conta = () => {
+      if (!n) {
+        $('k-conta').hidden = true;
+        K.conta = 0;
+        const agora = performance.now() / 1000;
+        Object.assign(K, { passo: agora, toque: agora, iToque: 0, auto: false });
+        return;
+      }
+      $('k-conta').textContent = n--;
+      kEnvia();
+      K.conta = setTimeout(conta, 1000);
+    };
+    $('k-conta').hidden = remoto;
+    if (!remoto) conta();
+    K.last = performance.now();
+    K.raf = requestAnimationFrame(kTick);
+  };
+  /* ---- "Abrir na TV": o navegador da TV mostra um código; o celular conecta e manda o estado do karaokê.
+     A conexão é direta (WebRTC) com o pareamento grátis do PeerJS. Só vai o id da música e o estado, nada pessoal. ---- */
+  const TVM = new URLSearchParams(location.search).has('tv');
+  const PID = 'cifrasfaceis-tv-';
+  let tvConn = null,
+    tvPeer = null,
+    tvBeat = 0;
+  $('k-tv').hidden = !(WEB || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) || TVM;
+  const peerLib = () =>
+    window.Peer
+      ? Promise.resolve()
+      : new Promise((ok, no) => {
+          const x = document.createElement('script');
+          x.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+          x.onload = ok;
+          x.onerror = no;
+          document.head.append(x);
+        });
+  /* o estado que a TV precisa para mostrar o mesmo que o celular */
+  function kEnvia(extra) {
+    if (!tvConn?.open || TVM) return;
+    const nx = !$('n-next').hidden && byId($('n-next').dataset.id);
+    try {
+      tvConn.send({
+        on: !$('kara').hidden,
+        song: cur,
+        st: { t: st.t, capo: st.capo, easy: st.easy },
+        i: K.i,
+        t: K.t,
+        rate: K.rate,
+        pausa: K.pausa,
+        fim: K.fim,
+        prox: nx ? nx.title : '',
+        conta: $('k-conta').hidden ? 0 : +$('k-conta').textContent || 0,
+        ...extra,
+      });
+    } catch {}
+  }
+  const tvLigada = (on) => {
+    $('k-tv').classList.toggle('on', on);
+    $('k-tv').textContent = on ? 'TV ligada' : 'TV';
+    clearInterval(tvBeat);
+    if (on) tvBeat = setInterval(() => !$('kara').hidden && kEnvia(), 1000);
+  };
+  $('k-tv').onclick = () => {
+    if (tvConn?.open) {
+      kEnvia({ on: false });
+      tvConn.close();
+      tvConn = null;
+      tvLigada(false);
+      return toast('TV desligada.');
+    }
+    kPausa(true);
+    $('k-tvst').textContent = '';
+    $('k-tvf').hidden = false;
+    $('k-cod').value = '';
+    $('k-cod').focus();
+  };
+  $('k-tvx').onclick = () => ($('k-tvf').hidden = true);
+  $('k-tvf').onsubmit = async (e) => {
+    e.preventDefault();
+    const c = $('k-cod').value.replace(/\D/g, '');
+    if (c.length != 4) return ($('k-tvst').textContent = 'O código tem 4 números.');
+    $('k-tvst').textContent = 'Conectando…';
+    try {
+      await peerLib();
+      tvPeer = tvPeer && !tvPeer.destroyed ? tvPeer : new Peer();
+      const fazer = () => {
+        const cn = tvPeer.connect(PID + c, { reliable: true });
+        const t0 = setTimeout(() => !cn.open && ($('k-tvst').textContent = 'A TV não respondeu. Confira o código e se a TV está na página.'), 9000);
+        cn.on('open', () => {
+          clearTimeout(t0);
+          tvConn = cn;
+          tvLigada(true);
+          $('k-tvf').hidden = true;
+          kEnvia();
+          toast('TV conectada.');
+        });
+        cn.on('close', () => {
+          if (tvConn == cn) {
+            tvConn = null;
+            tvLigada(false);
+            toast('A TV desconectou. Espelhe a tela se precisar.');
+          }
+        });
+      };
+      tvPeer.open ? fazer() : tvPeer.once('open', fazer);
+      tvPeer.once('error', () => ($('k-tvst').textContent = 'Não consegui conectar. Confira a internet e o código.'));
+    } catch {
+      $('k-tvst').textContent = 'Não consegui carregar a conexão. Confira a internet.';
+    }
+  };
+  /* lado da TV: espera o código, depois segue o celular. O que chega é tratado como dado: só id e números. */
+  const tvRecebe = (m) => {
+    if (!m || typeof m != 'object') return;
+    if (!m.on) {
+      if (!$('kara').hidden) kara(0);
+      $('tvw').hidden = false;
+      $('tvw-st').textContent = 'Celular conectado. Abra o karaokê de uma música.';
+      return;
+    }
+    if (!byId(m.song)) return;
+    $('tvw').hidden = true;
+    if (m.song != cur) open(m.song);
+    const ns = { t: m.st?.t | 0, capo: m.st?.capo | 0, easy: !!m.st?.easy };
+    const mudouSt = ns.t != st.t || ns.capo != st.capo || ns.easy != st.easy;
+    if (mudouSt) (st = ns), draw();
+    if ($('kara').hidden || mudouSt) kara(1, true);
+    const ii = K.i;
+    Object.assign(K, { i: Math.max(0, Math.min(K.ps.length - 1, m.i | 0)), t: +m.t || 0, rate: +m.rate || 1, pausa: !!m.pausa });
+    $('k-vel').textContent = K.rate.toFixed(1).replace('.', ',') + '×';
+    $('k-conta').hidden = !m.conta;
+    $('k-conta').textContent = m.conta ? String(m.conta | 0) : '';
+    K.conta = 0;
+    if (m.fim && !K.fim) {
+      K.fim = 1;
+      $('k-fim').firstElementChild.textContent = m.prox ? 'Próxima: ' + String(m.prox) : 'Fim';
+      $('k-tocar').hidden = true;
+      $('k-fim').hidden = false;
+    } else if (!m.fim && K.fim) {
+      K.fim = 0;
+      $('k-fim').hidden = true;
+    }
+    if (ii != K.i) kDraw();
+  };
+  const tvEspera = async () => {
+    $('tvw').hidden = false;
+    document.documentElement.classList.add('kon');
+    awake(1);
+    try {
+      await peerLib();
+    } catch {
+      return ($('tvw-st').textContent = 'Não consegui carregar a conexão. Confira a internet da TV e recarregue.');
+    }
+    const novo = () => {
+      const c = String(Math.floor(1000 + Math.random() * 9000));
+      const p = new Peer(PID + c);
+      p.on('open', () => {
+        $('tvw-cod').textContent = c;
+        $('tvw-st').textContent = 'Esperando o celular…';
+      });
+      p.on('connection', (cn) => {
+        cn.on('open', () => ($('tvw-st').textContent = 'Celular conectado. Abra o karaokê de uma música.'));
+        cn.on('data', tvRecebe);
+        cn.on('close', () => {
+          if (!$('kara').hidden) kara(0);
+          $('tvw').hidden = false;
+          $('tvw-st').textContent = 'O celular desconectou. Digite o código de novo.';
+        });
+      });
+      p.on('error', (e) => {
+        if (e?.type == 'unavailable-id') {
+          p.destroy();
+          novo();
+        } else $('tvw-st').textContent = 'Conexão instável. Se não voltar, recarregue a página.';
+      });
+      p.on('disconnected', () => p.reconnect?.());
+    };
+    novo();
+  };
+  $('kbtn').onclick = () => kara(1);
+  $('k-sair').onclick = () => kara(0);
+  $('k-pausa').onclick = () => kPausa();
+  $('k-').onclick = () => ((K.rate = Math.max(0.5, Math.round((K.rate - 0.1) * 10) / 10)), kVel());
+  $('k+').onclick = () => ((K.rate = Math.min(2, Math.round((K.rate + 0.1) * 10) / 10)), kVel());
+  $('k-tocar').onclick = () => {
+    const id = $('k-tocar').dataset.id;
+    if (!id) return kara(0);
+    open(id);
+    kara(1);
+  };
+  /* toque curto passa a linha; segurar meio segundo pausa */
+  $('k-palco').onpointerdown = (e) => {
+    if (e.target.closest('button') || K.fim) return;
+    kLong = false;
+    kHold = setTimeout(() => {
+      kLong = true;
+      kPausa();
+    }, 500);
+  };
+  $('k-palco').onpointerup = (e) => {
+    if (e.target.closest('button') || K.fim) return;
+    clearTimeout(kHold);
+    if (!kLong) kPasso(1);
+  };
+  $('k-palco').onpointercancel = () => clearTimeout(kHold);
 
   /* ---- ajustar acordes ---- */
   const O = (c) => c;
@@ -5023,6 +5776,10 @@ ${num}`);
       return;
     }
     boot = true;
+    if (TVM) {
+      list();
+      return tvEspera();
+    }
     const d = ls('draft'),
       l = ls('last');
     if (d && (d.title || d.text)) edit(d.id, d);
