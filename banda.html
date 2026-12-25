@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c140e">
+<title>Banda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Mona+Sans:wght@400;600;800&display=swap">
+<style>
+:root { --sign: 'Alfa Slab One', serif; --g: #f2b23a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; font: 16px/1.4 'Mona Sans', system-ui, sans-serif; color: #f6ead8;
+  background: radial-gradient(120% 60% at 50% -10%, #6b4421 0%, #2a1a10 55%, #160e08 100%); }
+header { padding: 18px 18px 8px; display: flex; align-items: center; gap: 10px; }
+header a { color: inherit; display: grid; place-items: center; width: 40px; height: 40px; }
+header a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+h1 { font: 400 24px var(--sign); margin: 0; }
+#art { margin: 0 18px; opacity: 0.75; }
+#acorde { font: 400 clamp(56px, 20vw, 120px)/1 var(--sign); text-align: center; color: var(--g); margin: 18px 0 4px; min-height: 1em;
+  text-shadow: 0 0 30px rgb(242 178 58 / 0.35); }
+#prox { text-align: center; opacity: 0.6; min-height: 1.4em; }
+#letra { margin: 14px 18px 150px; text-align: center; }
+#letra p { margin: 0; padding: 6px 0; font-size: 21px; opacity: 0.32; transition: opacity 0.25s, transform 0.25s; }
+#letra p.on { opacity: 1; font-weight: 800; transform: scale(1.04); }
+#barra { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(#2b1c12, #1a110a); border-top: 1px solid rgb(255 255 255 / 0.08); border-radius: 22px 22px 0 0; }
+.lin { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; }
+button, select { font: 600 15px 'Mona Sans', sans-serif; color: inherit; background: rgb(255 255 255 / 0.09); border: 0; border-radius: 999px;
+  min-height: 44px; padding: 0 16px; cursor: pointer; transition: transform 0.12s; }
+button:active { transform: scale(0.94); }
+#play { width: 64px; height: 64px; padding: 0; background: var(--g); color: #2a1a10; display: grid; place-items: center; }
+#play svg { width: 28px; height: 28px; fill: currentColor; }
+#tom { min-width: 54px; text-align: center; font-weight: 800; }
+#st { text-align: center; font-size: 13px; opacity: 0.7; margin-top: 8px; min-height: 1.2em; }
+progress { width: 100%; height: 4px; accent-color: var(--g); margin-bottom: 10px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="karaoke.html" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1 id="tit">Banda</h1>
+</header>
+<div id="art"></div>
+<div id="acorde"></div>
+<div id="prox"></div>
+<div id="letra"></div>
+<div id="barra">
+  <progress id="pg" value="0" max="1"></progress>
+  <div class="lin">
+    <button id="menos" aria-label="Baixar o tom">−</button><span id="tom"></span><button id="mais" aria-label="Subir o tom">+</button>
+    <button id="play" aria-label="Tocar"><svg viewBox="0 0 24 24"><path id="ic" d="M7 4l13 8-13 8z"/></svg></button>
+    <select id="estilo" aria-label="Estilo">
+      <option value="banda">Banda</option>
+      <option value="violao">Voz e violão</option>
+    </select>
+  </div>
+  <div id="st">Toque para tocar. Na primeira vez, os instrumentos levam uns segundos para carregar.</div>
+</div>
+<script>
+'use strict';
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/* ---------- o leitor de cifra é o mesmo do app: vem do index.html ---------- */
+async function leitor() {
+  const html = await (await fetch('index.html')).text();
+  const i = html.search(/^  const CH =/m), f = html.indexOf('  const allC =');
+  return new Function(html.slice(i, f) + '\nreturn { read, parse };')();
+}
+
+/* ---------- acordes em notas ---------- */
+const NOMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const SUS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const nome = (m) => NOMES[m % 12] + (Math.floor(m / 12) - 1);
+function intervalos(q) {
+  q = q.replace(/[()]/g, '');
+  let iv;
+  if (/dim|°|º/.test(q)) iv = [0, 3, 6, 9];
+  else if (/ø|m7b5|m7\(b5\)/.test(q)) iv = [0, 3, 6, 10];
+  else if (/^m(?!aj)/.test(q)) iv = [0, 3, 7];
+  else if (/sus4|^4|sus$/.test(q)) iv = [0, 5, 7];
+  else if (/sus2|^2/.test(q)) iv = [0, 2, 7];
+  else if (/aug|^\+|5\+|#5/.test(q)) iv = [0, 4, 8];
+  else iv = [0, 4, 7];
+  if (/7M|maj|7\+/.test(q)) iv.push(11);
+  else if (/7/.test(q) && !/dim|°|º/.test(q) || /ø/.test(q)) iv.includes(10) || iv.push(10);
+  else if (/6/.test(q)) iv.push(9);
+  if (/9/.test(q)) iv.push(14);
+  return iv;
+}
+/* voicing perto do meio do violão (E3 a E4) */
+function notas(P, c, sh) {
+  const p = P(c), r = (p.r + sh + 120) % 12, b = p.b == null ? r : (p.b + sh + 120) % 12;
+  const iv = intervalos(p.q);
+  const raiz = 52 + ((r - 4 + 12) % 12); // de E3 para cima
+  const voz = iv.map((x) => raiz + x).map((m) => (m > 67 ? m - 12 : m)).sort((a, z) => a - z);
+  const baixo = 28 + ((b - 4 + 12) % 12); // E1 para cima
+  return { voz, baixo, quinta: baixo + 7, nome: SUS[r] + c.replace(/^[A-G][#b]?/, '').replace(/\/[A-G][#b]?$/, '') + (p.b != null ? '/' + SUS[b] : '') };
+}
+
+/* ---------- linha do tempo: cada acorde no segundo certo, pelos tempos da letra ---------- */
+function linhaDoTempo(itens, kt, bpm) {
+  const letra = itens.filter((l) => l.k == 'l' && l.t.trim() && !/^\s*parte \d+ de \d+\s*$/i.test(l.t));
+  const T = letra.map((_, j) => kt?.[j] ?? null);
+  /* sem tempo: anda pelo BPM, 2 compassos por linha */
+  const linha = (240 / bpm);
+  for (let j = 0; j < T.length; j++)
+    if (T[j] == null) T[j] = j ? T[j - 1] + linha : 4 * (60 / bpm);
+  const ev = [];
+  let pend = [], fim = 0, j = 0;
+  const espalha = (cs, a, z) => cs.forEach((c, k) => ev.push({ t: a + ((z - a) * k) / cs.length, c }));
+  for (const l of itens) {
+    if (l.k == 'o') pend.push(...l.a.filter((x) => x.c).map((x) => x.c));
+    if (!(l.k == 'l' && letra[j] === l)) continue;
+    const t0 = T[j], prox = T[j + 1] ?? t0 + linha, len = Math.max(l.t.length, 1);
+    if (pend.length) espalha(pend, Math.min(fim, t0 - 0.5), t0), (pend = []);
+    const dur = Math.min((prox - t0) * 0.9, len * 0.16 + 1.2);
+    for (const a of l.a) ev.push({ t: t0 - 0.15 + (a.p / len) * dur, c: a.c });
+    fim = t0 + dur;
+    j++;
+  }
+  if (pend.length) espalha(pend, fim, fim + pend.length * (120 / bpm));
+  const total = Math.max(fim + 4, ev.length ? ev[ev.length - 1].t + 4 : 0);
+  /* encaixa no tempo mais perto (colcheia) */
+  const col = 30 / bpm;
+  ev.forEach((e) => (e.t = Math.max(0, Math.round(e.t / col) * col)));
+  ev.sort((a, z) => a.t - z.t);
+  return { ev, T, letra, total };
+}
+
+/* ---------- sons: amostras gravadas grátis (FluidR3 e kit acústico do Tone.js) ---------- */
+const SF = 'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM/';
+const KIT = 'https://cdn.jsdelivr.net/gh/Tonejs/audio@master/drum-samples/acoustic-kit/';
+let ctx, mestre;
+const bancos = {}, cache = {};
+/* cada instrumento é baixado uma vez só (o mesmo pedido é dividido entre todas as notas) */
+const baixa = async (url, n = 3) => {
+  for (let i = 1; ; i++)
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(r.status);
+      return r;
+    } catch (e) {
+      if (i >= n) throw e;
+      await new Promise((ok) => setTimeout(ok, 1500 * i));
+    }
+};
+function banco(inst) {
+  return (bancos[inst] ||= baixa(SF + inst + '-mp3.js')
+    .then((r) => r.text())
+    .then((txt) => {
+      const m = {};
+      for (const x of txt.matchAll(/"([A-G]b?\d)":\s*"(data:audio\/mp3;base64,[^"]+)"/g)) m[x[1]] = x[2];
+      return m;
+    })
+    .catch((e) => {
+      delete bancos[inst];
+      throw e;
+    }));
+}
+async function amostra(inst, midi) {
+  const k = inst + midi;
+  if (cache[k]) return cache[k];
+  const url = (await banco(inst))[nome(midi)];
+  if (!url) return null;
+  const bin = Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0));
+  return (cache[k] = await ctx.decodeAudioData(bin.buffer));
+}
+async function bateria(n) {
+  const k = 'kit' + n;
+  if (cache[k]) return cache[k];
+  return (cache[k] = await ctx.decodeAudioData(await (await baixa(KIT + n + '.mp3')).arrayBuffer()));
+}
+function toca(buf, t, vol, dur, ataque = 0.005) {
+  if (!buf) return;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = buf;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + ataque);
+  if (dur) {
+    g.gain.setValueAtTime(vol, t + dur);
+    g.gain.linearRampToValueAtTime(0, t + dur + 0.25);
+  }
+  s.connect(g).connect(mestre);
+  s.start(t);
+  if (dur) s.stop(t + dur + 0.3);
+}
+
+/* ---------- arranjo ---------- */
+let M, P, read, LT, sh = 0, bpm = 76, inicio = 0, tocando = false, timer = 0, passo = 0, pos = 0;
+const col = () => 30 / bpm;
+const acordeEm = (t) => {
+  let a = LT.ev[0];
+  for (const e of LT.ev) if (e.t <= t + 0.001) a = e; else break;
+  return a;
+};
+/* uma colcheia: violão dedilhado, baixo, cordas e bateria de balada */
+function colcheia(k, quando) {
+  const t = k * col();
+  if (t > LT.total) return parar(true);
+  const e = acordeEm(t);
+  if (!e) return;
+  const n = notas(P, e.c, sh), dedo = [0, 2, 1, 2, 3, 2, 1, 2][k % 8], banda = $('estilo').value == 'banda';
+  const mudou = k == 0 || acordeEm(t - col()) !== e;
+  /* violão: baixo nos tempos 1 e 3, dedilhado no resto */
+  const g = k % 4 == 0 ? n.baixo + 12 : n.voz[Math.min(dedo, n.voz.length - 1)] + (dedo == 3 ? 12 : 0);
+  toca(cache['violao' + g], quando, k % 4 == 0 ? 0.55 : 0.4, col() * 3);
+  if (!banda) return;
+  if (k % 4 == 0) toca(cache['baixo' + (k % 8 == 0 || mudou ? n.baixo : n.quinta)], quando, 0.7, col() * 3.6);
+  if (mudou) n.voz.forEach((m) => toca(cache['cordas' + m], quando, 0.09, Math.max(col() * 4, (LT.ev[LT.ev.indexOf(e) + 1]?.t ?? t + 4) - t - 0.1), 0.35));
+  if (k % 8 == 0) toca(cache.kitkick, quando, 0.55);
+  if (k % 8 == 4) toca(cache.kitsnare, quando, 0.3);
+  if (k % 8 == 6 && k % 16 == 14) toca(cache.kitkick, quando, 0.35);
+  toca(cache.kithihat, quando, k % 2 ? 0.08 : 0.14);
+}
+async function carregar() {
+  const precisa = new Set(), b = new Set();
+  for (const e of LT.ev) {
+    const n = notas(P, e.c, sh);
+    n.voz.forEach((m) => (precisa.add(m), precisa.add(m + 12)));
+    b.add(n.baixo), b.add(n.quinta), precisa.add(n.baixo + 12);
+  }
+  $('st').textContent = 'Carregando violão, baixo, cordas e bateria…';
+  const vai = (inst, ch, m) => amostra(inst, m).then((x) => (cache[ch + m] = x));
+  await Promise.all([
+    ...[...precisa].map((m) => vai('acoustic_guitar_nylon', 'violao', m)),
+    ...[...b].map((m) => vai('acoustic_bass', 'baixo', m)),
+    ...[...precisa].filter((m) => m < 80).map((m) => vai('string_ensemble_1', 'cordas', m)),
+    ...['kick', 'snare', 'hihat'].map(bateria),
+  ]);
+}
+function agenda() {
+  const ate = ctx.currentTime + 0.3;
+  while (inicio + passo * col() < ate && tocando) colcheia(passo, inicio + passo * col()), passo++;
+  pos = ctx.currentTime - inicio;
+  mostra(pos);
+}
+function mostra(t) {
+  const e = acordeEm(t), i = LT.ev.indexOf(e), n = LT.ev[i + 1];
+  $('acorde').textContent = e ? notas(P, e.c, sh).nome : '';
+  $('prox').textContent = n ? 'depois: ' + notas(P, n.c, sh).nome : '';
+  let j = -1;
+  LT.T.forEach((x, k) => x <= t + 0.2 && (j = k));
+  const ps = $('letra').children;
+  for (let k = 0; k < ps.length; k++) ps[k].classList.toggle('on', k == j);
+  if (j >= 0 && tocando) ps[j].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  $('pg').value = t / LT.total;
+}
+async function tocar() {
+  ctx ||= new AudioContext();
+  if (!mestre) {
+    mestre = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();
+    mestre.gain.value = 0.9;
+    mestre.connect(comp).connect(ctx.destination);
+  }
+  await ctx.resume();
+  try {
+    await carregar();
+  } catch {
+    return ($('st').textContent = 'Não consegui carregar os instrumentos. Confira a internet e toque de novo.');
+  }
+  $('st').textContent = 'Tocando. Cante junto.';
+  tocando = true;
+  passo = Math.round(pos / col());
+  inicio = ctx.currentTime + 0.1 - passo * col();
+  $('ic').setAttribute('d', 'M6 4h4v16H6zM14 4h4v16h-4z');
+  timer = setInterval(agenda, 50);
+}
+function parar(fimDaMusica) {
+  tocando = false;
+  clearInterval(timer);
+  $('ic').setAttribute('d', 'M7 4l13 8-13 8z');
+  if (fimDaMusica === true) (pos = 0), ($('st').textContent = 'Fim. Toque para tocar de novo.');
+  else $('st').textContent = 'Pausado.';
+}
+$('play').onclick = () => (tocando ? parar() : tocar());
+const tom = (d) => {
+  sh = (sh + d + 12) % 12;
+  if (sh > 6) sh -= 12;
+  $('tom').textContent = notas(P, M.key || LT.ev[0]?.c || 'C', sh).nome.replace(/[^A-G#b].*$/, '') + (sh ? ` (${sh > 0 ? '+' : ''}${sh})` : '');
+  if (tocando) parar(), tocar();
+  else mostra(pos);
+};
+$('menos').onclick = () => tom(-1);
+$('mais').onclick = () => tom(1);
+
+(async () => {
+  const id = new URLSearchParams(location.search).get('id') || 'mmy1u32urv4jf';
+  const [L, d] = await Promise.all([leitor(), fetch('cifras.json').then((r) => r.json())]);
+  ({ read, parse: P } = L);
+  M = d.songs[id];
+  if (!M) return ($('st').textContent = 'Música não encontrada.');
+  bpm = +M.bpm || 76;
+  $('tit').textContent = M.title;
+  $('art').textContent = M.artist + (M.kt ? '' : '. Sem o tempo da letra: segue o BPM.');
+  LT = linhaDoTempo(read(M.text), M.kt, bpm);
+  $('letra').innerHTML = LT.letra.map((l) => `<p>${esc(l.t.trim())}</p>`).join('');
+  tom(0);
+  mostra(0);
+})();
+</script>
+</body>
+</html>
