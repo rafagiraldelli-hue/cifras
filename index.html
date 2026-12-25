@@ -3045,8 +3045,17 @@ Letra da música aqui
       g == NOG
         ? '#cfcfd8'
         : HUE[FIX[g] ?? [...norm(g)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 8];
+  /* achar o tom pede ler a cifra toda: guarda, para a lista abrir rápido */
+  const TONS = new WeakMap();
+  const tomDe = (s) => {
+    const v = TONS.get(s);
+    if (v?.text === s.text) return v.k;
+    const k = keyOf(allC(read(s.text)));
+    TONS.set(s, { text: s.text, k });
+    return k;
+  };
   const keyName = (s) => {
-    const k = s.key || keyOf(allC(read(s.text))),
+    const k = s.key || tomDe(s),
       t = mine[s.id]?.t | 0;
     return show(k, t, 1, useFlat(k, t));
   };
@@ -3373,7 +3382,15 @@ Letra da música aqui
     if (document.hidden) tunerOff();
   });
 
+  /* a lista entra em pedaços, conforme a rolagem: com milhares de músicas o celular não trava */
+  const PEDACO = 120;
+  let lisChave = '',
+    lisAte = PEDACO,
+    lisMais = null;
+  const lisOlho = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && lisMais?.(), { rootMargin: '1200px' });
   const list = () => {
+    lisMais = null;
+    lisOlho.disconnect();
     if (!songs) return;
     if ((tab == 'home' || tab == 'af') && $('q').value.trim()) tab = 'all';
     const side = tab == 'home' || tab == 'af';
@@ -3411,7 +3428,8 @@ Letra da música aqui
       r = order().filter((s) => norm(s.title + ' ' + s.artist).includes(k) || (k && COD['s:' + s.id] == k));
     tabs();
     let L0 = '';
-    $('list').innerHTML = r
+    const linhas = (de, ate) => r
+      .slice(de, ate)
       .map((s) => {
         const f = !!mine[s.id]?.fav;
         /* sem busca, a lista ganha a letra inicial separando os grupos */
@@ -3422,7 +3440,26 @@ Letra da música aqui
         }
         return lt + `<li style="--g:${hue(gOf(s))}" class="${s.id == cur ? 'on' : ''}"><button class="go" data-id="${esc(s.id)}" aria-current="${s.id == cur}"><span class="cv" aria-label="Tom ${esc(keyName(s))}">${esc(keyName(s))}</span><b>${esc(s.title)}</b><small><span>${esc(s.artist || 'Sem artista')}</span><span>${esc(gOf(s))}</span></small></button><button class="fav ic" data-f="${esc(s.id)}" aria-pressed="${f}" aria-label="No repertório: ${esc(s.title)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg></button></li>`;
       })
-      .join('') + webRow();
+      .join('');
+    /* mesma lista redesenhada (favorito, música aberta) fica do tamanho que estava, para não perder o lugar */
+    const chave = [tab, gen, k].join('|');
+    if (chave != lisChave) (lisChave = chave), (lisAte = PEDACO);
+    const fim = () => (lisAte < r.length ? '<li class="mais" aria-hidden="true"></li>' : webRow());
+    $('list').innerHTML = linhas(0, lisAte) + fim();
+    const vigia = () => {
+      const m = $('list').querySelector('li.mais');
+      if (m) lisOlho.observe(m);
+    };
+    lisMais = () => {
+      const m = $('list').querySelector('li.mais');
+      if (!m) return;
+      lisOlho.disconnect();
+      const de = lisAte;
+      lisAte += PEDACO;
+      m.outerHTML = linhas(de, lisAte) + fim();
+      vigia();
+    };
+    vigia();
     $('msg').textContent = r.length
       ? ''
       : only && !k
