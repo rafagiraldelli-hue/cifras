@@ -7,6 +7,7 @@
   const NOVO = {
     d: '29 de dezembro',
     l: [
+      ['Karaokê das cifras no ritmo', 'A próxima linha avisa a hora de entrar: 3, 2, 1.'],
       ['Shows e lives', 'Playlists prontas, na ordem do show.'],
       ['Cifras por cantor', 'Toque no nome e veja as músicas dele.'],
       ['Sugira uma música', 'Escreva no app e ela chega para nós.'],

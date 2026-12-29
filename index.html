@@ -2738,6 +2738,26 @@ html.kon body {
 .kl i {
   font-style: normal;
 }
+/* a próxima linha se prepara: clareia; depois de uma espera, enche de cor e conta 3, 2, 1 */
+.kl.vem {
+  opacity: 0.9;
+}
+.kl.vem.conta {
+  opacity: 1;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--g) 34%, transparent) var(--e, 0%), transparent var(--e, 0%));
+}
+.kl.vem.conta::after {
+  content: attr(data-c);
+  position: absolute;
+  right: 0.3em;
+  bottom: 0.15em;
+  width: 1.5em;
+  text-align: center;
+  border-radius: 99px;
+  background: var(--g);
+  color: var(--k);
+  font: 400 0.9em/1.5 var(--sign);
+}
 /* a cor corre por dentro da palavra no tempo da voz, e a palavra da vez salta */
 .kl.vez .w {
   transform-origin: 50% 85%;
@@ -2991,7 +3011,7 @@ html.kon body {
 <script src="conta.js"></script>
 <script src="sugestao.js" defer></script>
 <script src="novidades.js" defer></script>
-<meta name="versao" content="17a095c021a7">
+<meta name="versao" content="f65a4cfd15a4">
 </head><body><div id="hub" class="so-web" hidden>
 <div class="hb-t"><h1>Rafesta Music</h1><button class="ic" data-conta hidden aria-label="Entrar na conta" title="Sua conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></button></div>
 <div class="hb-p">
@@ -4192,20 +4212,35 @@ Letra da música aqui
   /* karaoke:inicio */
   /* modo karaokê: cada linha de letra ou só de acordes é um passo; o tempo de cada passo vem
      de "kt" (segundos da gravação, uma por linha de letra) ou do BPM. Sem DOM: dev/testes lê daqui. */
+  /* o ritmo dentro da linha: quem pesa é a sílaba (a vogal), a última se segura e a vírgula respira.
+     Devolve, para cada letra, em que ponto do tempo da linha ela cai, de 0 a 1 */
+  const ritmo = (t) => {
+    const v = (c) => /[aeiouyáàâãéêíóôõúü]/i.test(c || ''),
+      r = [0];
+    let ult = -1;
+    for (let i = 0; i < t.length; i++) if (v(t[i]) && !v(t[i - 1])) ult = i;
+    for (let i = 0; i < t.length; i++) r.push(r[i] + (v(t[i]) ? (v(t[i - 1]) ? 0.25 : i == ult ? 1.7 : 1) : /[,;.!?…]/.test(t[i]) ? 0.5 : 0.12));
+    const n = r[t.length] || 1;
+    return r.map((x) => x / n);
+  };
   const passos = (ls) => {
     const o = [];
-    let sec = null;
+    let sec = null,
+      solo = false;
     ls.forEach((l, li) => {
       if (l.k == 's' && !/^(parte \d|capo|afina|tom\b|\(?\d)/i.test(l.s)) sec = l.s;
       const letra = l.k == 'l' && l.t.trim() && !/^\s*parte \d+ de \d+\s*$/i.test(l.t);
       if (!letra && l.k != 'o') return;
       const a = (l.a || []).filter((x) => x.c),
         ini = letra ? l.t.length - l.t.trimStart().length : 0,
-        c = letra ? l.t.trim().length : 0;
+        c = letra ? l.t.trim().length : 0,
+        r = ritmo(letra ? l.t.trim() : '');
       /* f: em que ponto da linha cai cada acorde, de 0 a 1; depois da letra, 1 */
       /* acordes escritos em cima da tablatura repetem o que já foi dado: o karaokê pula */
       const tab = !letra && ls[li + 1]?.k == 't' && !ls[li + 1].r;
-      o.push({ li, ...(tab ? { tab } : {}), k: letra ? 'l' : 'o', sec, n: a.length, c, f: a.map((x) => (c ? Math.min(1, Math.max(0, x.p - ini) / c) : 0)) });
+      /* solo: antes desta linha há instrumental em tablatura, que o karaokê não mostra */
+      o.push({ li, r, ...(tab ? { tab } : {}), ...(solo && !tab ? { solo } : {}), k: letra ? 'l' : 'o', sec, n: a.length, c, f: a.map((x) => (c ? (r[Math.max(0, x.p - ini)] ?? 1) : 0)) });
+      solo = !!tab;
       if (!tab) sec = null;
     });
     const r = o.filter((p) => !p.tab);
@@ -4213,18 +4248,34 @@ Letra da música aqui
   };
   /* quanto um passo dura sem tempo gravado: linha de letra 8 batidas, linha de acordes 4 por acorde */
   const durPasso = (p, bpm) => (60 / bpm) * (p.k == 'l' ? 8 : Math.max(p.n, 1) * 4);
+  /* segundos por letra nesta música: a mediana, sem as linhas que têm espera depois */
+  const passoDe = (L) => {
+    const v = L.filter(([c, g]) => c > 3 && g > 0.3).map(([c, g]) => g / c).sort((a, b) => a - b);
+    return Math.min(0.4, Math.max(0.055, v[Math.floor(v.length * 0.4)] || 0.13));
+  };
   const tempos = (ps, kt, bpm) => {
     const nl = ps.filter((p) => p.k == 'l').length,
       t = Array(ps.length).fill(null);
     if (Array.isArray(kt) && nl && kt.length == nl) {
-      /* mais de 40 s sem verso é trecho que a cifra não repete: aqui ninguém espera, vira 12 s */
-      let j = 0,
-        corte = 0;
-      ps.forEach((p, i) => {
-        if (p.k != 'l') return;
-        const vao = j ? kt[j] - kt[j - 1] : 0;
-        if (vao > 40) corte += vao - 12;
-        t[i] = kt[j++] - corte;
+      /* aqui não toca gravação: quem canta segue a tela. O tempo da gravação dá o andamento, com dois consertos:
+         espera que a cifra não explica (refrão que a gravação repete e a cifra não) vira um respiro,
+         e linha espremida demais para cantar ganha tempo, tirado das folgas seguintes */
+      const L = ps.map((p, i) => i).filter((i) => ps[i].k == 'l'),
+        pp = passoDe(L.map((i, j) => [ps[i].c, kt[j + 1] - kt[j]]));
+      let ant = -1,
+        atraso = 0;
+      L.forEach((i, j) => {
+        if (!j) return (t[i] = kt[0]), (ant = i);
+        const canta = Math.max(1, pp * ps[ant].c),
+          meio = ps.slice(ant + 1, i).reduce((n, p) => n + durPasso(p, bpm), 0),
+          solo = ps.slice(ant + 1, i + 1).some((p) => p.solo),
+          max = Math.max(4, 1.25 * canta + (solo ? Math.max(12, meio) : meio ? meio + 2 : 2.5));
+        /* o que atrasou para dar tempo de cantar é descontado da folga daqui */
+        const vao = Math.min(max, kt[j] - kt[j - 1]),
+          fica = Math.max(0.6 * canta, vao - atraso);
+        atraso = Math.max(0, atraso + fica - vao);
+        t[i] = t[ant] + fica;
+        ant = i;
       });
       const f = t.findIndex((x) => x != null);
       for (let i = f - 1; i >= 0; i--) t[i] = Math.max(0, t[i + 1] - durPasso(ps[i], bpm));
@@ -4241,9 +4292,9 @@ Letra da música aqui
   /* quanto da linha é cantado: linha curta antes de um intervalo não se arrasta até a próxima */
   const cantado = (ps, ts, fim) => {
     const gap = ps.map((p, i) => Math.max(0, (ts[i + 1] ?? fim) - ts[i])),
-      v = ps.map((p, i) => (p.k == 'l' && p.c && gap[i] > 0 ? gap[i] / p.c : 0)).filter(Boolean).sort((a, b) => a - b),
-      med = v[v.length >> 1] || 0;
-    return ps.map((p, i) => (p.k == 'l' ? Math.min(gap[i], Math.max(1.2, 1.4 * med * p.c)) : gap[i]));
+      pp = passoDe(ps.map((p, i) => [p.k == 'l' ? p.c : 0, gap[i]]));
+    /* termina um pouco antes da próxima, para dar tempo de respirar e olhar a linha que vem */
+    return ps.map((p, i) => (p.k == 'l' ? Math.min(gap[i] - Math.min(0.4, 0.12 * gap[i]), Math.max(0.9, pp * p.c)) : gap[i]));
   };
   /* a hora de cada acorde: em cima da sílaba, ou dividindo o tempo quando não há letra */
   const acordesNoTempo = (ps, ts, dur, fim) => {
@@ -4265,7 +4316,7 @@ Letra da música aqui
   const acerto = (rate, esperado, real) => {
     if (real < 0.3 || esperado <= 0 || real <= 0) return rate;
     const quer = esperado / real;
-    if (quer / rate < 0.4 || quer / rate > 2.5) return rate;
+    if (quer / rate < 0.5 || quer / rate > 2) return rate;
     return Math.min(2, Math.max(0.5, rate * 0.6 + quer * 0.4));
   };
   /* um toque (tela ou pedal). O andamento é medido de toque a toque.
@@ -4636,7 +4687,8 @@ Letra da música aqui
       B = (x) => `<b${x ? ` data-j="${a.indexOf(x)}"` : ''}>${x ? esc(nm(x.c)) : ''}</b>`;
     if (p.k == 'o') return a.map((x) => `<span class="w"><span class="p">${B(x)}</span></span>`).join(' ');
     const ini = l.t.length - l.t.trimStart().length,
-      T = (x, y) => `<i data-f="${(Math.max(0, x - ini) / p.c).toFixed(3)}" data-g="${(Math.max(0, x + l.t.slice(x, y).trimEnd().length - ini) / p.c).toFixed(3)}">${esc(l.t.slice(x, y).replace(/_+/g, '').replace(/-{2,}/g, '-').replace(/ {2,}/g, ' ')) || ' '}</i>`;
+      R = (x) => (p.r[Math.max(0, x - ini)] ?? 1).toFixed(3),
+      T = (x, y) => `<i data-f="${R(x)}" data-g="${R(x + l.t.slice(x, y).trimEnd().length)}">${esc(l.t.slice(x, y).replace(/_+/g, '').replace(/-{2,}/g, '-').replace(/ {2,}/g, ' ')) || ' '}</i>`;
     let h = '';
     for (const m of l.t.matchAll(/\S+\s*/g)) {
       const s = m.index,
@@ -4669,13 +4721,53 @@ Letra da música aqui
       )
       .join('');
     $('k-rolo').scrollTop = 0;
+    K.vem = null;
+    K.ar = -1;
+    K.alvo = null;
   };
-  const kRola = (suave = true) => {
-    const e = kEl(K.i),
+  /* leva a linha i para a altura de leitura; quem move é o kDesliza, no mesmo relógio da letra */
+  const kRola = (i = K.i) => {
+    const e = kEl(i),
       R = $('k-rolo');
+    K.ar = i;
     if (!e || performance.now() < K.solto) return;
-    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    R.scrollTo({ top: Math.max(0, e.offsetTop - R.clientHeight * 0.3), behavior: suave && !calmo ? 'smooth' : 'auto' });
+    K.alvo = Math.max(0, e.offsetTop - R.clientHeight * 0.3);
+    K.top = R.scrollTop;
+  };
+  const kCalmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const kDesliza = (dt) => {
+    if (K.alvo == null) return;
+    if (performance.now() < K.solto) return (K.alvo = null);
+    K.top = kCalmo.matches ? K.alvo : K.top + (K.alvo - K.top) * (1 - Math.exp(-dt * 8));
+    if (Math.abs(K.alvo - K.top) < 0.6) K.top = K.alvo;
+    $('k-rolo').scrollTop = K.top;
+    if (K.top == K.alvo) K.alvo = null;
+  };
+  /* prepara a entrada: a próxima linha clareia e sobe antes da hora. Depois de uma espera, ela vai
+     enchendo de cor e conta 3, 2, 1: encheu, canta */
+  const kPrepara = () => {
+    const j = K.i + 1,
+      livre = !K.fim && !K.mao && j < K.ps.length,
+      falta = livre ? (K.ts[j] - K.t) / K.rate : 9,
+      p = K.ps[K.i],
+      espera = p.k != 'l' || K.ts[j] - K.ts[K.i] - K.dur[K.i] > 2,
+      canta = livre && K.ps[j].k == 'l',
+      e = livre && falta < (espera ? 3 : 0.9) ? kEl(j) : null;
+    if (e != K.vem) {
+      K.vem?.classList.remove('vem', 'conta');
+      K.vem?.removeAttribute('data-c');
+      e?.classList.add('vem');
+      K.vem = e;
+    }
+    if (e && espera && canta) {
+      e.classList.add('conta');
+      e.style.setProperty('--e', ((1 - falta / 3) * 100).toFixed(1) + '%');
+      const c = String(Math.max(1, Math.ceil(falta)));
+      if (e.dataset.c != c) e.dataset.c = c;
+    }
+    /* na contagem ela sobe assim que a de agora terminou: em tela baixa ficaria cortada embaixo */
+    const cedo = espera && canta && (p.k != 'l' || K.t >= K.ts[K.i] + K.dur[K.i]) ? 2.9 : 0.45;
+    if (livre && falta < cedo && K.ar == K.i) kRola(j);
   };
   /* pinta a linha da vez: o que já foi cantado, o pedaço de agora (--p) e a palavra que salta */
   const kPalavras = (pct = -1) => {
@@ -4705,7 +4797,7 @@ Letra da música aqui
     }
     K.pal = [...(kEl(K.i)?.querySelectorAll('i') || [])];
     kPalavras();
-    kRola();
+    if (K.ar != K.i) kRola();
     kEnvia();
   };
   /* o acorde de agora e os dois próximos diferentes, com o desenho da mão */
@@ -4759,6 +4851,8 @@ Letra da música aqui
     }
     const pct = (K.t - K.ts[K.i]) / Math.max(0.01, K.dur[K.i]);
     kPalavras(pct);
+    kPrepara();
+    kDesliza(dt);
     kAcordes();
     const voz = K.fim || K.mao ? '' : kVoz();
     if ($('k-sec').textContent != voz) $('k-sec').textContent = voz;
@@ -4850,6 +4944,7 @@ Letra da música aqui
   /* tocar numa linha: vai para ela. A de agora recomeça, ou passa adiante se for só no toque */
   const kVai = (i) => {
     if (K.conta || K.fim) return;
+    K.ar = -1;
     if ((K.mao && i == K.i) || i == K.i + 1) return (K.solto = 0), kPasso(1);
     const now = performance.now() / 1000;
     Object.assign(K, { i, t: K.ts[i], passo: now, auto: false, toque: now, iToque: i, solto: 0 });
@@ -4918,7 +5013,7 @@ Letra da música aqui
     if (!K.ps.length) return kara(0), toast('Esta cifra não tem linhas para o karaokê.');
     K.ts = tempos(K.ps, s.kt, bpm());
     const vel = +ls('kv')?.[cur];
-    Object.assign(K, { i: 0, t: K.ts[0], rate: !remoto && vel >= 0.5 && vel <= 2 ? vel : 1, solto: 0, pausa: false, fim: 0, auto: false, toque: 0, iToque: 0 });
+    Object.assign(K, { i: 0, t: K.ts[0], rate: !remoto && vel >= 0.75 && vel <= 1.35 ? vel : 1, solto: 0, pausa: false, fim: 0, auto: false, toque: 0, iToque: 0 });
     $('k-ti').textContent = s.title;
     $('k-art').textContent = s.artist || '';
     $('k-tom').innerHTML = esc(show(key, st.t, 1, useFlat(key, st.t))) + (st.capo ? `<small>capo ${st.capo}</small>` : '');
@@ -5325,7 +5420,7 @@ Letra da música aqui
   };
   /* rolou com o dedo para espiar: a letra espera 4 segundos antes de voltar para a linha da vez */
   for (const ev of ['wheel', 'touchmove']) $('k-rolo').addEventListener(ev, () => (K.solto = performance.now() + 4000), { passive: true });
-  addEventListener('resize', () => !$('kara').hidden && kRola(false));
+  addEventListener('resize', () => !$('kara').hidden && kRola());
 
   /* ---- ajustar acordes ---- */
   const O = (c) => c;
