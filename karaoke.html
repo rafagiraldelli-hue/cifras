@@ -157,6 +157,20 @@ main { padding: 4px var(--pad) 0; max-width: 760px; margin: 0 auto; }
 .estilos b { display: block; font: 400 18px/1.15 var(--sign); }
 .estilos small { font-size: 13px; font-weight: 650; }
 .largo { width: 100%; margin-top: 10px; }
+/* playlists em cartões que correm para o lado, como nas cifras */
+.hh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 26px 0 12px; }
+#ini .hh h2 { margin: 0 2px; }
+.lk { flex: none; min-height: 40px; padding: 0 14px; border-radius: 99px; background: var(--soft); font-size: 14px; }
+.row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 4px; scroll-snap-type: x proximity; scroll-padding: var(--pad); }
+.hc {
+  --c: #ffd23f;
+  flex: none; width: 156px; min-height: 176px; padding: 14px; border-radius: 20px; scroll-snap-align: start;
+  display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: #21170f;
+  background: radial-gradient(90% 90% at 100% 0%, rgb(255 255 255 / 0.28), transparent 60%), linear-gradient(150deg, var(--c), color-mix(in oklab, var(--c) 72%, #7a4a1c));
+}
+.hc i { font: 400 42px/1 var(--sign); }
+.hc b { display: block; font-size: 17px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.hc small { font-size: 13px; font-weight: 600; }
 .cantores { display: flex; flex-wrap: wrap; gap: 8px; }
 .cantores button { min-height: 42px; background: var(--soft); font-size: 15px; }
 .cantores .solid { background: var(--ink); color: var(--bg); }
@@ -376,6 +390,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
   <label for="fp-quem">Quem canta (se quiser)</label>
   <input id="fp-quem" maxlength="30" autocomplete="off" placeholder="Nome">
   <div id="fp-nomes" class="chips"></div>
+  <button class="ghost largo" id="fp-seq" hidden>Tocar a sequência a partir desta</button>
   <div class="r"><button class="ghost" id="fp-x">Cancelar</button><button class="ghost" id="fp-ja">Tocar agora</button><button class="solid" id="fp-ok">Pôr na fila</button></div>
 </div></div>
 
@@ -614,7 +629,7 @@ Promise.all([acesso.conteudo(), fetch('karaoke.json').then((r) => (r.ok ? r.json
     CAT.sort((a, b) => ordem(a.title, b.title));
     const porId = new Map(CAT.map((c) => [c.id, c]));
     PL = Object.values(d.playlists || {})
-      .map((p) => ({ name: p.name, itens: (p.songs || []).map((x) => porId.get('s:' + x)).filter(Boolean) }))
+      .map((p) => ({ name: p.name, nova: p.t || 0, itens: (p.songs || []).map((x) => porId.get('s:' + x)).filter(Boolean) }))
       .filter((p) => p.itens.length)
       .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     for (const p of PL) for (const c of p.itens) c.nl = (c.nl || 0) + 1;
@@ -645,7 +660,7 @@ let V = history.state?.kt || { t: 'ini' },
   todosE = false;
 const CORA = '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.2C1.8 7 4.2 4.5 7 4.5c2 0 3.8 1.2 5 3 1.2-1.8 3-3 5-3 2.8 0 5.2 2.5 4 6.3-1.5 4.6-9 9.2-9 9.2z"/></svg>';
 const linha = (c, i) =>
-  `<li class="m"><button class="abre" data-i="${i}"><div class="t">${esc(c.title)}</div><div class="a">${esc(c.artist)}${c.cod ? ` <i>${c.cod}</i>` : ''}</div></button>${/^[sk]:/.test(c.id) ? `<button class="fav" data-fav="${i}" aria-pressed="${FAV.has(c.id)}" aria-label="Favorita: ${esc(c.title)}">${CORA}</button>` : '<span></span>'}<button class="por" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Fila</button></li>`;
+  `<li class="m"><button class="abre" data-i="${i}"><div class="t">${V.t == 'pl' && aberta ? aberta.itens.indexOf(c) + 1 + '. ' : ''}${esc(c.title)}</div><div class="a">${esc(c.artist)}${c.cod ? ` <i>${c.cod}</i>` : ''}</div></button>${/^[sk]:/.test(c.id) ? `<button class="fav" data-fav="${i}" aria-pressed="${FAV.has(c.id)}" aria-label="Favorita: ${esc(c.title)}">${CORA}</button>` : '<span></span>'}<button class="por" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Fila</button></li>`;
 let VIS = [],
   ARTS = [];
 const ir = (v) => {
@@ -688,13 +703,22 @@ const IC = {
   art: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>',
   pls: '<svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h7M18 21V13l3 1"/><circle cx="16.5" cy="20" r="1.5"/></svg>',
 };
+/* fileira de playlists: os shows mais novos vêm primeiro */
+const fileira = (t, L, g) =>
+  L.length
+    ? `<div class="hh"><h2>${t}</h2><button class="lk" data-gru="${g}">Ver todas</button></div><div class="row">${L.map((p) => `<button class="hc" data-abre="${esc(p.name)}" style="--c:${CORES[contar(p.itens, (c) => c.gen)[0]?.[0]] || '#ffd23f'}"><i>${p.itens.length}</i><span><b>${esc(p.name)}</b><small>${p.itens.length} músicas</small></span></button>`).join('')}</div>`
+    : '';
 const inicio = () => {
+  const show = (p) => grupoDe(p.name) == GRUPOS[1];
   const E = estilos(CAT),
     vis = todosE ? E : E.slice(0, 8);
   $('ini').innerHTML =
     '<div class="atalhos">' +
     [['fav', 'Favoritas'], ['cant', 'Já cantei'], ['art', 'Cantores'], ['pls', 'Repertórios']].map(([t, n]) => `<button data-t="${t}">${IC[t]}${n}</button>`).join('') +
-    '</div><h2>Escolha o estilo</h2><div class="estilos">' +
+    '</div>' +
+    fileira('Repertórios prontos', PL.filter((p) => !show(p)), GRUPOS[0]) +
+    fileira('Shows e lives', PL.filter(show).sort((a, b) => b.nova - a.nova), GRUPOS[1]) +
+    '<h2>Escolha o estilo</h2><div class="estilos">' +
     vis.map(([g, n]) => `<button data-g="${esc(g)}" style="--c:${CORES[g] || '#ffd23f'}"><b>${esc(g)}</b><small>${n.toLocaleString('pt-BR')} músicas</small></button>`).join('') +
     `</div>${E.length > 8 ? `<button class="ghost largo" id="e-mais">${todosE ? 'Mostrar menos' : `Mais ${E.length - 8} estilos`}</button>` : ''}<h2>Cantores</h2><div class="cantores">` +
     ARTS.slice(0, 10).map(([n]) => `<button data-art="${esc(n)}">${esc(n)}</button>`).join('') +
@@ -706,7 +730,9 @@ $('ini').onclick = (e) => {
   if (!b) return;
   const D = b.dataset;
   if (b.id == 'e-mais') return (todosE = !todosE), inicio();
-  if (D.t) ir({ t: D.t });
+  if (D.abre) ir({ t: 'pl', n: D.abre });
+  else if (D.gru) ir({ t: 'pls', g: D.gru });
+  else if (D.t) ir({ t: D.t });
   else if (D.g) ir({ t: 'gen', g: D.g, sub: 'suc' });
   else if (D.art) ir({ t: 'cantor', n: D.art });
 };
@@ -737,7 +763,8 @@ const mostrar = () => {
   if (V.t == 'pls') {
     const L = PL.filter((p) => tem(p.name));
     $('info').textContent = L.length ? 'Toque no nome para ver as músicas.' : 'Nenhum repertório com esse nome.';
-    $('res').innerHTML = GRUPOS.map((g) => {
+    /* veio do Ver todas de uma fileira: o grupo dela primeiro */
+    $('res').innerHTML = [...GRUPOS].sort((a, b) => (b == V.g) - (a == V.g)).map((g) => {
       const P = L.filter((p) => grupoDe(p.name) == g);
       return P.length
         ? `<li class="sub">${g}</li>` +
@@ -799,6 +826,7 @@ const abrirPor = (c) => {
   $('fp-a').textContent = c.artist;
   $('fp-tons').innerHTML =
     c.ky.length > 1 ? c.ky.map((x, i, a) => { const n = x.n || 'Karaokê', k = a.slice(0, i).filter((y) => (y.n || 'Karaokê') == n).length; return `<button data-v="${i}" aria-pressed="${i == 0}">${esc(k ? n + ' ' + (k + 1) : n)}</button>`; }).join('') : '';
+  $('fp-seq').hidden = V.t != 'pl' || !aberta;
   $('fp-quem').value = '';
   $('fp-nomes').innerHTML = nomes()
     .map((n) => `<button data-n="${esc(n)}">${esc(n)}</button>`)
@@ -832,6 +860,10 @@ const confirmar = (ja) => {
 
 };
 $('fp-ok').onclick = () => confirmar(false);
+$('fp-seq').onclick = () => {
+  tocarTudo({ nome: aberta.nome, itens: aberta.itens.slice(aberta.itens.indexOf(escolhido)) });
+  $('fp-x').click();
+};
 $('fp-ja').onclick = () => confirmar(true);
 $('fp-x').onclick = () => ($('f-por').hidden = true);
 $('fp-quem').onkeydown = (e) => {
