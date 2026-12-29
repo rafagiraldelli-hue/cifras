@@ -297,6 +297,9 @@ const S = [
         ['Em Cifras, toque na busca, no alto da tela.', fone(cif(`<div class="cx vf al">Buscar ou trazer uma música</div>${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}${li('Roda de Viola', 'Sertanejo', '', capa('D'))}${menu()}`))],
         ['Escreva a música ou o cantor. Não precisa de acento.', fone(cif(`<div class="cx foco al">${I('lupa')}${tx('luar do quintal')}</div><div class="dp">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>${menu()}`))],
         ['Toque na música e a cifra abre.', fone(cif(`<div class="cx">luar do quintal</div><div class="al">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>`) + `<div class="dp" style="position:absolute;inset:0;background:#1e1610;padding:1em .9em">${topoC()}<br>${letra()}</div>`)]]],
+      ['Sugerir uma música', [
+        ['Faltou uma música? Nas cifras e no karaokê, toque em Sugira aqui.', fone(cif(`${ped('Pedidos', '')}<div class="cx al">Faltou uma música? Sugira aqui</div>${menu('Explorar')}`))],
+        ['Escreva a música e o cantor, ou cole o link de uma live. Toque em Enviar.', fone(cif(folha(`<h3>Sugerir música</h3><div class="cx foco">${tx('Moda Boa, Zé da Serra')}</div>${B('Enviar', 'am al')}<b class="dp verde">Recebido!</b>`)))]]],
       ['Achar pelo cantor', [
         ['Em Explorar, desça até Cantores e toque num nome. Ver todos abre a lista de A a Z.', fone(cif(`<div class="cb"><h3>Cantores</h3>${B('Ver todos', 'v')}</div><div class="al">${li('Nina do Vale', '24 músicas')}</div>${li('Zé da Serra', '18 músicas')}${menu('Explorar')}`))],
         ['Aparecem todas as músicas dele. Toque numa para tocar.', fone(cif(`<h3>Nina do Vale</h3><div class="al">${li('Luar do Quintal', 'Nina do Vale', '', capa('G'))}</div>${li('Roda de Viola', 'Nina do Vale', '', capa('D'))}${menu()}`))],

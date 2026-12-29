@@ -186,7 +186,8 @@ main { padding: 4px var(--pad) 0; max-width: 760px; margin: 0 auto; }
 .pede { margin: 14px 0 4px; }
 header [data-convidados] { width: auto; padding: 0 6px; align-content: center; color: inherit; text-decoration: none; }
 header [data-convidados] small { font-size: 12px; line-height: 1; font-weight: 700; margin-top: 2px; }
-.pede:has(+ #ini[hidden]) { display: none; }
+.pede:has(+ .sug + #ini[hidden]), .sug:has(+ #ini[hidden]) { display: none; }
+body .sug { margin: 10px 0 4px; }
 .ytl { margin-top: 26px; width: 100%; min-height: 60px; border-radius: 16px; text-align: left; display: flex; align-items: center; gap: 12px; }
 .ytl small { display: block; color: var(--mut); font-weight: 450; font-size: 14px; }
 .ytl svg { flex: none; }
@@ -339,6 +340,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 }
 </style>
 <script src="acesso.js"></script>
+<meta name="versao" content="17a095c021a7">
 </head>
 <body>
 <header>
@@ -351,6 +353,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 <main>
   <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Música, cantor ou código" autocomplete="off" aria-label="Buscar música ou artista"></div>
   <a class="pede" id="pede" data-convidados href="catalogo.html?qr"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></i><span><b>Pedidos para cantar</b><small>Mostre o QR code e a turma entra na fila</small></span><em>Mostrar</em></a>
+  <button type="button" class="sug" data-sugerir=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM12 8v5M9.5 10.5h5"/></svg>Faltou uma música? Sugira aqui</button>
   <div id="ini"></div>
   <div class="cab" id="cab" hidden><b id="cab-t"></b><button class="solid" id="cab-tudo">Tocar tudo</button></div>
   <div class="abas" id="sub" role="group" aria-label="O que mostrar" hidden><button data-sub="suc">Sucessos</button><button data-sub="todas">Todas</button><button data-sub="art">Cantores</button></div>
@@ -798,8 +801,8 @@ const mostrar = () => {
   $('info').textContent = `${VIS.length.toLocaleString('pt-BR')} ${VIS.length == 1 ? 'música' : 'músicas'}`;
   $('res').innerHTML = cs.map(linhaCantor).join('') + VIS.slice(0, mais).map(linha).join('') + (VIS.length > mais ? '<li><button class="ghost" id="mais">Mostrar mais</button></li>' : '');
   if (!VIS.length) {
-    $('info').textContent = ws.length ? (V.t == 'ini' ? 'Essa música ainda não está no acervo. Confira o nome ou peça para quem cuida do app.' : 'Nada com esse nome aqui.') : V.t == 'fav' ? 'Toque no coração de uma música para guardar aqui.' : V.t == 'cant' ? 'As músicas que tocarem neste celular aparecem aqui.' : 'Lista vazia.';
-    if (ws.length) $('res').innerHTML = cs.map(linhaCantor).join('') + (V.t == 'ini' ? '' : '<li><button class="solid" data-busca="ini">Buscar em tudo</button></li>');
+    $('info').textContent = ws.length ? (V.t == 'ini' ? 'Essa música ainda não está no acervo. Confira o nome ou mande uma sugestão.' : 'Nada com esse nome aqui.') : V.t == 'fav' ? 'Toque no coração de uma música para guardar aqui.' : V.t == 'cant' ? 'As músicas que tocarem neste celular aparecem aqui.' : 'Lista vazia.';
+    if (ws.length) $('res').innerHTML = cs.map(linhaCantor).join('') + (V.t == 'ini' ? `<li><button class="solid" data-sugerir="${esc($('q').value.trim())}">Sugerir “${esc($('q').value.trim())}”</button></li>` : '<li><button class="solid" data-busca="ini">Buscar em tudo</button></li>');
   }
 };
 /* código e Enter: abre direto para pôr na fila */
@@ -1307,5 +1310,7 @@ desenhar();
 </script>
 <script src="convidados.js"></script>
 <script src="conta.js"></script>
+<script src="sugestao.js"></script>
+<script src="novidades.js"></script>
 </body>
 </html>

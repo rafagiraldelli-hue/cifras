@@ -89,6 +89,8 @@
               },
               pessoas: () =>
                 C.getDocs(C.query(C.collection(db, 'acesso'), C.limit(500))).then((s) => s.docs.map((d) => ({ ...d.data(), uid: d.id, t: d.data().t?.toMillis?.() || 0 }))),
+              /* caixa de sugestões: o texto já chega trancado (sugestao.js) */
+              sugerir: (d) => C.addDoc(C.collection(db, 'sugestoes'), { d, t: C.serverTimestamp() }),
               mudar: (uid, s) => C.updateDoc(ficha(uid), { s }),
             };
           })
