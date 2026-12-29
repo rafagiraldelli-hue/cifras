@@ -30,6 +30,31 @@
     "#kvt-nr{list-style:none;margin:1vh 0 0;padding:0;font-size:2vw;font-size:clamp(14px,2vw,32px);text-align:left}",
     "#kvt-nr li{display:flex;margin-top:.8vh}",
     "#kvt-nr b{flex:none;width:3ch;margin-right:1.2vw;color:#ffd24a}",
+    "/* quem vai cantar, na ordem: ao lado da apresentação e no canto do vídeo */",
+    "#kvt ol.fila{list-style:none;margin:0;padding:0;text-align:left}",
+    "#kvt ol.fila li{display:flex;align-items:center}",
+    "#kvt ol.fila li>b{flex:none;margin:0;color:#ffd24a;font-family:'Alfa Slab One',serif;font-weight:400}",
+    "#kvt ol.fila div{flex:1;min-width:0}",
+    "#kvt ol.fila div *{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}",
+    "#kvt ol.fila strong{font-weight:750}",
+    "#kvt ol.fila span{opacity:.8;font-size:.76em}",
+    "#kvt-ls{display:none}",
+    "#kvt.cheia #kvt-in.tem{padding-left:42vw;padding-right:4vw}",
+    "#kvt.cheia #kvt-in.tem #kvt-ls{display:block;position:absolute;left:3vw;top:5vh;bottom:5vh;width:35vw;margin:0;padding:3vh 2vw;border-radius:22px;background:rgba(0,0,0,.34);overflow:hidden}",
+    "#kvt-ls>b{display:block;text-align:left;font:400 2.5vw/1.1 'Alfa Slab One',serif;margin-bottom:1.6vh}",
+    "#kvt-ls ol.fila{font-size:2vw;line-height:1.22}",
+    "#kvt-ls ol.fila li{height:9.4vh}",
+    "#kvt-ls ol.fila li>b{width:3.4vw;font-size:2.4vw}",
+    "#kvt-ls small{display:block;text-align:left;font-size:1.6vw}",
+    "#kvt.cheia #kvt-in.tem #kvt-quem{font-size:5.4vw}",
+    "#kvt.cheia #kvt-in.tem #kvt-mus{font-size:3.3vw}",
+    "#kvt.cheia #kvt-in.tem #kvt-n{font-size:8vw}",
+    "#kvt-px li+li{margin-top:.7vh}",
+    "#kvt-px ol.fila li>b{width:1.5em;font-size:1.1em}",
+    "#kvt #kvt-pxl li:nth-child(n+6),#kvt:not(.cheia) #kvt-pxl li:nth-child(n+4){display:none}",
+    "#kvt #kvt-px.mini #kvt-pxl li:nth-child(n+2),#kvt #kvt-px.mini #kvt-pxl span,#kvt #kvt-px.mini #kvt-pxl li>b{display:none}",
+    "#kvt-px.mini{display:flex;align-items:baseline;opacity:.85}",
+    "#kvt-px.mini>b{margin:0 .6em 0 0}",
     "#kvt-in>*+*,#kvt-msg>*+*{margin-top:2vh}",
     "#kvt-nota>*+*{margin-top:1.6vh}",
     "#kvt-qr{position:absolute;right:3vw;bottom:4vh;width:15vw;width:clamp(110px,15vw,250px);padding:1vw;padding:clamp(8px,1vw,16px);background:#fff;color:#1a120c;border-radius:18px;text-align:center;",
@@ -77,8 +102,22 @@
       return { faz: 'salta' };
     return { faz: 'corre', rate: e > 0 ? 1.25 : 0.75, ms: Math.round((a / 0.25) * 1000) };
   };
+  /* o vídeo ainda não anda: esperar, mandar tocar de novo ou pedir OK? s: estado do YouTube (1 tocando, 3 carregando) */
+  var verSom = function (s, ms, livre) {
+    if (s == 1)
+      return 'ok';
+    if (livre)
+      return ms > 40000 ? 'pede' : s == 3 ? 'espera' : 'toca';
+    return ms > (s == 3 ? 15000 : 3500) ? 'pede' : 'espera';
+  };
+  /* navegador de antes de 2018 (Chrome 65 para baixo) não bloqueia som; nos outros basta um OK ou toque por página */
+  var temSom = function (ua, ativo, ok) {
+    var c = /Chrom(?:e|ium)\/(\d+)/.exec(ua);
+    return !!ok || (!!c && (+c[1] < 66 || !!ativo));
+  };
   /* guia:fim */
   var rel = [], quieto = 0, pulo = 0, mede = false, rt = 0;
+  var somLivre = function () { return temSom(navigator.userAgent, navigator.userActivation && navigator.userActivation.hasBeenActive, somOk || window.tvOk); };
   var normal = function () {
     clearTimeout(rt);
     if (P && P.getPlaybackRate && P.getPlaybackRate() != 1)
@@ -126,7 +165,7 @@
     var folha = document.createElement('style');
     folha.textContent = css;
     document.head.appendChild(folha);
-    raiz = el("<div id=\"kvt\" hidden><div id=\"kvt-p\"><div id=\"kvt-yt\"></div></div>\n<div id=\"kvt-lt\" hidden><div id=\"kvt-l1\"></div><div id=\"kvt-l2\"></div></div>\n<div id=\"kvt-px\" class=\"some\"><b>A seguir</b><div id=\"kvt-pxl\"></div></div>\n<div id=\"kvt-in\" hidden><small>Agora</small><div id=\"kvt-quem\"></div><div id=\"kvt-mus\"></div><div id=\"kvt-art\"></div><div id=\"kvt-n\"></div></div>\n<div id=\"kvt-msg\" hidden><b>Karaok\u00EA</b><div id=\"kvt-msgt\"></div></div>\n<div id=\"kvt-nota\" hidden><small id=\"kvt-nt\"></small><div id=\"kvt-nq\"></div><div id=\"kvt-nn\"></div><small id=\"kvt-ns\"></small><ol id=\"kvt-nr\"></ol></div>\n<div id=\"kvt-qr\" hidden><div></div><span>Pe\u00E7a sua m\u00FAsica</span></div>\n<div id=\"kvt-som\" hidden>Aperte OK no controle da TV para ligar o som</div></div>");
+    raiz = el("<div id=\"kvt\" hidden><div id=\"kvt-p\"><div id=\"kvt-yt\"></div></div>\n<div id=\"kvt-lt\" hidden><div id=\"kvt-l1\"></div><div id=\"kvt-l2\"></div></div>\n<div id=\"kvt-px\" class=\"some\"><b>A seguir</b><ol class=\"fila\" id=\"kvt-pxl\"></ol></div>\n<div id=\"kvt-in\" hidden><small>Agora</small><div id=\"kvt-quem\"></div><div id=\"kvt-mus\"></div><div id=\"kvt-art\"></div><div id=\"kvt-n\"></div><div id=\"kvt-ls\"><b>Quem vai cantar</b><ol class=\"fila\" id=\"kvt-lsl\"></ol><small id=\"kvt-lsm\"></small></div></div>\n<div id=\"kvt-msg\" hidden><b>Karaok\u00EA</b><div id=\"kvt-msgt\"></div></div>\n<div id=\"kvt-nota\" hidden><small id=\"kvt-nt\"></small><div id=\"kvt-nq\"></div><div id=\"kvt-nn\"></div><small id=\"kvt-ns\"></small><ol id=\"kvt-nr\"></ol></div>\n<div id=\"kvt-qr\" hidden><div></div><span>Pe\u00E7a sua m\u00FAsica</span></div>\n<div id=\"kvt-som\" hidden>Aperte OK no controle da TV para ligar o som</div></div>");
     (op.dentro || document.body).appendChild(raiz);
     if (op.dentro)
       $k('kvt-som').textContent = 'Toque aqui para ligar o som';
@@ -203,17 +242,21 @@
         return;
       var pos = P.getCurrentTime() || 0, dur = P.getDuration() || 0;
       manda({ ev: 'estado', key: chave(), pos: pos, dur: dur, tocando: P.getPlayerState() == 1, mudo: !!P.isMuted && P.isMuted(), guia: 1 });
-      /* as próximas aparecem no começo e no fim de cada música, para não cobrir a letra o tempo todo */
-      var mostra = (pos < 8 || (dur && dur - pos < 30)) && estado.prox && estado.prox.length;
-      $k('kvt-px').classList.toggle('some', !mostra);
+      /* a lista aparece no começo, no fim e na pausa; no meio da música, na TV, fica só quem é o próximo */
+      var tem = estado.prox && estado.prox.length, lista = pos < 12 || (dur && dur - pos < 40) || !estado.tocando;
+      $k('kvt-px').classList[!tem || (!lista && !grande()) ? 'add' : 'remove']('some');
+      $k('kvt-px').classList[lista ? 'remove' : 'add']('mini');
     }, 1000);
   };
   /* QR dos convidados: entre as músicas, na nota e com a fila vazia; nunca em cima do vídeo */
   var qrDe = '';
+  /* na TV ou no celular em tela cheia, que é o que se espelha */
+  var grande = function () { return !op.dentro || !!(document.fullscreenElement && document.fullscreenElement.contains(raiz)); };
   var verQr = function () {
+    raiz.classList[grande() ? 'add' : 'remove']('cheia');
     var s = estado.sala, 
     /* no celular, só em tela cheia: é o que se espelha na TV */
-    on = (!op.dentro || (document.fullscreenElement && document.fullscreenElement.contains(raiz))) && s && !(raiz.hidden || ($k('kvt-in').hidden && $k('kvt-msg').hidden && $k('kvt-nota').hidden));
+    on = grande() && s && !(raiz.hidden || ($k('kvt-in').hidden && $k('kvt-msg').hidden && $k('kvt-nota').hidden));
     $k('kvt-qr').hidden = !on || qrDe != s || !$k('kvt-qr').querySelector('svg');
     $k('kvt-qr').lastElementChild.textContent = $k('kvt-nota').hidden ? 'Peça sua música' : 'Vote aqui';
     if (!on || qrDe == s)
@@ -319,12 +362,27 @@
     manda({ ev: 'erro', key: k, v: v, cod: e.data });
   };
   var proximas = function () {
-    var L = (estado.prox || []).slice(0, 3);
-    enche($k('kvt-pxl'), L.map(function (x) {
-      var d = document.createElement('div');
-      d.textContent = (x.quem ? x.quem + ': ' : '') + x.title;
-      return d;
-    }));
+    var L = estado.prox || [], cabe = 8;
+    var linhas = function () {
+      return L.map(function (x, i) {
+        var li = document.createElement('li'), n = document.createElement('b'), d = document.createElement('div'), q = document.createElement('strong'), m = document.createElement('span');
+        n.textContent = i + 1;
+        q.textContent = x.quem || x.title;
+        d.appendChild(q);
+        if (x.quem) {
+          m.textContent = x.title;
+          d.appendChild(m);
+        }
+        li.appendChild(n);
+        li.appendChild(d);
+        return li;
+      });
+    };
+    enche($k('kvt-pxl'), linhas());
+    enche($k('kvt-lsl'), linhas());
+    var mais = (estado.resto || 0) + Math.max(0, L.length - cabe);
+    $k('kvt-lsm').textContent = mais ? 'e mais ' + mais + ' na fila' : '';
+    $k('kvt-in').classList[L.length ? 'add' : 'remove']('tem');
   };
   var tocar = function (v, t0) {
     carregado = v;
@@ -338,19 +396,33 @@
     if (!estado.mudo)
       comSom(v);
   };
-  /* tenta com som; se o navegador bloquear, toca mudo e pede um OK */
+  /* tenta com som. Vídeo demorando para carregar não é som bloqueado: só pede OK se o navegador barrou mesmo */
+  var somT = 0;
   var comSom = function (v) {
+    var t0 = Date.now(), cutucou = 0;
     P.unMute();
-    setTimeout(function () {
+    clearInterval(somT);
+    somT = setInterval(function () {
       if (carregado != v || !estado.tocando || estado.mudo)
-        return;
-      if (P.getPlayerState() != 1) {
+        return clearInterval(somT);
+      var ms = Date.now() - t0, faz = verSom(P.getPlayerState(), ms, somLivre());
+      if (faz == 'ok') {
+        clearInterval(somT);
+        if (!P.isMuted || !P.isMuted())
+          $k('kvt-som').hidden = true;
+      }
+      else if (faz == 'toca' && ms - cutucou > 4000) {
+        cutucou = ms;
+        P.playVideo();
+      }
+      else if (faz == 'pede') {
+        clearInterval(somT);
         P.mute();
         P.playVideo();
         $k('kvt-som').hidden = false;
         manda({ ev: 'mudo' });
       }
-    }, 1800);
+    }, 500);
   };
   var intro = function (it, t0, direto) {
     clearInterval(conta);
@@ -363,7 +435,9 @@
     $k('kvt-art').textContent = it.artist || '';
     $k('kvt-in').hidden = false;
     $k('kvt-msg').hidden = true;
-    var n = t0 || direto ? 0 : 5;
+    verQr();
+    /* com fila, um pouco mais de tempo para a turma ler a ordem */
+    var n = t0 || direto ? 0 : estado.prox.length ? 8 : 5;
     var passo = function () {
       if (!estado.tocando)
         return ($k('kvt-n').textContent = 'Pausado');
@@ -400,7 +474,8 @@
     estado = {
       item: m.item && typeof m.item == 'object' ? { key: String(m.item.key), v: String(m.item.v || ''), title: String(m.item.title || ''), artist: String(m.item.artist || ''), quem: String(m.item.quem || ''), letra: limpaLetra(m.item.letra) } : null,
       aj: Math.max(-15, Math.min(15, +m.aj || 0)),
-      prox: Array.isArray(m.prox) ? m.prox.slice(0, 3).map(function (x) { return x || {}; }).map(function (x) { return ({ title: String(x.title || ''), quem: String(x.quem || '') }); }) : [],
+      prox: Array.isArray(m.prox) ? m.prox.slice(0, 8).map(function (x) { return x || {}; }).map(function (x) { return ({ title: String(x.title || ''), quem: String(x.quem || '') }); }) : [],
+      resto: Math.max(0, Math.min(999, m.resto | 0)),
       tocando: !!m.tocando,
       vol: Math.max(0, Math.min(100, +m.vol || 0)),
       mudo: !!m.mudo,

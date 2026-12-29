@@ -167,7 +167,7 @@ h1 { margin: 0 0 3vh; font: 400 5vw/1.1 'Alfa Slab One', serif; color: #ffd24a; 
     var envia = function () {
       window.karaokeTV({ modo: 'video', tocando: tocando, vol: 100, direto: agora.op > 0,
         item: { key: agora.key, v: agora.m[2][agora.op], title: agora.m[0], artist: agora.m[1], quem: '' },
-        prox: fila.slice(0, 3).map(function (x) { return { title: x.m[0], quem: '' }; }) }, volta);
+        resto: Math.max(0, fila.length - 8), prox: fila.slice(0, 8).map(function (x) { return { title: x.m[0], quem: '' }; }) }, volta);
     };
     var proxima = function () {
       agora = fila.shift() || null;

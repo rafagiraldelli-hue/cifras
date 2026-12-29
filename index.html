@@ -2512,6 +2512,16 @@ html {
 #tvw-st {
   color: var(--mut);
 }
+#tvw-ok {
+  padding: 0.5em 1.2em;
+  border-radius: 99px;
+  background: #ffd24a;
+  color: #1a120c;
+  font-weight: 700;
+}
+#tvw-ok[hidden] {
+  display: none;
+}
 html.kon,
 html.kon body {
   overflow: hidden;
@@ -3003,7 +3013,7 @@ Letra da música aqui
 <footer><span id="k-sec" role="status"></span><span class="k-ctl"><span class="st" role="group" aria-label="Andamento"><button id="k-" aria-label="Mais devagar">−</button><output id="k-vel"></output><button id="k+" aria-label="Mais rápido">+</button></span><button id="k-modo" aria-pressed="false">Só no toque</button><button id="k-pausa">Pausar</button><button id="k-tv" hidden aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="20" r="1" fill="currentColor"/></svg><span>TV</span></button><button id="k-sair">Sair</button></span></footer>
 <p id="k-dica"></p>
 </div>
-<div id="tvw" hidden><h1>Rafesta TV</h1><div id="tvw-par"><div id="tvw-qr" aria-hidden="true"></div><div><p>Aponte a câmera do celular para o código ao lado.</p><p>Ou, no app, toque em <b>transmitir</b> e digite:</p><b id="tvw-cod">····</b></div></div><p id="tvw-st" role="status">Preparando…</p></div>
+<div id="tvw" hidden><h1>Rafesta TV</h1><div id="tvw-par"><div id="tvw-qr" aria-hidden="true"></div><div><p>Aponte a câmera do celular para o código ao lado.</p><p>Ou, no app, toque em <b>transmitir</b> e digite:</p><b id="tvw-cod">····</b></div></div><p id="tvw-st" role="status">Preparando…</p><p id="tvw-ok" hidden>Aperte OK no controle uma vez para liberar o som</p></div>
 <div id="tvs" hidden role="dialog" aria-modal="true" aria-labelledby="tvs-h"><div class="tvs-box"><h2 id="tvs-h">Mostrar na TV</h2><h3 id="tvs-suas">Suas TVs</h3><ul id="tvs-l"></ul><p id="tvs-st" role="status"></p><button type="button" class="ghost" id="tvj-ab" aria-expanded="false" aria-controls="tvj">Conectar de outro jeito</button><div class="tvj" id="tvj"><h3 id="tvj-h">Como é a sua TV?</h3>
   <div class="tvj-m" role="group" aria-labelledby="tvj-h"><button type="button" data-tvj="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M2.5 8h19M5.5 6h.01M8 6h.01"/></svg><b>Smart TV</b><small>Tem navegador de internet</small></button><button type="button" data-tvj="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><b>Chromecast</b><small>Ou TV que recebe a tela do celular Android</small></button></div>
   <ol id="tvj-0"><li>Na <b>TV</b>, abra o navegador de internet e digite este endereço:<b class="tvj-e" data-endereco="tv">rafestamusic.com.br/tv</b></li><li>A TV vai mostrar <b>4 números</b>. Digite aqui no celular:
@@ -4976,6 +4986,14 @@ Letra da música aqui
     $('tvw').hidden = false;
     document.documentElement.classList.add('kon');
     awake(1);
+    /* o navegador só solta o som depois de um OK: pede uma vez, já aqui, e não no meio da música */
+    const liberado = () => ((window.tvOk = true), ($('tvw-ok').hidden = true));
+    addEventListener('keydown', liberado, { once: true });
+    addEventListener('pointerdown', liberado, { once: true });
+    try {
+      const a = new AudioContext();
+      setTimeout(() => (a.state == 'running' ? liberado() : ($('tvw-ok').hidden = !!window.tvOk), a.close()), 700);
+    } catch {}
     try {
       await peerLib();
     } catch {

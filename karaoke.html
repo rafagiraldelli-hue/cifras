@@ -463,7 +463,8 @@ const tirar = (F, i) => ({ ...F, fila: F.fila.filter((_, k) => k != i) });
 const paraTV = (F, t0) => ({
   modo: 'video',
   item: F.agora ? { key: F.agora.key, v: F.agora.ops[F.agora.op].v, title: F.agora.title, artist: F.agora.artist, quem: F.agora.quem } : null,
-  prox: F.fila.slice(0, 3).map((x) => ({ title: x.title, quem: x.quem })),
+  prox: F.fila.slice(0, 8).map((x) => ({ title: x.title, quem: x.quem })),
+  resto: Math.max(0, F.fila.length - 8),
   tocando: !!F.agora && F.tocando,
   vol: F.vol,
   seek: F.seek,
