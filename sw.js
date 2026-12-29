@@ -2,7 +2,7 @@
 // para a música nova aparecer ao reabrir; fontes e ícones vêm do que já foi guardado.
 const CACHE = 'cifras-v4';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'acesso.js', 'conta.js', 'ponte.js', 'cifras.bin', 'manifest.webmanifest', 'icone-192.png'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'acesso.js', 'conta.js', 'ponte.js', 'manual.html', 'cifras.bin', 'manifest.webmanifest', 'icone-192.png'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', (e) => {

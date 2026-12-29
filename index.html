@@ -260,6 +260,33 @@ html[data-appweb] .tabs {
 .hh h2 {
   font-size: 22px;
 }
+.ajm a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: var(--soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+.ajm svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ajm :is(b, small) {
+  display: block;
+}
+.ajm small {
+  color: var(--mut);
+  font-size: 14px;
+}
 .lk {
   min-height: 36px;
   padding: 0 14px;
@@ -2120,6 +2147,8 @@ html {
   display: grid;
   gap: 14px;
   box-shadow: 0 -10px 40px rgb(0 0 0 / 0.35);
+  max-height: 92dvh;
+  overflow: auto;
 }
 @media (min-width: 700px) {
   #tvs {
@@ -2128,6 +2157,31 @@ html {
   .tvs-box {
     border-radius: 22px;
   }
+}
+/* janela da TV: escolher o jeito e seguir os passos. A mesma ajuda está no index.html e no karaoke.html */
+.tvj { display: grid; gap: 16px; }
+.tvj h3 { font: 700 17px/1.3 'Mona Sans', sans-serif; margin: 0; }
+.tvj .tvj-m { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tvj .tvj-m button { display: grid; justify-items: start; align-content: start; gap: 4px; min-height: 124px; height: auto; padding: 14px; border-radius: 18px; border: 2px solid transparent; background: var(--soft); color: var(--ink); text-align: left; white-space: normal; }
+.tvj .tvj-m button[aria-pressed='true'] { border-color: #ffd23f; background: #ffd23f; color: #21170f; }
+.tvj .tvj-m svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tvj .tvj-m b { font-size: 16px; line-height: 1.2; }
+.tvj .tvj-m small { font-size: 14px; line-height: 1.3; font-weight: 500; }
+.tvj ol { list-style: none; counter-reset: p; margin: 0; padding: 0; display: grid; gap: 16px; }
+.tvj ol > li { display: block; counter-increment: p; position: relative; margin: 0; padding: 3px 0 0 48px; min-height: 34px; border: 0; color: var(--ink); font-size: 17px; line-height: 1.4; }
+.tvj ol > li::before { content: counter(p); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 99px; background: #ffd23f; color: #21170f; font: 400 17px/34px var(--sign); text-align: center; }
+.tvj ol small { display: block; margin-top: 4px; font-size: 15px; font-weight: 450; color: var(--ink); }
+.tvj .tvj-e { display: block; width: fit-content; max-width: 100%; margin-top: 8px; padding: 10px 14px; border-radius: 12px; background: #14100c; color: #ffd23f; font-size: clamp(16px, 5vw, 20px); font-weight: 750; overflow-wrap: anywhere; }
+.tvj form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tvj #tvs-cod { flex: 1 1 130px; width: auto; min-height: 58px; border: 2px solid var(--ink); border-radius: 14px; background: transparent; color: var(--ink); font: 400 26px var(--sign); text-align: center; letter-spacing: 0.22em; }
+.tvj #tvs-cod::placeholder { color: var(--ink); opacity: 0.35; }
+.tvj form button { flex: 1 1 120px; min-height: 58px; }
+#tvs-st { color: var(--ink); font-weight: 650; }
+#tvs-l:empty { display: none; }
+#tvs-st:not(:empty) { padding: 12px 14px; border-radius: 12px; background: var(--soft); }
+#tvs-suas {
+  font: 700 17px/1.3 'Mona Sans', sans-serif;
+  margin: 0;
 }
 .tvs-box h2 {
   font: 400 22px var(--sign);
@@ -2183,15 +2237,14 @@ html {
   color: inherit;
 }
 .tvs-nome {
-  font-size: 14px;
-  padding: 6px 10px;
+  font-size: 16px;
+  padding: 6px 14px;
   min-width: 0;
-}
-#tvs-cod {
-  width: 7ch;
-  font: 400 22px var(--sign);
-  text-align: center;
-  letter-spacing: 0.1em;
+  min-height: 44px;
+  border: 1px solid var(--mut);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
 }
 #tvs-st:empty {
   display: none;
@@ -2765,7 +2818,11 @@ Letra da música aqui
 <p id="k-dica"></p>
 </div>
 <div id="tvw" hidden><h1>Rafesta TV</h1><div id="tvw-par"><div id="tvw-qr" aria-hidden="true"></div><div><p>Aponte a câmera do celular para o código ao lado.</p><p>Ou, no app, toque em <b>transmitir</b> e digite:</p><b id="tvw-cod">····</b></div></div><p id="tvw-st" role="status">Preparando…</p></div>
-<div id="tvs" hidden role="dialog" aria-modal="true" aria-labelledby="tvs-h"><div class="tvs-box"><h2 id="tvs-h">Transmitir para a TV</h2><ul id="tvs-l"></ul><p id="tvs-vazio">Na TV, abra o navegador em <b data-endereco="tv">rafestamusic.com.br/tv</b> e aponte a câmera do celular para o QR code. Dica: fixe essa página na tela inicial da TV.</p><form id="tvs-f" class="r" autocomplete="off"><input id="tvs-cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Código" aria-label="Código da TV"><button class="solid">Conectar</button></form><p id="tvs-st" role="status"></p><div class="r"><button type="button" id="tvs-off" class="ghost" hidden>Desconectar</button><button type="button" id="tvs-fecha" class="ghost">Fechar</button></div></div></div>
+<div id="tvs" hidden role="dialog" aria-modal="true" aria-labelledby="tvs-h"><div class="tvs-box"><h2 id="tvs-h">Mostrar na TV</h2><h3 id="tvs-suas">Suas TVs</h3><ul id="tvs-l"></ul><p id="tvs-st" role="status"></p><button type="button" class="ghost" id="tvj-ab" aria-expanded="false" aria-controls="tvj">Conectar de outro jeito</button><div class="tvj" id="tvj"><h3 id="tvj-h">Como é a sua TV?</h3>
+  <div class="tvj-m" role="group" aria-labelledby="tvj-h"><button type="button" data-tvj="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M2.5 8h19M5.5 6h.01M8 6h.01"/></svg><b>Smart TV</b><small>Tem navegador de internet</small></button><button type="button" data-tvj="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><b>Chromecast</b><small>Ou TV que recebe a tela do celular Android</small></button></div>
+  <ol id="tvj-0"><li>Na <b>TV</b>, abra o navegador de internet e digite este endereço:<b class="tvj-e" data-endereco="tv">rafestamusic.com.br/tv</b></li><li>A TV vai mostrar <b>4 números</b>. Digite aqui no celular:
+    <form id="tvs-f" autocomplete="off"><input id="tvs-cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Os 4 números que aparecem na TV"><button class="solid">Conectar</button></form></li><li>Pronto! Toque em <b>Karaokê</b> na cifra e a letra aparece na TV.<small>Se a TV pedir o código da música, ela é mais antiga: não mostra cifras, só os vídeos do karaokê.</small></li></ol>
+  <ol id="tvj-1" hidden><li>No celular, puxe para baixo a barra do alto da tela e toque em <b>Transmitir tela</b>.<small>Em alguns celulares o nome é Transmitir, Cast ou Smart View.</small></li><li>Escolha a sua <b>TV ou Chromecast</b> na lista.<small>O celular e a TV precisam estar no mesmo Wi-Fi.</small></li><li>Volte aqui, feche esta janela e toque em <b>Karaokê</b> na cifra. A letra aparece grande na TV.</li></ol></div><div class="r"><button type="button" id="tvs-off" class="ghost" hidden>Desconectar</button><button type="button" id="tvs-fecha" class="ghost">Fechar</button></div></div></div>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 
 <script>
@@ -3478,7 +3535,11 @@ Letra da música aqui
       gs = {};
     for (const x of songs) gs[gOf(x)] = (gs[gOf(x)] || 0) + 1;
     const gk = Object.keys(gs).sort((a, b) => gs[b] - gs[a] || a.localeCompare(b, 'pt-BR'));
+    /* manual: aviso no alto até a pessoa abrir; depois, um atalho no fim */
+    const aj = (t, s) => `<section class="ajm"><a href="manual.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 17h.01"/></svg><span><b>${t}</b><small>${s}</small></span></a></section>`,
+      viu = ls('manual');
     $('homev').innerHTML =
+      (WEB && !viu ? aj('Primeira vez aqui?', 'Veja como usar, passo a passo') : '') +
       row('Tocadas há pouco', rec.map(sc).join('')) +
       row('Repertórios prontos', rep.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
       row('Shows ao vivo', live.map(card).join('')) +
@@ -3487,7 +3548,8 @@ Letra da música aqui
         ? `<section><div class="hh"><h2>Gêneros</h2><span class="ct">${n2(songs.length)}</span></div><div class="gg">${gk
             .map((g) => `<button style="--g:${hue(g)}" data-g="${esc(g)}"><b>${esc(g)}</b><small>${gs[g]}</small></button>`)
             .join('')}</div></section>`
-        : `<p class="tn-help">Seu caderno está vazio. ${WEB ? 'Peça' : 'Busque ou cole'} a primeira cifra no botão +.</p>`);
+        : `<p class="tn-help">Seu caderno está vazio. ${WEB ? 'Peça' : 'Busque ou cole'} a primeira cifra no botão +.</p>`) +
+      (WEB && viu ? aj('Como usar o app', 'Cifras, karaokê, TV e convidados') : '');
   };
 
   /* ---- afinador: escuta o violão pelo microfone (só no app web) e mostra a nota e quanto falta ---- */
@@ -4603,7 +4665,25 @@ Letra da música aqui
     tvConn = null;
     tvLigada(false);
   };
-  /* a janela de transmitir: as TVs guardadas, um toque conecta */
+  /* a janela de transmitir: as TVs guardadas, um toque conecta; sem nenhuma, o passo a passo já vem aberto */
+  const tvjAbre = (on) => {
+    $('tvj').hidden = !on;
+    $('tvj-ab').setAttribute('aria-expanded', on);
+  };
+  $('tvj-ab').onclick = () => tvjAbre($('tvj').hidden);
+  const tvjModo = (m) => {
+    for (const b of document.querySelectorAll('[data-tvj]')) b.setAttribute('aria-pressed', b.dataset.tvj == m);
+    $('tvj-0').hidden = m == 1;
+    $('tvj-1').hidden = m != 1;
+  };
+  tvjModo(ls('tvj') || 0);
+  $('tvj').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tvj]');
+    if (!b) return;
+    ls('tvj', +b.dataset.tvj);
+    tvjModo(b.dataset.tvj);
+    $('tvs-st').textContent = '';
+  });
   const tvAbrir = () => {
     if (!$('kara').hidden) kPausa(true);
     const L = tvLista();
@@ -4612,12 +4692,13 @@ Letra da música aqui
           (x) => `<li><button type="button" class="tvs-go${tvConn?.open && tvCod == x.cod ? ' on' : ''}" data-cod="${esc(x.cod)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span>${esc(x.nome)}</span><small>${tvConn?.open && tvCod == x.cod ? 'Conectada' : 'Toque para conectar'}</small></button><input class="tvs-nome" data-cod="${esc(x.cod)}" value="${esc(x.nome)}" maxlength="30" aria-label="Nome desta TV"><button type="button" class="tvs-x ghost" data-cod="${esc(x.cod)}" aria-label="Esquecer ${esc(x.nome)}">Esquecer</button></li>`,
         ).join('')
       : '';
-    $('tvs-vazio').hidden = !!L.length;
+    $('tvs-suas').hidden = $('tvj-ab').hidden = !L.length;
+    tvjAbre(!L.length);
     $('tvs-off').hidden = !tvConn?.open;
     $('tvs-st').textContent = '';
     $('tvs-cod').value = '';
     $('tvs').hidden = false;
-    $('tvs').querySelector('.tvs-go, #tvs-cod').focus();
+    $('tvs').querySelector('.tvs-go, [data-tvj][aria-pressed=true]').focus();
   };
   $('cast').hidden = $('k-tv').hidden = !CAST_OK;
   $('cast').onclick = $('k-tv').onclick = tvAbrir;

@@ -277,7 +277,7 @@
     const n = +document.querySelector('[data-conta]')?.dataset.n || 0;
     const venceu = m && /venceu/.test(estado);
     ct.innerHTML = m
-      ? `<h2 id="ct-t">${esc(m.nome || 'Sua conta')}</h2><p>${esc(m.email)}</p><p role="status">${esc(estado)}</p><div class="r">${venceu ? '<button class="am" data-a="entrar">Entrar de novo</button>' : ''}${window.acesso.dono() ? `<button class="am" data-a="pessoas">Pessoas${n ? ` (${n} esperando)` : ''}</button>` : ''}<button data-a="fechar">Fechar</button><button data-a="sair">Sair da conta</button></div><p>Ao sair, suas favoritas e playlists continuam na conta e saem deste aparelho.</p>`
+      ? `<h2 id="ct-t">${esc(m.nome || 'Sua conta')}</h2><p>${esc(m.email)}</p><p role="status">${esc(estado)}</p><div class="r">${venceu ? '<button class="am" data-a="entrar">Entrar de novo</button>' : ''}${window.acesso.dono() ? `<button class="am" data-a="pessoas">Pessoas${n ? ` (${n} esperando)` : ''}</button>` : ''}<button data-a="manual">Como usar o app</button><button data-a="fechar">Fechar</button><button data-a="sair">Sair da conta</button></div><p>Ao sair, suas favoritas e playlists continuam na conta e saem deste aparelho.</p>`
       : `<h2 id="ct-t">Suas músicas em todo aparelho</h2><p>Entre para levar favoritas, tom, playlists e o que você já cantou para o celular, o notebook e onde mais entrar.</p><p role="status">${esc(estado)}</p><div class="r"><button class="am" data-a="entrar">Entrar com Google</button><button data-a="fechar">Agora não</button></div><p>Só você vê o que é seu.</p>`;
   }
   ct.onclick = (e) => {
@@ -285,6 +285,7 @@
     if (e.target == ct || a == 'fechar') ct.close();
     else if (a == 'entrar') entrar();
     else if (a == 'sair') sair();
+    else if (a == 'manual') location.href = 'manual.html' + (window.acesso.dono() ? '?dono' : '');
     else if (a == 'pessoas') ct.close(), window.acesso.pessoas();
   };
   const por = () => {

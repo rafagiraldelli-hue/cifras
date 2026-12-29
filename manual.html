@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Como usar | Rafesta Music</title>
+<meta name="description" content="Manual do Rafesta Music: cifras, karaokê, TV e convidados, passo a passo.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e1610">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+/* Manual do app web. Os nomes e desenhos dos botões são os mesmos do app: mudou lá, mude aqui. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9e3d8, #1e1610);
+  --ink: light-dark(#271c14, #f3e6cf);
+  --mut: light-dark(#5d4e40, #bfab94);
+  --line: light-dark(#cbbfac, #463629);
+  --soft: light-dark(#ddd4c5, #33261c);
+  --card: light-dark(#f3eee6, #261c14);
+  --gk: light-dark(#7a5d00, #ffd23f);
+  --k: #21170f;
+  --sign: 'Alfa Slab One', 'Mona Sans', serif;
+  --pad: clamp(16px, 4vw, 40px);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { margin: 0; color: var(--ink); font: 450 17px/1.55 'Mona Sans', system-ui, sans-serif; background: radial-gradient(70% 420px at 50% -60px, rgb(255 214 140 / 0.22), transparent 70%), var(--bg); padding-bottom: 60px; }
+svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; }
+:focus-visible { outline: 3px solid var(--gk); outline-offset: 2px; }
+h1, h2 { font-family: var(--sign); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.topo { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) var(--pad) 10px; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(10px); }
+.topo a { display: grid; place-items: center; width: 48px; height: 48px; margin-left: -12px; color: inherit; border-radius: 99px; }
+.topo b { font: 400 24px/1 var(--sign); }
+.tudo { max-width: 1080px; margin: 0 auto; padding: 0 var(--pad); }
+.abre { padding: 18px 0 8px; max-width: 700px; }
+.abre h1 { font-size: clamp(34px, 9vw, 54px); }
+.abre p { margin-top: 12px; color: var(--mut); font-size: 18px; }
+#q { width: 100%; margin-top: 20px; min-height: 54px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+#q::placeholder { color: var(--mut); opacity: 1; }
+#nada { margin-top: 24px; }
+.ir { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.ir a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 99px; background: var(--soft); color: inherit; font-weight: 650; text-decoration: none; }
+section { padding-top: 46px; }
+section > h2 { font-size: clamp(27px, 6.5vw, 36px); }
+section > h2::before { content: ''; display: block; width: 46px; height: 8px; border-radius: 9px; background: var(--g); margin-bottom: 14px; }
+section > p { margin-top: 10px; color: var(--mut); max-width: 62ch; }
+/* passo a passo: cada tarefa abre sozinha */
+details { border-bottom: 1px solid var(--line); }
+section > p + details, .lab + details { margin-top: 16px; border-top: 1px solid var(--line); }
+summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 12px 2px; font-weight: 650; font-size: 18px; line-height: 1.3; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ''; flex: none; width: 10px; height: 10px; margin-right: 6px; border: solid var(--gk); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.2s; }
+details[open] > summary::after { transform: rotate(225deg); }
+.pas { padding: 2px 0 22px; max-width: 62ch; }
+.pas > * { margin-top: 0; }
+.pas > * + * { margin-top: 12px !important; }
+.pas ol { list-style: none; counter-reset: n; padding: 0; margin-bottom: 0; display: grid; gap: 14px; }
+.pas ol > li { counter-increment: n; position: relative; padding: 2px 0 0 46px; min-height: 32px; }
+.pas ol > li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 99px; background: var(--g); color: var(--k); font: 400 16px/32px var(--sign); text-align: center; }
+.pas ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.dica { padding: 12px 16px; border-radius: 14px; background: var(--soft); }
+/* botão do app desenhado no meio do texto */
+.b { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; min-height: 30px; padding: 2px 11px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-weight: 650; font-size: 0.93em; line-height: 1.3; }
+.b.am { background: #ffd23f; border-color: #ffd23f; color: var(--k); }
+.b svg { width: 18px; height: 18px; }
+/* treino: pedaços do app que funcionam aqui dentro */
+.lab { margin-top: 20px; border-radius: 24px; background: #261c14; color: #f3e6cf; padding: 18px; max-width: 700px; box-shadow: 0 14px 34px rgb(0 0 0 / 0.22); }
+.lab > small { display: block; color: #d8c4aa; font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+.lab button { min-height: 48px; border-radius: 99px; background: #382a1f; color: #f3e6cf; font-weight: 650; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: transform 0.12s; }
+.lab button:active { transform: scale(0.94); }
+.lab button[aria-pressed='true'] { outline: 3px solid #ffd23f; outline-offset: 2px; }
+.lab :focus-visible { outline-color: #ffd23f; }
+.lab .diz { margin-top: 14px; min-height: 76px; border-radius: 14px; background: #ffd23f; color: var(--k); padding: 12px 16px; line-height: 1.4; }
+.lab .diz b { display: block; }
+#folha { height: 176px; overflow: hidden; border-radius: 14px; background: #1b130d; padding: 14px 16px; }
+#folha p { font-size: 18px; line-height: 1.2; margin-bottom: 14px; }
+#folha span { display: inline-block; vertical-align: bottom; white-space: pre; }
+#folha i { display: block; width: max-content; font: 700 15px/1.4 'Mona Sans', sans-serif; background: #ff9a5c; color: var(--k); border-radius: 6px; padding: 0 6px; margin: 0 5px 3px 0; min-height: 21px; }
+#folha i:empty { visibility: hidden; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bar > * { flex: 1 1 auto; }
+.bar .st { display: flex; align-items: center; background: #382a1f; border-radius: 99px; flex: 0 0 auto; }
+.bar .st button { width: 48px; padding: 0; font-size: 20px; }
+.bar output { min-width: 34px; text-align: center; font-weight: 750; }
+.bar .rl { background: #ff9a5c; color: var(--k); }
+.faz { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; margin-top: 18px; }
+.faz a { display: block; padding: 18px; border-radius: 20px; background: var(--g); color: var(--k); text-decoration: none; min-height: 118px; }
+.faz b { display: block; font: 400 21px/1.15 var(--sign); }
+.faz span { display: block; margin-top: 8px; font-weight: 550; line-height: 1.35; }
+.fora { display: none; }
+.volta { display: inline-flex; align-items: center; min-height: 54px; padding: 0 26px; margin-top: 44px; border-radius: 99px; background: #ffd23f; color: var(--k); font-weight: 700; text-decoration: none; }
+@media (min-width: 960px) {
+  .tudo { display: grid; grid-template-columns: 220px minmax(0, 700px); column-gap: 70px; }
+  .abre, .corpo { grid-column: 2; }
+  .lado { grid-column: 1; grid-row: 1 / span 2; }
+  .ir { position: sticky; top: 90px; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .ir a { background: none; }
+  .ir a:hover { background: var(--soft); }
+}
+@media (max-width: 959px) { .tudo { display: flex; flex-direction: column; } .abre { order: 0; } .lado { order: 1; } .corpo { order: 2; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="tv" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></symbol>
+<symbol id="qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></symbol>
+<symbol id="eu" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></symbol>
+<symbol id="aju" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+<symbol id="v10" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="pula" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></symbol>
+<symbol id="est" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></symbol>
+<symbol id="cor" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.2C1.8 7 4.2 4.5 7 4.5c2 0 3.8 1.2 5 3 1.2-1.8 3-3 5-3 2.8 0 5.2 2.5 4 6.3-1.5 4.6-9 9.2-9 9.2z"/></symbol>
+<symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="lista" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+<symbol id="afi" viewBox="0 0 24 24"><path d="M12 19L16 9"/><path d="M4 16a8 8 0 0 1 16 0"/><circle cx="12" cy="19" r="1.4"/></symbol>
+<symbol id="kar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M10 9l5 2.5-5 2.5z"/></symbol>
+</defs></svg>
+
+<div class="topo"><a href="./" id="sair" aria-label="Voltar ao app"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><b>Como usar</b></div>
+<div class="tudo">
+<div class="abre">
+  <h1>Aprenda a usar em poucos minutos</h1>
+  <p>Escolha o que você quer fazer. Cada assunto tem um passo a passo curto, com os mesmos botões que aparecem no app.</p>
+  <input id="q" type="search" placeholder="Procurar: tom, TV, fila…" aria-label="Procurar no manual" autocomplete="off">
+</div>
+<nav class="lado" aria-label="Assuntos"><ul class="ir">
+  <li><a href="#comeco">Começar</a></li><li><a href="#cifras">Tocar com cifras</a></li><li><a href="#playlists">Playlists</a></li><li><a href="#karaoke">Karaokê</a></li><li><a href="#tv">Usar na TV</a></li><li><a href="#convidados">Convidados</a></li><li><a href="#pessoas" data-dono hidden>Liberar pessoas</a></li><li><a href="#ajuda">Deu problema?</a></li>
+</ul></nav>
+
+<main class="corpo">
+<p id="nada" role="status" hidden></p>
+
+<section id="comeco" style="--g:#ffd23f">
+  <h2>Começar</h2>
+  <p>O app tem duas partes: cifras para quem toca e karaokê para quem canta.</p>
+  <div class="faz" data-extra>
+    <a href="#cifras" style="--g:#ff9a5c"><b>Vou tocar violão</b><span>Achar a cifra, mudar o tom e rolar a letra.</span></a>
+    <a href="#karaoke" style="--g:#ffd23f"><b>Vou cantar</b><span>Escolher a música e montar a fila.</span></a>
+    <a href="#convidados" style="--g:#6fdcb4"><b>Vou dar uma festa</b><span>Ligar a TV e deixar a turma pedir.</span></a>
+  </div>
+  <div class="lab" data-lab><small>Toque em cada botão para saber o que ele faz. Eles ficam na tela inicial.</small>
+    <div class="bar">
+      <button data-d="Sua conta|Mostra com qual conta você entrou. Também é por aqui que se sai dela."><svg><use href="#eu"/></svg>Conta</button>
+      <button data-d="Pedidos dos convidados|Abre o QR code da festa. Quem apontar a câmera pode pedir música."><svg><use href="#qr"/></svg>QR</button>
+      <button data-d="Playlists|Os repertórios prontos e os que você montar."><svg><use href="#lista"/></svg>Playlists</button>
+      <button data-d="Afinador|Escuta o violão pelo microfone e mostra se a corda está afinada."><svg><use href="#afi"/></svg>Afinador</button>
+      <button data-d="Karaokê|Abre a parte de cantar, com os vídeos e a fila."><svg><use href="#kar"/></svg>Karaokê</button>
+    </div><p class="diz" role="status"><b>Experimente</b>Nada aqui muda as suas músicas.</p></div>
+  <details><summary>Entrar pela primeira vez</summary><div class="pas"><ol>
+    <li>Abra <b>rafestamusic.com.br</b> e toque para entrar com o Google.</li>
+    <li>Escolha a sua conta. O seu pedido de acesso é enviado.</li>
+    <li>Espere a liberação de quem te mandou o link. Com a página aberta, o app abre sozinho.</li></ol>
+    <p>Depois disso, o app abre direto nesse aparelho.</p></div></details>
+  <details><summary>Colocar o app na tela inicial do celular</summary><div class="pas">
+    <p><b>Android, no Chrome:</b> toque nos três pontinhos no alto e escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
+    <p><b>iPhone, no Safari:</b> toque em compartilhar (o quadrado com a seta para cima) e escolha <b>Adicionar à Tela de Início</b>.</p>
+    <p>O app passa a ter um ícone, como os outros.</p></div></details>
+  <details><summary>Usar em mais de um aparelho</summary><div class="pas"><p>Entre com a mesma conta Google. Favoritas, playlists, tons escolhidos e o que você já cantou aparecem em todos.</p>
+    <p>As TVs conectadas e a fila do karaokê ficam só em cada aparelho.</p></div></details>
+</section>
+
+<section id="cifras" style="--g:#ff9a5c">
+  <h2>Tocar com cifras</h2>
+  <p>Treine aqui: mude o tom e veja os acordes trocarem, depois toque em Rolar.</p>
+  <div class="lab" data-lab id="treino"><small>Estes são os botões que ficam embaixo da cifra.</small>
+    <div id="folha" tabindex="0" role="group" aria-label="Letra de exemplo"></div>
+    <div class="bar"><span class="st"><button id="t-" aria-label="Meio tom abaixo" data-d="Tom mais baixo|Cada toque desce meio tom. Bom quando a música está alta para a sua voz.">−</button><output id="tom">G</output><button id="t+" aria-label="Meio tom acima" data-d="Tom mais alto|Cada toque sobe meio tom. Toque no nome do tom, no meio, para escolher direto.">+</button></span>
+      <button class="rl" id="rola" data-d="Rolar|A letra anda sozinha enquanto você toca. Toque de novo para parar."><svg><use href="#play"/></svg><span>Rolar</span></button>
+      <button data-d="Karaokê da cifra|Letra grande na tela inteira, com a linha da vez acesa e os próximos acordes." aria-label="Karaokê da cifra"><svg><use href="#mic"/></svg></button>
+      <button data-d="Ajustes|Tamanho da letra, capotraste, metrônomo, acordes simplificados e tela clara ou escura."><svg><use href="#aju"/></svg>Ajustes</button></div>
+    <p class="diz" role="status"><b>Sua vez</b>Toque no + para subir o tom.</p></div>
+  <details><summary>Achar uma música</summary><div class="pas"><ol>
+    <li>Na tela inicial, toque em <b>Buscar ou trazer uma música</b>.</li>
+    <li>Escreva o nome da música ou do cantor. Não precisa de acento.</li>
+    <li>Toque na música para abrir a cifra.</li></ol>
+    <p>Para passear sem procurar, use os repertórios e os gêneros da tela <b>Início</b>.</p></div></details>
+  <details><summary>Mudar o tom para a sua voz</summary><div class="pas"><ol>
+    <li>Com a cifra aberta, use <span class="b">−</span> e <span class="b">+</span> embaixo.</li>
+    <li>Para ir direto a um tom, toque no nome dele, entre os dois botões.</li></ol>
+    <p>Todos os acordes mudam juntos, e o app lembra o tom de cada música.</p></div></details>
+  <details><summary>Deixar os acordes mais fáceis</summary><div class="pas"><ol>
+    <li>Veja se aparece <span class="b">Mais fácil: tocar em…</span> no alto da cifra. Toque para passar a esse tom.</li>
+    <li>Quer manter o som original? Use a sugestão <span class="b">Ou capotraste na… casa</span>, quando ela aparecer.</li>
+    <li>Em <span class="b"><svg><use href="#aju"/></svg>Ajustes</span>, ligue <b>Simplificar acordes</b> para trocar acordes complicados por versões simples.</li></ol></div></details>
+  <details><summary>Ver como se faz um acorde</summary><div class="pas"><p>Toque no acorde, na letra ou nos desenhos do alto. O app mostra onde vão os dedos e toca o som.</p>
+    <p>Para deixar os desenhos sempre na tela, ligue <b>Desenhos sempre à vista</b> em <span class="b"><svg><use href="#aju"/></svg>Ajustes</span>.</p></div></details>
+  <details><summary>Fazer a letra rolar sozinha</summary><div class="pas"><ol>
+    <li>Toque em <span class="b"><svg><use href="#play"/></svg>Rolar</span>.</li>
+    <li>Com a letra andando, use <span class="b">−</span> e <span class="b">+</span> para mudar a velocidade.</li>
+    <li>Toque de novo no botão para parar.</li></ol></div></details>
+  <details><summary>Usar o modo karaokê da cifra</summary><div class="pas"><p>É para cantar e tocar com a letra bem grande, sem vídeo.</p><ol>
+    <li>Na cifra, toque em <span class="b"><svg><use href="#mic"/></svg>Karaokê</span>.</li>
+    <li>A linha da vez fica acesa. Saiu do ritmo? Toque na linha que você está cantando.</li>
+    <li>Prefere mandar no tempo? Ligue <span class="b">Só no toque</span>: a letra só passa quando você tocar.</li>
+    <li>Toque em <span class="b">Sair</span> para voltar à cifra.</li></ol></div></details>
+  <details><summary>Aumentar a letra ou esconder os acordes</summary><div class="pas"><p>Toque em <span class="b"><svg><use href="#aju"/></svg>Ajustes</span> e procure <b>Em todas as músicas</b>:</p><ul>
+    <li><b>Tamanho da letra</b>, no − e no +.</li><li><b>Só a letra, para quem canta</b> esconde os acordes.</li><li><b>Duas colunas</b> aproveita melhor o tablet e o computador.</li><li><b>Tela</b> troca entre clara e escura.</li></ul></div></details>
+  <details><summary>Afinar o violão</summary><div class="pas"><ol>
+    <li>Na tela inicial, toque em <span class="b"><svg><use href="#afi"/></svg>Afinador</span>.</li>
+    <li>Toque em <span class="b">Ligar microfone</span> e permita o uso.</li>
+    <li>Toque uma corda solta por vez. Ponteiro no meio e cor verde: afinada.</li></ol>
+    <p>Para afinar de ouvido, toque no nome da corda e escute a nota.</p></div></details>
+  <details><summary>Achou um erro na cifra</summary><div class="pas"><p>Anote o nome da música e o trecho errado e avise quem cuida do app. A correção vale para todo mundo.</p></div></details>
+</section>
+
+<section id="playlists" style="--g:#b9a2ff">
+  <h2>Repertório e playlists</h2>
+  <p>Deixe as músicas da noite separadas antes de começar.</p>
+  <details><summary>Guardar uma música no seu repertório</summary><div class="pas"><p>Na lista de músicas, toque na estrela <span class="b"><svg><use href="#est"/></svg></span> ao lado do nome. Ela aparece em <b>Seu repertório</b>, na tela inicial. Toque de novo para tirar.</p></div></details>
+  <details><summary>Montar uma playlist</summary><div class="pas"><ol>
+    <li>Toque em <span class="b"><svg><use href="#lista"/></svg>Playlists</span>, escreva um nome e toque em <span class="b">Criar</span>.</li>
+    <li>Abra uma cifra, toque em <span class="b">Opções</span> e depois em <b>Pôr numa playlist</b>.</li>
+    <li>Escolha a playlist. Repita com as outras músicas.</li></ol></div></details>
+  <details><summary>Mudar a ordem ou tirar músicas</summary><div class="pas"><ol>
+    <li>Abra a playlist e toque em <span class="b">Organizar</span>.</li>
+    <li>Use ↑ e ↓ para mudar de lugar e ✕ para tirar.</li>
+    <li>Toque em <span class="b">Pronto</span>.</li></ol></div></details>
+  <details><summary>Tocar a playlist inteira</summary><div class="pas"><p>Abra a playlist e toque em <span class="b">Começar</span>. No fim de cada cifra há botões para a música anterior e a próxima.</p></div></details>
+</section>
+
+<section id="karaoke" style="--g:#ffd23f">
+  <h2>Karaokê com vídeos</h2>
+  <p>Você escolhe no celular e o vídeo toca ali mesmo ou na TV. Precisa de internet.</p>
+  <div class="lab" data-lab><small>Estes botões aparecem embaixo quando há música tocando.</small>
+    <div class="bar">
+      <button data-d="Voltar 10 segundos|Para repetir um pedacinho."><svg><use href="#v10"/></svg>10 s</button>
+      <button data-d="Tocar e pausar|Para o vídeo e continua de onde estava."><svg><use href="#play"/></svg>Tocar</button>
+      <button data-d="Pular|Termina a música de agora e chama a próxima da fila."><svg><use href="#pula"/></svg>Pular</button>
+      <button data-d="Volume|Arraste para aumentar ou baixar o som."><svg><use href="#vol"/></svg>Volume</button>
+      <button data-d="Fila|Mostra as próximas músicas, deixa mudar a ordem e guarda o ranking da noite.">Fila 3</button>
+    </div><p class="diz" role="status"><b>Experimente</b>Toque em um botão para saber o que ele faz.</p></div>
+  <details><summary>Cantar a primeira música</summary><div class="pas"><ol>
+    <li>Toque em <span class="b"><svg><use href="#kar"/></svg>Karaokê</span>, no menu.</li>
+    <li>Procure a música, o cantor ou o código. Também dá para escolher pelo estilo.</li>
+    <li>Toque em <span class="b"><svg><use href="#mais"/></svg>Fila</span> ao lado da música.</li>
+    <li>Escreva quem vai cantar, se quiser, e toque em <span class="b am">Pôr na fila</span>.</li></ol>
+    <p>Com a fila vazia, a música já começa. As outras esperam a vez.</p></div></details>
+  <details><summary>Trocar a versão da música</summary><div class="pas"><p>Ao tocar em <span class="b"><svg><use href="#mais"/></svg>Fila</span>, algumas músicas mostram mais de uma versão, como <b>Karaokê</b>, <b>Karaokê 2</b> e <b>Original com letra</b>. Escolha outra se o tom ou o vídeo não agradar.</p></div></details>
+  <details><summary>Passar uma música na frente</summary><div class="pas"><p>Para cantar na hora, escolha a música e toque em <span class="b">Tocar agora</span>. A que estava tocando volta para o começo da fila.</p><p>Para mudar a ordem, abra a <span class="b">Fila</span> e arraste a música pelos dois risquinhos.</p></div></details>
+  <details><summary>Guardar as que você mais canta</summary><div class="pas"><p>Toque no coração <span class="b"><svg><use href="#cor"/></svg></span> da música. Ela fica em <b>Favoritas</b>. O que você já cantou aparece em <b>Já cantei</b>.</p></div></details>
+  <details><summary>A música que eu quero não está lá</summary><div class="pas"><p>Procure também só pelo nome do cantor, porque o título pode estar escrito de outro jeito. Se não achar, peça a quem cuida do app. A música entra no acervo para todos.</p></div></details>
+</section>
+
+<section id="tv" style="--g:#7cc4ff">
+  <h2>Usar na TV</h2>
+  <p>O celular vira o controle, e a letra aparece grande para todo mundo.</p>
+  <details><summary>TV com navegador de internet</summary><div class="pas"><ol>
+    <li>Na TV, abra o navegador e entre em <b>rafestamusic.com.br/tv</b>.</li>
+    <li>No celular, toque no símbolo <span class="b"><svg><use href="#tv"/></svg>TV</span> e escolha <b>Smart TV</b>.</li>
+    <li>Digite os quatro números que aparecem na TV e toque em <span class="b">Conectar</span>. Se preferir, aponte a câmera para o QR code da TV.</li>
+    <li>Escolha a música no celular.</li></ol>
+    <p class="dica">O celular guarda a TV. Na próxima vez, abra a página na TV e toque no nome dela.</p></div></details>
+  <details><summary>TV mais antiga: escolher pelo código da música</summary><div class="pas"><p>Se a TV mostrar <b>Digite o código da música</b>, ela toca sozinha, sem o celular:</p><ol>
+    <li>Na TV há um QR code. Aponte a câmera para abrir o catálogo no celular.</li>
+    <li>Ache a música e veja o número dela.</li>
+    <li>Digite o número no controle da TV e aperte OK.</li></ol></div></details>
+  <details><summary>Espelhar o celular (Chromecast)</summary><div class="pas"><p>Para Android com Chromecast ou TV que recebe a tela do celular.</p><ol>
+    <li>No celular, puxe para baixo a barra do alto e toque em <b>Transmitir tela</b>. O nome muda conforme o celular.</li>
+    <li>Escolha a TV ou o Chromecast. Ele precisa estar no mesmo Wi-Fi.</li>
+    <li>No karaokê, toque em <span class="b"><svg><use href="#tv"/></svg>TV</span>, escolha <b>Chromecast</b> e toque em <span class="b">Abrir em tela cheia</span>.</li>
+    <li>Toque na tela do celular para ver <b>Pausar</b>, <b>Próxima</b> e <b>Sair</b>.</li></ol></div></details>
+  <details><summary>Som na caixa Bluetooth e imagem na TV</summary><div class="pas"><ol>
+    <li>Ligue o celular na caixa de som pelo Bluetooth.</li>
+    <li>Conecte a TV, toque em <span class="b"><svg><use href="#tv"/></svg>TV</span> e, em <b>De onde sai o som</b>, escolha <span class="b">Deste celular</span>.</li>
+    <li>Se a letra ficar adiantada ou atrasada, use <b>Imagem: Mais cedo</b> ou <b>Mais tarde</b>.</li></ol>
+    <p>Deixe a página do karaokê aberta no celular durante a música.</p></div></details>
+</section>
+
+<section id="convidados" style="--g:#6fdcb4">
+  <h2>Convidados pedindo música</h2>
+  <p>Eles usam o próprio celular, sem conta e sem instalar nada.</p>
+  <details><summary>Abrir os pedidos da festa</summary><div class="pas"><ol>
+    <li>Toque no símbolo <span class="b"><svg><use href="#qr"/></svg></span>, no alto do karaokê ou das cifras.</li>
+    <li>Mostre o QR code para a turma ou toque em <span class="b">Mandar o link</span>.</li>
+    <li>Cada pessoa aponta a câmera, escolhe a música e escreve o nome.</li></ol>
+    <p>No karaokê, o pedido vai direto para a fila. Nas cifras, ele aparece em uma lista para você abrir quando quiser.</p>
+    <p class="dica">Os pedidos ficam abertos por 12 horas. Deixe o app aberto no seu celular para recebê-los. Para encerrar antes, toque em <b>Parar</b>.</p></div></details>
+  <details><summary>Nota da galera e ranking</summary><div class="pas"><p>Quando a música acaba, os convidados conectados dão de 1 a 5 estrelas. A nota aparece na tela e entra no <b>Ranking da noite</b>, dentro da fila.</p>
+    <p>Para ligar ou desligar, abra o <span class="b"><svg><use href="#qr"/></svg></span> no karaokê e toque em <b>Nota da galera</b>.</p></div></details>
+  <details><summary>Mostrar o QR na TV</summary><div class="pas"><p>Com a TV conectada, toque em <span class="b"><svg><use href="#tv"/></svg>TV</span> no karaokê e em <span class="b">Mostrar o QR dos convidados na TV</span>. Ele aparece entre uma música e outra, sem cobrir o vídeo.</p></div></details>
+</section>
+
+<section id="pessoas" style="--g:#ff8fb8" data-dono hidden>
+  <h2>Liberar pessoas</h2>
+  <p>Só quem administra o app vê esta parte.</p>
+  <details><summary>Dar acesso a alguém</summary><div class="pas"><ol>
+    <li>Mande o link <b>rafestamusic.com.br</b> e peça para a pessoa entrar com o Google.</li>
+    <li>No seu app, toque em <span class="b"><svg><use href="#eu"/></svg></span>. Um número amarelo mostra quantos pedidos esperam.</li>
+    <li>Toque em <span class="b am">Pessoas</span> e depois em <span class="b am">Liberar</span>.</li>
+    <li>Se quiser, use <span class="b">Avisar no WhatsApp</span>.</li></ol></div></details>
+  <details><summary>Tirar o acesso de alguém</summary><div class="pas"><p>Em <span class="b am">Pessoas</span>, ache o nome e toque em <span class="b">Bloquear</span>. Para voltar atrás, toque em <span class="b">Liberar</span>.</p></div></details>
+  <details><summary>Colocar música nova ou corrigir</summary><div class="pas"><p>Peça ao Claude Code com o nome da música e do cantor. Pode mandar várias de uma vez e dizer se quer cifra, karaokê ou os dois.</p></div></details>
+</section>
+
+<section id="ajuda" style="--g:#ff8078">
+  <h2>Deu problema?</h2>
+  <p>Quase tudo se resolve com um destes passos.</p>
+  <details><summary>A TV não conecta</summary><div class="pas"><ul><li>Confira se a TV e o celular estão com internet.</li><li>Recarregue a página na TV e veja se o código é o mesmo que você digitou.</li><li>Se não der certo, coloque os dois no mesmo Wi-Fi e tente de novo.</li></ul></div></details>
+  <details><summary>O vídeo não toca ou mostra anúncio</summary><div class="pas"><p>Os vídeos são do YouTube, por isso pode aparecer anúncio. Se um vídeo não puder tocar, o app tenta outra versão. Sem outra, passa para a próxima música.</p></div></details>
+  <details><summary>Estou sem som</summary><div class="pas"><ul><li>Aumente o volume do celular, da TV e do karaokê.</li><li>Veja em <span class="b"><svg><use href="#tv"/></svg>TV</span> se o som está saindo <b>Da TV</b> ou <b>Deste celular</b>.</li><li>Confira se a caixa Bluetooth está ligada e conectada.</li></ul></div></details>
+  <details><summary>O pedido do convidado não chegou</summary><div class="pas"><p>O app precisa estar aberto no celular de quem mostrou o QR. Toque no <span class="b"><svg><use href="#qr"/></svg></span> e confira se os pedidos estão ligados. Se aparecer <span class="b">Receber</span>, toque nele.</p></div></details>
+  <details><summary>Estou sem internet</summary><div class="pas"><p>As cifras abrem sem internet, se o app já tiver sido aberto antes nesse aparelho. O karaokê com vídeos, a TV e os pedidos precisam de internet.</p></div></details>
+  <details><summary>O app parece desatualizado</summary><div class="pas"><p>Feche o app por completo e abra de novo com internet.</p></div></details>
+</section>
+<a class="volta" href="./">Voltar ao app</a>
+</main>
+</div>
+
+<script>
+'use strict';
+const $ = (i) => document.getElementById(i),
+  qa = (s, e = document) => [...e.querySelectorAll(s)];
+try {
+  localStorage.setItem('cifras-manual', '1');
+  const t = JSON.parse(localStorage.getItem('cifras-ui'))?.theme;
+  if (t == 'light' || t == 'dark') document.documentElement.dataset.theme = t;
+} catch {}
+/* a parte de liberar pessoas só interessa a quem administra: o app abre o manual com ?dono. Não é segredo, só não confunde os outros */
+if (/[?&]dono\b/.test(location.search)) for (const e of qa('[data-dono]')) e.hidden = false;
+/* volta para a tela de onde a pessoa veio */
+$('sair').onclick = (e) => {
+  if (document.referrer.startsWith(location.origin) && history.length > 1 && !location.hash) e.preventDefault(), history.back();
+  else if (/karaoke\.html/.test(document.referrer)) e.currentTarget.href = 'karaoke.html';
+};
+
+/* treino: o texto do botão tocado aparece no quadro amarelo */
+for (const lab of qa('[data-lab]'))
+  lab.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]');
+    if (!b) return;
+    const [t, x] = b.dataset.d.split('|'),
+      d = lab.querySelector('.diz');
+    d.replaceChildren(Object.assign(document.createElement('b'), { textContent: t }), x);
+    for (const o of qa('[data-d]', lab)) o == b ? o.setAttribute('aria-pressed', 'true') : o.removeAttribute('aria-pressed');
+  });
+
+/* cifra de exemplo: letra inventada para o manual */
+const NOTAS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
+  VERSO = ['[G]Puxa a cadeira, [D]vem pra varanda', '[Em]Hoje a viola [C]é quem comanda', '[G]Traz o pandeiro, [D]chama o vizinho', '[C]Quem canta junto [G]não fica sozinho', '[Em]Deixa a conversa [C]para depois', '[D]Essa cantiga é [G]de nós dois'];
+let tom = 0;
+const sobe = (a) => a.replace(/^[A-G][#b]?/, (n) => NOTAS[(NOTAS.indexOf(n) + tom + 120) % 12]);
+const folha = () => {
+  $('folha').innerHTML = VERSO.map((l) => '<p>' + l.split(/(?=\[)/).map((p) => p.replace(/^\[(.+?)\](.*)$/, (_, a, t) => `<span><i>${sobe(a)}</i>${t}</span>`)).join('') + '</p>').join('');
+  $('tom').textContent = sobe('G');
+};
+folha();
+$('t-').onclick = () => (tom--, folha());
+$('t+').onclick = () => (tom++, folha());
+let anda = 0;
+const parar = () => {
+  cancelAnimationFrame(anda);
+  anda = 0;
+  $('rola').lastElementChild.textContent = 'Rolar';
+};
+$('rola').onclick = () => {
+  if (anda) return parar();
+  const f = $('folha');
+  if (f.scrollTop + f.clientHeight >= f.scrollHeight - 2) f.scrollTop = 0;
+  let y = f.scrollTop,
+    antes = performance.now();
+  $('rola').lastElementChild.textContent = 'Pausar';
+  const passo = (t) => {
+    y += Math.min(60, t - antes) * 0.022;
+    antes = t;
+    f.scrollTop = y;
+    if (y + f.clientHeight >= f.scrollHeight) return parar();
+    anda = requestAnimationFrame(passo);
+  };
+  anda = requestAnimationFrame(passo);
+};
+
+/* procurar: mostra só os assuntos que têm as palavras */
+const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
+  itens = qa('details').map((d) => ({ d, t: norm(d.textContent) }));
+$('q').oninput = () => {
+  const ws = norm($('q').value).split(/\s+/).filter(Boolean),
+    tem = (x) => ws.every((w) => x.t.includes(w));
+  let n = 0;
+  for (const x of itens) x.d.hidden = !(tem(x) && (x.d.closest('[data-dono]')?.hidden ? 0 : ++n));
+  for (const s of qa('section')) s.classList.toggle('fora', !!ws.length && !qa('details', s).some((d) => !d.hidden));
+  for (const e of qa('.lab, .faz, section > p, .lado, .volta')) e.hidden = !!ws.length;
+  $('nada').hidden = !ws.length;
+  $('nada').textContent = n ? `${n} ${n == 1 ? 'assunto encontrado' : 'assuntos encontrados'}` : 'Não achei isso no manual. Tente outra palavra, como tom, fila ou TV.';
+};
+</script>
+</body>
+</html>

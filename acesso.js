@@ -221,7 +221,7 @@
   const TELAS = {
     abrindo: () => '<h2>Abrindo…</h2>',
     entrar: () => '<h2>Cifras e karaokê para a sua festa</h2><p>Entre com a sua conta Google. O acesso é liberado por quem te mandou o link.</p><div class="r"><button class="am" data-a="entrar">Entrar com Google</button></div>',
-    pedido: () => '<h2>Pedido enviado</h2><p>Agora é só esperar a liberação. Quando ela sair, o app abre aqui sozinho.</p><div class="r"><button class="am" data-a="ver">Ver se já liberou</button><button data-a="trocar">Entrar com outra conta</button></div>',
+    pedido: () => '<h2>Pedido enviado</h2><p>Agora é só esperar a liberação. Quando ela sair, o app abre aqui sozinho.</p><div class="r"><button class="am" data-a="ver">Ver se já liberou</button><a class="b" href="manual.html">Enquanto espera, veja como usar</a><button data-a="trocar">Entrar com outra conta</button></div>',
     nao: () => '<h2>Seu acesso não está liberado</h2><p>Fale com quem te mandou o link.</p><div class="r"><button data-a="ver">Conferir de novo</button><button data-a="trocar">Entrar com outra conta</button></div>',
     rede: () => '<h2>Sem conexão</h2><p>Não consegui conferir o seu acesso. Confira a internet e tente de novo.</p><div class="r"><button class="am" data-a="ver">Tentar de novo</button></div>',
   };
