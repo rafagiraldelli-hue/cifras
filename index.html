@@ -2480,6 +2480,57 @@ html {
 #kara.remoto #k-dica {
   display: none;
 }
+/* na TV e na tela cheia para espelhar: o mesmo jeito do karaokê com vídeos (noite, letra amarela, apresentação, fila e QR) */
+#kara.telao {
+  color-scheme: dark;
+  --gk: #ffd24a;
+  background: radial-gradient(60% 45% at 50% 0%, rgb(255 236 190 / 0.18), transparent 70%), linear-gradient(180deg, #3a2a1e, #1a120c);
+}
+#kara.telao footer .k-ctl,
+#kara.telao #k-dica { display: none; }
+#kara.telao .kl.vez { background: rgb(0 0 0 / 0.28); }
+#kara.telao .kl .p b { color: var(--g); }
+#kara.telao .kl b.toca { color: var(--k); }
+#kara.telao #k-conta { display: none; }
+#k-in, #k-esp, #k-px { display: none; }
+#kara.telao #k-px:not(:empty) { display: block; margin-left: auto; max-width: 34vw; padding: 0.35em 0.8em; border-radius: 12px; background: rgb(0 0 0 / 0.4); font-size: clamp(13px, 1.6vw, 24px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#k-px b { color: #ffd24a; font-weight: 750; margin-right: 0.5em; }
+#kara.telao #k-in.on, #tvw #k-in.on { display: flex; }
+#k-in { position: absolute; inset: 0; z-index: 3; align-items: center; gap: 4vw; padding: 5vh 3vw; color: #f3e6cf; background: radial-gradient(60% 45% at 50% 0%, rgb(255 236 190 / 0.18), transparent 70%), linear-gradient(180deg, #3a2a1e, #1a120c); }
+#k-in-l:empty { display: none; }
+#k-in-l { flex: none; width: 37vw; height: 100%; padding: 3vh 2vw; border-radius: 22px; background: rgb(0 0 0 / 0.34); overflow: hidden; text-align: left; }
+#k-in-l h3 { margin: 0 0 1.4vh; font: 400 2.5vw/1.1 var(--sign); }
+#k-in-l ol { list-style: none; margin: 0 0 2.4vh; padding: 0; font-size: 2vw; line-height: 1.22; }
+#k-in-l li { display: flex; align-items: center; min-height: 8.8vh; }
+#k-in-l li > b { flex: none; width: 3.4vw; font: 400 2.4vw var(--sign); color: #ffd24a; }
+#k-in-l div { min-width: 0; }
+#k-in-l strong, #k-in-l small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#k-in-l small { font-size: 0.76em; opacity: 0.8; }
+#k-in-c { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2vh; text-align: center; }
+#k-in-c small { font-size: 2.4vw; opacity: 0.78; }
+#k-in-c strong { font: 400 5vw/1.05 var(--sign); color: #ffd24a; text-wrap: balance; }
+#k-in-c span { font-size: 2.8vw; font-weight: 700; }
+#k-in-c em { font-style: normal; font-size: 2.2vw; }
+#k-in-c b { font: 400 9vw/1 var(--sign); color: #ffd24a; }
+#k-in-c :empty { display: none; }
+#k-in-q { position: absolute; right: 3vw; bottom: 4vh; width: clamp(90px, 14vw, 240px); padding: 0.9vw; background: #fff; color: #1a120c; border-radius: 16px; text-align: center; font: 700 clamp(11px, 1.3vw, 22px)/1.2 'Mona Sans', sans-serif; }
+#k-in-q[hidden] { display: none; }
+#k-in-q svg { display: block; width: 100%; height: auto; margin-bottom: 0.4vh; }
+#kara.telao.toque #k-esp { display: flex; position: absolute; z-index: 5; left: 50%; top: 14px; transform: translateX(-50%); gap: 8px; padding: 8px; border-radius: 99px; background: rgb(20 14 10 / 0.88); }
+#k-esp button { min-height: 48px; padding: 0 18px; color: #f3e6cf; background: rgb(255 255 255 / 0.14); }
+#k-esp button[hidden] { display: none; }
+@media (orientation: portrait) {
+  #k-in { flex-direction: column-reverse; justify-content: center; }
+  #k-in-l { width: 100%; height: auto; max-height: 52%; }
+  #k-in-l h3, #k-in-l ol { font-size: 17px; }
+  #k-in-l li { min-height: 46px; }
+  #k-in-l li > b { width: 28px; font-size: 18px; }
+  #k-in-c { flex: none; }
+  #k-in-c strong { font-size: 32px; }
+  #k-in-c span, #k-in-c small, #k-in-c em { font-size: 17px; }
+  #k-in-c b { font-size: 64px; }
+  #k-in-q { position: static; }
+}
 #tvw {
   position: fixed;
   inset: 0;
@@ -2508,6 +2559,12 @@ html {
   font: 400 clamp(80px, 16vw, 220px) / 1 var(--sign);
   letter-spacing: 0.12em;
   color: light-dark(color-mix(in oklab, var(--g) 55%, #000), var(--g));
+}
+html:has(#tvw:not([hidden])) {
+  overflow: hidden;
+}
+#tvw.on #tvw-par {
+  display: none;
 }
 #tvw-st {
   color: var(--mut);
@@ -3005,20 +3062,22 @@ Letra da música aqui
 <div id="a-sel" hidden><div id="a-chips"></div><div class="r"><button id="a-l" aria-label="Mover para a esquerda">←</button><button id="a-r" aria-label="Mover para a direita">→</button><input id="a-name" aria-label="Nome do acorde" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="a-del">Excluir</button><button id="a-off">Soltar</button></div></div>
 <div class="r"><button id="a-undo">Desfazer</button><button id="a-ok">Concluir</button></div></div>
 <div id="kara" hidden role="dialog" aria-modal="true" aria-label="Karaokê">
-<header><div><h2 id="k-ti"></h2><p id="k-art"></p></div><b id="k-tom"></b></header>
+<header><div><h2 id="k-ti"></h2><p id="k-art"></p></div><span id="k-px"></span><b id="k-tom"></b></header>
 <div id="k-bar"><i></i></div>
 <div id="k-palco"><div id="k-rolo" tabindex="-1"></div>
 <div id="k-conta" hidden></div><div id="k-fim" hidden><p></p><button id="k-tocar">Tocar</button></div></div>
 <div id="k-acs" aria-hidden="true"></div>
 <footer><span id="k-sec" role="status"></span><span class="k-ctl"><span class="st" role="group" aria-label="Andamento"><button id="k-" aria-label="Mais devagar">−</button><output id="k-vel"></output><button id="k+" aria-label="Mais rápido">+</button></span><button id="k-modo" aria-pressed="false">Só no toque</button><button id="k-pausa">Pausar</button><button id="k-tv" hidden aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="20" r="1" fill="currentColor"/></svg><span>TV</span></button><button id="k-sair">Sair</button></span></footer>
 <p id="k-dica"></p>
+<div id="k-in" aria-hidden="true"><div id="k-in-l"></div><div id="k-in-c"><small></small><strong></strong><span></span><em></em><b></b></div><div id="k-in-q" hidden><div></div>Peça sua música</div></div>
+<div id="k-esp"><button id="ke-p">Pausar</button><button id="ke-n">Próxima</button><button id="ke-x">Sair</button></div>
 </div>
 <div id="tvw" hidden><h1>Rafesta TV</h1><div id="tvw-par"><div id="tvw-qr" aria-hidden="true"></div><div><p>Aponte a câmera do celular para o código ao lado.</p><p>Ou, no app, toque em <b>transmitir</b> e digite:</p><b id="tvw-cod">····</b></div></div><p id="tvw-st" role="status">Preparando…</p><p id="tvw-ok" hidden>Aperte OK no controle uma vez para liberar o som</p></div>
 <div id="tvs" hidden role="dialog" aria-modal="true" aria-labelledby="tvs-h"><div class="tvs-box"><h2 id="tvs-h">Mostrar na TV</h2><h3 id="tvs-suas">Suas TVs</h3><ul id="tvs-l"></ul><p id="tvs-st" role="status"></p><button type="button" class="ghost" id="tvj-ab" aria-expanded="false" aria-controls="tvj">Conectar de outro jeito</button><div class="tvj" id="tvj"><h3 id="tvj-h">Como é a sua TV?</h3>
   <div class="tvj-m" role="group" aria-labelledby="tvj-h"><button type="button" data-tvj="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M2.5 8h19M5.5 6h.01M8 6h.01"/></svg><b>Smart TV</b><small>Tem navegador de internet</small></button><button type="button" data-tvj="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><b>Chromecast</b><small>Ou TV que recebe a tela do celular Android</small></button></div>
   <ol id="tvj-0"><li>Na <b>TV</b>, abra o navegador de internet e digite este endereço:<b class="tvj-e" data-endereco="tv">rafestamusic.com.br/tv</b></li><li>A TV vai mostrar <b>4 números</b>. Digite aqui no celular:
-    <form id="tvs-f" autocomplete="off"><input id="tvs-cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Os 4 números que aparecem na TV"><button class="solid">Conectar</button></form></li><li>Pronto! Toque em <b>Karaokê</b> na cifra e a letra aparece na TV.<small>Se a TV pedir o código da música, ela é mais antiga: não mostra cifras, só os vídeos do karaokê.</small></li></ol>
-  <ol id="tvj-1" hidden><li>No celular, puxe para baixo a barra do alto da tela e toque em <b>Transmitir tela</b>.<small>Em alguns celulares o nome é Transmitir, Cast ou Smart View.</small></li><li>Escolha a sua <b>TV ou Chromecast</b> na lista.<small>O celular e a TV precisam estar no mesmo Wi-Fi.</small></li><li>Volte aqui, feche esta janela e toque em <b>Karaokê</b> na cifra. A letra aparece grande na TV.</li></ol></div><div class="r"><button type="button" id="tvs-off" class="ghost" hidden>Desconectar</button><button type="button" id="tvs-fecha" class="ghost">Fechar</button></div></div></div>
+    <form id="tvs-f" autocomplete="off"><input id="tvs-cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Os 4 números que aparecem na TV"><button class="solid">Conectar</button></form></li><li>Pronto! A cifra aparece grande na TV. Para trocar, abra outra e toque em <b>Karaokê</b>.<small>Se a TV pedir o código da música, ela é mais antiga: não mostra cifras, só os vídeos do karaokê.</small></li></ol>
+  <ol id="tvj-1" hidden><li>No celular, puxe para baixo a barra do alto da tela e toque em <b>Transmitir tela</b>.<small>Em alguns celulares o nome é Transmitir, Cast ou Smart View.</small></li><li>Escolha a sua <b>TV ou Chromecast</b> na lista.<small>O celular e a TV precisam estar no mesmo Wi-Fi.</small></li><li>Volte aqui e abra a cifra na tela toda:<div class="r" style="margin-top:10px"><button type="button" class="solid" id="ke-ab">Abrir em tela cheia</button></div><small>Para pausar, pular ou sair, toque na tela do celular.</small></li></ol></div><div class="r"><button type="button" id="tvs-off" class="ghost" hidden>Desconectar</button><button type="button" id="tvs-fecha" class="ghost">Fechar</button></div></div></div>
 <div id="toast" role="status" hidden><span></span><button hidden>Desfazer</button></div>
 
 <script>
@@ -4610,6 +4669,60 @@ Letra da música aqui
     $('k-bar').firstElementChild.style.width = Math.min(100, (K.t / kFimDe()) * 100) + '%';
     K.raf = requestAnimationFrame(kTick);
   };
+  /* o que vem depois: as próximas da playlist e o que os convidados pediram. É o que a TV mostra entre as músicas */
+  const kFila = () => {
+    const o = (tab == 'pl' && plOpen) || tab == 'fav' ? order() : [],
+      i = o.findIndex((x) => x.id == cur),
+      ped = WEB && Array.isArray(ls('pedidos')) ? ls('pedidos') : [];
+    return {
+      pl: i < 0 ? [] : o.slice(i + 1, i + 9).map((x) => [x.title, x.artist || '']),
+      pd: ped.slice(0, 8).map((x) => [x.t, x.nome ? x.nome + ' pediu' : x.a || '']),
+    };
+  };
+  let kQr = '';
+  const kTelao = (F, sala, n, onde = 'kara') => {
+    const p = $('k-in'),
+      lim = F.pl.length && F.pd.length ? 4 : 8,
+      grupo = (t, L) =>
+        L.length ? `<h3>${t}</h3><ol>${L.slice(0, lim).map(([a, b], i) => `<li><b>${i + 1}</b><div><strong>${esc(a)}</strong><small>${esc(b)}</small></div></li>`).join('')}</ol>` : '',
+      h = grupo('Próximas músicas', F.pl) + grupo('Pedidos da turma', F.pd),
+      C = $('k-in-c').children,
+      s = byId(cur);
+    if (p.parentNode.id != onde) $(onde).append(p);
+    if ($('k-in-l').dataset.h != h) ($('k-in-l').innerHTML = h), ($('k-in-l').dataset.h = h);
+    const fim = onde == 'kara' && K.fim;
+    C[0].textContent = onde == 'tvw' ? 'Celular conectado' : fim ? (F.pl[0] ? 'A seguir' : '') : 'Agora';
+    C[1].textContent = onde == 'tvw' ? 'Escolha uma música no celular' : fim ? F.pl[0]?.[0] || 'Fim' : s?.title || '';
+    C[2].textContent = onde == 'tvw' ? '' : fim ? F.pl[0]?.[1] || '' : s?.artist || '';
+    C[3].textContent = onde == 'tvw' || fim ? '' : 'Tom ' + $('k-tom').textContent.replace('capo', ' capotraste ');
+    C[4].textContent = onde == 'kara' && !fim ? n || '' : '';
+    p.classList.toggle('on', onde == 'tvw' || !!n || !!K.fim);
+    const px = F.pl[0] ? `<b>A seguir</b>${esc(F.pl[0][0])}` : '';
+    if ($('k-px').innerHTML != px) $('k-px').innerHTML = px;
+    $('k-in-q').hidden = !sala || kQr != sala;
+    if (sala && kQr != sala)
+      unpkg('https://unpkg.com/qrcode-generator@1.4.4/qrcode.js', () => !!window.qrcode)
+        .then(() => {
+          const q = qrcode(0, 'M');
+          q.addData(new URL('catalogo.html?s=' + sala + '&v=cifras', document.baseURI).href);
+          q.make();
+          $('k-in-q').firstElementChild.innerHTML = q.createSvgTag({ scalable: true, margin: 0 });
+          kQr = sala;
+          $('k-in-q').hidden = false;
+        })
+        .catch(() => {});
+  };
+  /* a mesma tela da TV, aqui no celular: é o que o Chromecast espelha */
+  const kLimpa = () => $('kara').classList.contains('limpa');
+  const kLocal = () => kLimpa() && kTelao(kFila(), window.sala?.id() || '', K.n);
+  let keT = 0;
+  const keMostra = () => {
+    $('ke-p').textContent = K.pausa ? 'Continuar' : 'Pausar';
+    $('ke-n').hidden = $('n-next').hidden;
+    $('kara').classList.add('toque');
+    clearTimeout(keT);
+    keT = setTimeout(() => $('kara').classList.remove('toque'), 3500);
+  };
   const kAcabou = () => {
     K.fim = 1;
     const nx = !$('n-next').hidden && byId($('n-next').dataset.id);
@@ -4618,6 +4731,8 @@ Letra da música aqui
     $('k-tocar').dataset.id = nx ? nx.id : '';
     $('k-fim').hidden = false;
     if (nx && !$('kara').classList.contains('remoto')) $('k-tocar').focus();
+    kLocal();
+    if (kLimpa()) keMostra(), clearTimeout(keT);
     kEnvia();
   };
   const kPasso = (d) => {
@@ -4669,8 +4784,13 @@ Letra da música aqui
     e.preventDefault();
     e.stopImmediatePropagation();
   };
-  const kara = (on, remoto = false) => {
+  const kara = (on, remoto = false, limpa = kLimpa()) => {
+    limpa = !!(on && !remoto && limpa);
     cancelAnimationFrame(K.raf);
+    K.n = 0;
+    $('kara').classList.remove('toque');
+    $('kara').classList.toggle('limpa', limpa);
+    $('kara').classList.toggle('telao', !!on && (remoto || limpa));
     clearTimeout(K.conta);
     K.raf = K.conta = 0;
     document.documentElement.classList.toggle('kon', !!on);
@@ -4720,11 +4840,14 @@ Letra da música aqui
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => {});
     } catch {}
     /* contagem antes de entrar a primeira linha */
-    let n = 3;
+    let n = limpa || tvConn?.open ? 6 : 3;
     const conta = () => {
+      K.n = n;
+      kLocal();
       if (!n) {
         $('k-conta').hidden = true;
         K.conta = 0;
+        kEnvia();
         const agora = performance.now() / 1000;
         Object.assign(K, { passo: agora, toque: agora, iToque: 0, auto: false });
         return;
@@ -4786,7 +4909,9 @@ Letra da música aqui
         mao: K.mao,
         fim: K.fim,
         prox: nx ? nx.title : '',
-        conta: $('k-conta').hidden ? 0 : +$('k-conta').textContent || 0,
+        conta: K.n || 0,
+        fila: kFila(),
+        sala: window.sala?.id() || '',
         ...extra,
       });
       if (x) tvTem = cur;
@@ -4830,9 +4955,12 @@ Letra da música aqui
         tvCod = cod;
         tvGuarda(cod);
         tvLigada(true);
+        /* conectou de dentro de uma cifra: ela já vai para a TV, como no karaokê */
+        const daqui = !$('tvs').hidden && $('kara').hidden && !naHub() && byId(cur);
         $('tvs').hidden = true;
+        if (daqui) kara(1);
         kEnvia();
-        toast('Conectado: ' + (tvLista().find((x) => x.cod == cod)?.nome || 'TV') + (naHub() ? '. Escolha cifras ou karaokê.' : '. Abra o Karaokê de uma música.'));
+        toast('Conectado: ' + (tvLista().find((x) => x.cod == cod)?.nome || 'TV') + (naHub() ? '. Escolha cifras ou karaokê.' : $('kara').hidden ? '. Abra o Karaokê de uma música.' : ''));
       });
       cn.on('close', () => {
         if (tvConn == cn) {
@@ -4943,14 +5071,20 @@ Letra da música aqui
       .then(() => window.karaokeTV(m, (x) => cn.open && cn.send(x)))
       .catch(() => ($('tvw-st').textContent = 'Não consegui abrir o karaokê com vídeos. Recarregue a página.'));
   };
+  const limpaFila = (f) => {
+    const L = (x) => (Array.isArray(x) ? x : []).slice(0, 8).map((y) => [String(y?.[0] ?? '').slice(0, 120), String(y?.[1] ?? '').slice(0, 80)]);
+    return { pl: L(f?.pl), pd: L(f?.pd) };
+  };
+  const limpaSala = (s) => (/^[a-z0-9]{10}$/.test(s || '') ? s : '');
   const tvRecebe = (m) => {
     if (!m || typeof m != 'object') return;
     window.karaokeTV?.({ sair: true });
     if (!m.on) {
       if (!$('kara').hidden) kara(0);
       $('tvw').hidden = false;
-      $('tvw-st').textContent = 'Celular conectado. Abra o Karaokê de uma música.';
-      return;
+      $('tvw').classList.add('on');
+      $('tvw-st').textContent = '';
+      return kTelao(limpaFila(m.fila), limpaSala(m.sala), 0, 'tvw');
     }
     const q = m.musica;
     if (q && typeof q.text == 'string' && typeof m.song == 'string') {
@@ -4959,16 +5093,15 @@ Letra da música aqui
     }
     if (!byId(m.song)) return;
     $('tvw').hidden = true;
-    if (m.song != cur) open(m.song);
+    const outra = m.song != cur;
+    if (outra) open(m.song);
     const ns = { t: m.st?.t | 0, capo: m.st?.capo | 0, easy: !!m.st?.easy };
     const mudouSt = ns.t != st.t || ns.capo != st.capo || ns.easy != st.easy;
     if (mudouSt) (st = ns), draw();
-    if ($('kara').hidden || mudouSt) kara(1, true);
+    if ($('kara').hidden || mudouSt || outra) kara(1, true);
     const ii = K.i;
     Object.assign(K, { i: Math.max(0, Math.min(K.ps.length - 1, m.i | 0)), t: +m.t || 0, rate: +m.rate || 1, pausa: !!m.pausa, mao: !!m.mao });
     $('k-vel').textContent = K.rate.toFixed(1).replace('.', ',') + '×';
-    $('k-conta').hidden = !m.conta;
-    $('k-conta').textContent = m.conta ? String(m.conta | 0) : '';
     K.conta = 0;
     if (m.fim && !K.fim) {
       K.fim = 1;
@@ -4979,6 +5112,7 @@ Letra da música aqui
       K.fim = 0;
       $('k-fim').hidden = true;
     }
+    kTelao(limpaFila(m.fila), limpaSala(m.sala), Math.max(0, Math.min(9, m.conta | 0)));
     if (ii != K.i) kDraw();
   };
   const tvEspera = async () => {
@@ -5030,6 +5164,8 @@ Letra da música aqui
         cn.on('close', () => {
           if (!$('kara').hidden) kara(0);
           $('tvw').hidden = false;
+          $('tvw').classList.remove('on');
+          $('k-in').classList.remove('on');
           $('tvw-st').textContent = 'O celular desconectou. Esperando de novo…';
         });
       });
@@ -5046,6 +5182,34 @@ Letra da música aqui
     };
     novo();
   };
+  $('ke-ab').onclick = async () => {
+    $('tvs').hidden = true;
+    if (!byId(cur) || $('song').hidden) return toast('Abra uma cifra primeiro.');
+    kara(1, false, true);
+    try {
+      await screen.orientation?.lock?.('landscape');
+    } catch {}
+  };
+  $('ke-p').onclick = () => (kPausa(), keMostra());
+  $('ke-n').onclick = () => {
+    const id = $('n-next').dataset.id;
+    if (!$('n-next').hidden && id) open(id), kara(1);
+  };
+  $('ke-x').onclick = () => kara(0);
+  /* na tela limpa, um toque mostra os botões; com eles à vista, tocar na linha vai para ela */
+  $('kara').addEventListener(
+    'click',
+    (e) => {
+      if (!kLimpa() || e.target.closest('#k-esp, #k-tocar')) return;
+      const tinha = $('kara').classList.contains('toque');
+      if (!K.mao || K.fim || !e.target.closest('.kl')) keMostra();
+      if (!K.mao && !tinha) e.stopPropagation();
+    },
+    true,
+  );
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && kLimpa() && !$('kara').hidden) $('kara').classList.remove('limpa', 'telao', 'toque');
+  });
   $('kbtn').onclick = () => kara(1);
   $('kar2').onclick = () => kara(1);
   $('k-sair').onclick = () => kara(0);

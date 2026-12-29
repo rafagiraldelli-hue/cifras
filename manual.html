@@ -371,6 +371,10 @@ const S = [
         ['Escolha a sua TV. Os dois precisam estar no mesmo Wi-Fi.', fone(`<h3>Transmitir para</h3><div class="cx al">${I('tv')}TV da sala<span class="dp verde" style="margin-left:auto">${I('ok')}</span></div>`)],
         ['No karaokê, toque em TV, em Chromecast e em Abrir em tela cheia.', fone(`<h3>Cantar na TV</h3><div class="cb">${B('Smart TV')}${B('Chromecast', 'am')}</div>${B('Abrir em tela cheia', 'am al')}`, 'k')],
         ['Para pausar, pular ou sair, toque na tela do celular.', `<div class="tvf al"><div class="canta">Puxa a cadeira</div><div class="dp cb" style="position:absolute;top:.5em;font-size:.8em">${B('Pausar')}${B('Próxima')}${B('Sair')}</div></div>`]]],
+      ['Cifra grande na TV', [
+        ['Abra a cifra e toque no símbolo da TV, no alto.', fone(`<div class="cb"><h3>Luar do Quintal</h3>${B(I('tv'), 'r al')}</div>${letra()}`)],
+        ['Conecte com os 4 números, ou transmita a tela e toque em Abrir em tela cheia.', fone(`${topoC()}${letra()}${folha(`<b>Mostrar na TV</b><div class="cb">${B('Smart TV')}${B('Chromecast', 'am')}</div>${B('Abrir em tela cheia', 'am al')}`)}`)],
+        ['A TV mostra a letra, os acordes e as próximas músicas.', `<div class="tvf al"><div><b style="color:#ff9a5c">G</b><div class="canta">Puxa a cadeira</div></div></div>`]]],
       ['TV mais antiga, por código', [
         ['A TV mostra um QR code. Aponte a câmera para abrir o catálogo.', tv('<div class="cb"><div class="qrc"></div><div><b>Digite o código<br>da música</b></div></div>') + fone('<div class="qrc al" style="margin:auto"></div>'), 'pilha'],
         ['Ache a música e veja o número dela.', fone(`<h3>Catálogo</h3><div class="al">${li('Roda de Viola', 'Sertanejo', '<b class="dp" style="color:#ffd23f;font-size:1.4em">1204</b>')}</div>${li('Moda Boa', 'Sertanejo')}`)],
