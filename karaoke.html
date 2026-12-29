@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karaokê | Rafesta Music</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e1610">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+/* Karaokê com vídeos: o celular monta a fila e controla; a TV toca. Mesmo palco do app de cifras. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9e3d8, #1e1610);
+  --ink: light-dark(#271c14, #f3e6cf);
+  --mut: light-dark(#6c5c4d, #b5a089);
+  --line: light-dark(#cbbfac, #463629);
+  --soft: light-dark(#ddd4c5, #2c2118);
+  --card: light-dark(#f3eee6, #261c14);
+  --g: #ffd23f;
+  --gk: light-dark(#8a6a00, #ffd23f);
+  --k: #21170f;
+  --sign: 'Alfa Slab One', 'Mona Sans', serif;
+  --pad: clamp(16px, 4vw, 40px);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 450 16px/1.45 'Mona Sans', system-ui, sans-serif;
+  background:
+    radial-gradient(70% 40% at 50% -8%, rgb(255 214 140 / 0.2), transparent 70%),
+    var(--bg);
+  padding-bottom: 190px;
+}
+/* sem nada tocando, o palco some e a tela fica livre para escolher */
+body.vazio { padding-bottom: 32px; }
+body.vazio #palco { display: none; }
+body.vazio #toast { bottom: 40px; }
+button, input { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-weight: 650;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+}
+button:active:not(:disabled) { transform: scale(0.93); transition-duration: 0.08s; }
+:focus-visible { outline: 3px solid var(--gk); outline-offset: 2px; }
+input {
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  width: 100%;
+}
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.solid { background: var(--g); color: var(--k); }
+.ghost { box-shadow: inset 0 0 0 1.5px var(--line); }
+.ic { width: 46px; padding: 0; display: inline-grid; place-items: center; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: max(10px, env(safe-area-inset-top)) var(--pad) 10px;
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+header { flex-wrap: wrap; }
+header h1 { font: 400 26px var(--sign); margin: 0 auto 0 4px; letter-spacing: 0.01em; }
+/* sem TV, o vídeo toca aqui mesmo, no topo, e a fila continua embaixo */
+#aj, #at { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 14px; }
+#aj[hidden], #at[hidden] { display: none; }
+#rank-l { margin: 8px 0 12px; padding-left: 1.6em; }
+#rank-l li { padding: 4px 0; }
+#rank-l b { color: var(--gk, var(--ink)); }
+/* tela cheia: a mesma tela da TV, para espelhar. Um toque mostra os botões por uns segundos */
+#capa, #esp { display: none; }
+#tela:fullscreen { width: 100%; height: 100%; margin: 0; border-radius: 0; background: #000; }
+#tela:fullscreen #capa { display: block; position: absolute; inset: 0; z-index: 70; }
+#tela:fullscreen #cheia { display: none; }
+#tela:fullscreen.toque #esp { display: flex; position: absolute; z-index: 71; left: 50%; top: 16px; transform: translateX(-50%); gap: 8px; padding: 8px; border-radius: 99px; background: rgb(20 14 10 / 0.85); }
+#esp button { color: #f3e6cf; background: rgb(255 255 255 / 0.14); min-height: 48px; }
+#som { display: grid; gap: 8px; }
+#aj span, #at span { opacity: 0.7; }
+#aj b, #at b { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+#aj button, #at button { min-height: 40px; padding: 0 14px; font-size: 13px; border-radius: 999px; background: rgb(255 255 255 / 0.09); }
+#tela { position: relative; flex: 1 0 100%; aspect-ratio: 16 / 9; max-height: 42dvh; margin-top: 6px; border-radius: 16px; overflow: hidden; background: #000; }
+#tela #kvt { position: absolute; inset: 0; z-index: 1; }
+#tela #kvt-in { padding: 4%; gap: 2px; }
+#tela #kvt-in small { font-size: 13px; }
+#tela #kvt-quem { font-size: clamp(24px, 8vw, 44px); }
+#tela #kvt-mus { font-size: clamp(16px, 4.6vw, 26px); }
+#tela #kvt-art { font-size: 14px; }
+#tela #kvt-n { font-size: clamp(30px, 10vw, 56px); margin-top: 4px; }
+#tela #kvt-px { font-size: 12px; max-width: 60%; padding: 6px 10px; border-radius: 10px; }
+#tela #kvt-px b { font-size: 12px; }
+#tela #kvt-som { font-size: 15px; padding: 10px 16px; top: 12px; white-space: nowrap; }
+#tela #kvt-msg { font-size: 16px; }
+#tela #kvt-lt { padding: 18px 10px 10px; }
+#tela #kvt-l1 { font-size: 17px; }
+#tela #kvt-l2 { font-size: 13px; margin-top: 2px; }
+#tela:fullscreen #kvt-l1 { font-size: clamp(24px, 5vw, 64px); }
+#tela:fullscreen #kvt-l2 { font-size: clamp(16px, 3vw, 40px); }
+#tela #kvt-msg b { font-size: 24px; }
+#cheia { position: absolute; right: 8px; bottom: 8px; z-index: 2; width: 40px; min-height: 40px; padding: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.72); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }
+#cheia svg { width: 20px; height: 20px; }
+#tela:fullscreen { max-height: none; border-radius: 0; }
+#tela:fullscreen #kvt-quem { font-size: clamp(40px, 7vw, 110px); }
+#tela:fullscreen #kvt-mus { font-size: clamp(22px, 4vw, 64px); }
+#tela:fullscreen #kvt-n { font-size: clamp(50px, 10vw, 160px); }
+header a { color: inherit; height: 46px; border-radius: 99px; }
+#cast.on { color: var(--k); background: var(--g); }
+#cast small { font-size: 12px; font-weight: 700; margin-left: 4px; }
+#cast:has(small:not(:empty)) { width: auto; padding: 0 12px; }
+
+main { padding: 4px var(--pad) 0; max-width: 760px; margin: 0 auto; }
+#q { font-size: 18px; min-height: 52px; padding-left: 46px; background: var(--card) no-repeat 14px 50% / 20px; }
+.busca { position: relative; }
+.busca svg { position: absolute; left: 14px; top: 15px; color: var(--mut); }
+.abas { display: flex; gap: 6px; margin: 12px 0 6px; }
+.abas button { flex: 1; min-height: 40px; padding: 0 8px; background: var(--soft); white-space: nowrap; }
+.abas [aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+
+/* tela inicial: atalhos, estilos e cantores */
+#ini h2 { font: 400 20px/1.2 var(--sign); margin: 26px 2px 10px; }
+.atalhos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.atalhos button { min-height: 76px; padding: 10px 2px 8px; border-radius: 16px; background: var(--soft); display: grid; justify-items: center; align-content: center; gap: 6px; font-size: clamp(11.5px, 3.2vw, 14px); line-height: 1.1; }
+.atalhos svg { color: var(--gk); }
+.estilos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.estilos button {
+  --c: #ffd23f;
+  min-height: 68px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  text-align: left;
+  color: #21170f;
+  background: radial-gradient(90% 120% at 100% 0%, rgb(255 255 255 / 0.28), transparent 60%), linear-gradient(150deg, var(--c), color-mix(in oklab, var(--c) 72%, #7a4a1c));
+}
+.estilos b { display: block; font: 400 18px/1.15 var(--sign); }
+.estilos small { font-size: 13px; font-weight: 650; }
+.largo { width: 100%; margin-top: 10px; }
+.cantores { display: flex; flex-wrap: wrap; gap: 8px; }
+.cantores button { min-height: 42px; background: var(--soft); font-size: 15px; }
+.cantores .solid { background: var(--ink); color: var(--bg); }
+.ytl { margin-top: 26px; width: 100%; min-height: 60px; border-radius: 16px; text-align: left; display: flex; align-items: center; gap: 12px; }
+.ytl small { display: block; color: var(--mut); font-weight: 450; font-size: 14px; }
+.ytl svg { flex: none; }
+a.ytl { color: inherit; text-decoration: none; font-weight: 650; padding: 0 16px; }
+.ytl + .ytl { margin-top: 10px; }
+.lista .a i { font-style: normal; font-variant-numeric: tabular-nums; color: var(--gk); margin-left: 6px; }
+@media (min-width: 700px) {
+  .estilos { grid-template-columns: repeat(4, 1fr); }
+}
+.sub { font: 400 18px var(--sign); padding: 18px 2px 4px !important; display: block !important; border: 0 !important; }
+.lista .abre { display: block; width: 100%; background: none; color: inherit; text-align: left; padding: 0; min-height: 44px; border-radius: 8px; }
+.lista .fav { width: 44px; padding: 0; background: none; color: var(--mut); display: grid; place-items: center; }
+.lista .fav[aria-pressed='true'] { color: var(--gk); }
+.lista .fav[aria-pressed='true'] svg { fill: currentColor; }
+.lista li.m { grid-template-columns: 1fr auto auto; }
+.cab { display: flex; align-items: center; gap: 8px; margin: 14px 0 2px; }
+.cab b { flex: 1; font: 400 24px/1.15 var(--sign); }
+.cab[hidden] { display: none; }
+#info { color: var(--mut); font-size: 14px; margin: 8px 2px; }
+
+ul.lista { list-style: none; margin: 0; padding: 0; }
+.lista li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.lista .t { font-weight: 700; line-height: 1.25; }
+.lista .a { color: var(--mut); font-size: 14px; }
+.lista .a b { font-weight: 600; color: var(--gk); }
+.lista .por { background: var(--soft); padding: 0 14px; display: inline-flex; gap: 6px; align-items: center; }
+.lista .por svg { width: 18px; height: 18px; }
+.lista .por.ja { background: var(--g); color: var(--k); }
+.pls li { grid-template-columns: 1fr auto; }
+
+#chave { margin-top: 14px; padding: 16px; border-radius: 18px; background: var(--card); display: grid; gap: 10px; }
+#chave h2 { font: 400 20px var(--sign); margin: 0; }
+#chave ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+#chave p { margin: 0; color: var(--mut); }
+#chave a { color: var(--gk); font-weight: 650; }
+#chave .r { display: flex; gap: 8px; }
+
+/* o palco: o que toca agora e os controles, sempre à mão */
+#palco {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  color: #f3e6cf;
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgb(255 210 120 / 0.16), transparent 70%),
+    linear-gradient(180deg, #3b2b1f, #1b130d);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
+  padding: 12px var(--pad) max(12px, env(safe-area-inset-bottom));
+}
+#palco .top { display: flex; align-items: center; gap: 10px; }
+#agora { flex: 1; display: grid; text-align: left; padding: 0; min-height: 48px; border-radius: 12px; }
+#agora small { color: #d8c3a4; font-size: 13px; font-weight: 600; }
+#agora b { font: 400 19px/1.2 var(--sign); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#agora span { font-size: 14px; color: #e9d7bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nfila { min-height: 36px; background: rgb(255 255 255 / 0.1); font-size: 14px; white-space: nowrap; }
+#barra { height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.14); margin: 10px 0 4px; overflow: hidden; }
+#barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb13b, var(--g)); transition: width 1s linear; }
+#tempo { display: flex; justify-content: space-between; font-size: 12px; color: #cdb797; font-variant-numeric: tabular-nums; }
+.ctl { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.ctl .ic { width: 52px; height: 52px; background: rgb(255 255 255 / 0.08); }
+#tocar { width: 64px; height: 64px; background: var(--g); color: var(--k); }
+#tocar svg { width: 28px; height: 28px; fill: currentColor; stroke: none; }
+.vol { flex: 1; display: flex; align-items: center; gap: 8px; margin-left: 6px; color: #cdb797; }
+.vol input { min-height: 0; padding: 0; border: 0; background: none; accent-color: var(--g); flex: 1; }
+.vol svg { width: 18px; height: 18px; }
+
+/* a fila, aberta por cima */
+.folha {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-items: end;
+  background: rgb(0 0 0 / 0.45);
+}
+.folha > div {
+  max-height: 86dvh;
+  overflow: auto;
+  background: var(--bg);
+  border-radius: 24px 24px 0 0;
+  padding: 18px var(--pad) max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 12px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+.folha h2 { font: 400 22px var(--sign); margin: 0; }
+.folha p { margin: 0; color: var(--mut); }
+.folha .r { display: flex; gap: 8px; flex-wrap: wrap; }
+#fila li { grid-template-columns: auto 1fr auto; touch-action: none; }
+#fila li.arr { opacity: 0.6; background: var(--soft); }
+#fila .pega { cursor: grab; color: var(--mut); width: 40px; padding: 0; touch-action: none; }
+#fila .x { width: 40px; padding: 0; color: var(--mut); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { min-height: 36px; background: var(--soft); font-size: 14px; }
+.chips [aria-pressed='true'] { background: var(--g); color: var(--k); }
+#tvs-l li button.go { grid-column: 1 / -1; justify-self: stretch; text-align: left; background: var(--soft); border-radius: 14px; min-height: 56px; }
+#tvs-l li button.go.on { background: var(--g); color: var(--k); }
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 200px;
+  transform: translate(-50%, 20px);
+  z-index: 30;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  max-width: 90vw;
+  text-align: center;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media (min-width: 900px) {
+  #palco { left: 50%; right: auto; transform: translateX(-50%); width: 760px; }
+}
+</style>
+<script src="acesso.js"></script>
+</head>
+<body>
+<header>
+  <a class="ic" id="sair" href="./" aria-label="Voltar às cifras"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1 id="tit">Karaokê</h1>
+  <a class="ic" data-convidados href="catalogo.html?qr" aria-label="Pedidos dos convidados"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></a>
+  <button class="ic" id="cast" aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><small>TV</small></button>
+  <div id="tela" hidden><button id="cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="capa"></div><div id="esp"><button id="esp-p">Pausar</button><button id="esp-n">Próxima</button><button id="esp-x">Sair</button></div></div>
+</header>
+<main>
+  <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Música, cantor ou código" autocomplete="off" aria-label="Buscar música ou artista"></div>
+  <div id="ini"></div>
+  <div class="cab" id="cab" hidden><b id="cab-t"></b><button class="solid" id="cab-tudo">Tocar tudo</button></div>
+  <div class="abas" id="sub" role="group" aria-label="O que mostrar" hidden><button data-sub="suc">Sucessos</button><button data-sub="todas">Todas</button><button data-sub="art">Cantores</button></div>
+  <p id="info" role="status"></p>
+  <ul class="lista" id="res"></ul>
+  <div id="chave" hidden>
+    <h2>Buscar no YouTube</h2>
+    <p>Para buscar qualquer música, cole aqui uma chave grátis do YouTube. Ela fica só neste celular. O catálogo funciona sem ela.</p>
+    <ol>
+      <li>Entre em <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer">YouTube Data API</a> com sua conta Google e toque em Ativar.</li>
+      <li>Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Credenciais</a>, Criar credenciais, Chave de API.</li>
+      <li>Em Restrições do aplicativo, escolha Sites e adicione <b data-endereco="*">rafagiraldelli-hue.github.io/*</b>.</li>
+      <li>Copie a chave e cole abaixo.</li>
+    </ol>
+    <div class="r"><input id="key" autocomplete="off" placeholder="Chave do YouTube" aria-label="Chave do YouTube"><button class="solid" id="key-ok">Salvar</button></div>
+  </div>
+</main>
+
+<section id="palco" aria-label="Tocando agora">
+  <div class="top">
+    <button id="agora" aria-label="Ver a fila"><small id="ag-k">Fila vazia</small><b id="ag-t">Escolha uma música</b><span id="ag-q"></span></button>
+    <button id="nfila" aria-label="Ver a fila">Fila 0</button>
+  </div>
+  <div id="barra"><i></i></div>
+  <div id="tempo"><span id="t-pos">0:00</span><span id="t-dur">0:00</span></div>
+  <div class="ctl">
+    <button class="ic" id="volta" aria-label="Voltar 10 segundos"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button class="ic" id="tocar" aria-label="Tocar"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+    <button class="ic" id="pular" aria-label="Pular para a próxima"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg></button>
+    <label class="vol"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg></label>
+  </div>
+  <div id="aj" hidden><span>Letra</span><button id="aj-c">Mais cedo</button><b id="aj-v">0 s</b><button id="aj-t">Mais tarde</button></div>
+  <div id="at" hidden><span>Imagem</span><button id="at-c">Mais cedo</button><b id="at-v">0 s</b><button id="at-t">Mais tarde</button></div>
+</section>
+
+<div class="folha" id="f-fila" hidden role="dialog" aria-modal="true" aria-labelledby="ff-h"><div>
+  <h2 id="ff-h">Fila</h2>
+  <p id="ff-vazia">Nada na fila. Escolha uma música e toque em Pôr na fila.</p>
+  <ul class="lista" id="fila"></ul>
+  <div id="rank" hidden><h2>Ranking da noite</h2><ol id="rank-l"></ol><button class="ghost" id="rank-z">Zerar o ranking</button></div>
+  <div class="r"><button class="ghost" id="ff-limpa">Limpar a fila</button><button class="solid" id="ff-fecha">Fechar</button></div>
+</div></div>
+
+<div class="folha" id="f-por" hidden role="dialog" aria-modal="true" aria-labelledby="fp-h"><div>
+  <h2 id="fp-h"></h2>
+  <p id="fp-a"></p>
+  <div id="fp-tons" class="chips" role="group" aria-label="Versão"></div>
+  <label for="fp-quem">Quem canta (se quiser)</label>
+  <input id="fp-quem" maxlength="30" autocomplete="off" placeholder="Nome">
+  <div id="fp-nomes" class="chips"></div>
+  <div class="r"><button class="ghost" id="fp-x">Cancelar</button><button class="ghost" id="fp-ja">Tocar agora</button><button class="solid" id="fp-ok">Pôr na fila</button></div>
+</div></div>
+
+<div class="folha" id="f-tv" hidden role="dialog" aria-modal="true" aria-labelledby="ft-h"><div>
+  <h2 id="ft-h">Transmitir para a TV</h2>
+  <ul class="lista" id="tvs-l"></ul>
+  <p id="tvs-vazio">Na TV, abra o navegador em <b data-endereco="tv">rafagiraldelli-hue.github.io/cifras/tv</b> e digite aqui o código que aparecer. Dica: fixe essa página na tela inicial da TV.</p>
+  <form id="tvs-f" class="r" autocomplete="off"><input id="tvs-cod" inputmode="numeric" maxlength="4" placeholder="Código" aria-label="Código da TV" style="width:8ch;flex:none"><button class="solid">Conectar</button></form>
+  <div id="som"><b>De onde sai o som</b>
+    <div class="chips" role="group" aria-label="De onde sai o som"><button data-som="0">Da TV</button><button data-som="1">Deste celular</button></div>
+    <p id="som-d"></p></div>
+  <div id="esp-v"><button class="ghost" id="esp-ab">Espelhar este celular</button><p>Abre a tela da TV aqui. Depois, use Transmitir tela do Android.</p></div>
+  <button class="ghost" data-convidados>Mostrar o QR dos convidados na TV</button>
+  <p id="tvs-st" role="status"></p>
+  <div class="r"><button class="ghost" id="tvs-off" hidden>Desconectar</button><button class="ghost" id="tvs-fecha">Fechar</button></div>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* classe:inicio */
+/* gêneros do catálogo, do maior para o menor; os muito pequenos entram num parecido */
+const PAR = { Soul: 'MPB', Funk: 'Pop', Folclore: 'MPB', 'Gospel/Religioso': 'Gospel', Rap: 'Pop' };
+const generoDe = (g) => PAR[g] || g || 'Outros';
+const contar = (L, f) => {
+  const m = new Map();
+  for (const c of L) m.set(f(c), (m.get(f(c)) || 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'));
+};
+const GRUPOS = ['Por estilo', 'Shows e lives', 'Missa'];
+const grupoDe = (nome) => (/^missa/i.test(nome) ? 'Missa' : / - |^studio bar|^ao vivo/i.test(nome) ? 'Shows e lives' : 'Por estilo');
+/* cor de cada estilo, a mesma do app de cifras */
+const CORES = { Sertanejo: '#ff9a5c', Pagode: '#ff8fb8', MPB: '#7cc4ff', Pop: '#b9a2ff', Rock: '#ff8078', 'Pop rock': '#c3e06a', Internacional: '#6fdcb4', Samba: '#ffd23f', 'Forró': '#c3e06a', 'Axé': '#ffd23f', Brega: '#ff8fb8', 'Jovem Guarda': '#ff9a5c', Reggae: '#6fdcb4', Gospel: '#b9a2ff', 'Católica': '#7cc4ff', Infantil: '#ff8078', 'Bossa nova': '#6fdcb4', Piseiro: '#ff9a5c' };
+/* na festa, os estilos daqui vêm antes; o resto segue pelo tamanho */
+const ORDEM = ['Sertanejo', 'Pagode', 'MPB', 'Rock', 'Samba', 'Pop', 'Forró', 'Internacional', 'Axé', 'Brega', 'Pop rock', 'Jovem Guarda'];
+const estilos = (L) => {
+  const p = (g) => (ORDEM.indexOf(g) + 1 || 99);
+  return contar(L, (c) => c.gen).sort((a, b) => p(a[0]) - p(b[0]) || b[1] - a[1]);
+};
+/* sucessos de um estilo: intercala as do repertório (as que estão em mais listas) com as mais ouvidas do catálogo grande */
+const sucessos = (L, n = 60) => {
+  const A = L.filter((c) => c.nl).sort((a, b) => b.nl - a.nl),
+    B = L.filter((c) => c.rk != null).sort((a, b) => a.rk - b.rk),
+    r = [];
+  for (let i = 0; r.length < n && (i < A.length || i < B.length); i++) for (const x of [A[i], B[i]]) if (x && r.length < n) r.push(x);
+  return r;
+};
+/* o mesmo cantor escrito de dois jeitos (Sandy e Júnior, Sandy & Junior) vira um só */
+const juntarCantores = (L, norm) => {
+  const m = new Map();
+  for (const c of L) {
+    const k = norm(c.artist).replace(/&/g, ' e ').replace(/^(os|as|o|a) /, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!k) continue;
+    if (!m.has(k)) m.set(k, c.artist);
+    c.artist = m.get(k);
+  }
+};
+/* classe:fim */
+/* fila:inicio — a fila é só dado; estas funções não mexem na tela e são testadas em dev/testes/karaoke-video.test.mjs */
+const filaNova = () => ({ agora: null, fila: [], tocando: false, vol: 80, seek: null, direto: false });
+const porNaFila = (F, it, ja) => {
+  if (!F.agora) return { ...F, agora: it, tocando: true, direto: false };
+  if (ja) return { ...F, agora: it, fila: [F.agora, ...F.fila], tocando: true, direto: false };
+  return { ...F, fila: [...F.fila, it] };
+};
+const pular = (F) => ({ ...F, agora: F.fila[0] || null, fila: F.fila.slice(1), direto: false, tocando: F.fila.length ? true : false });
+const fimDe = (F, key) => (F.agora && F.agora.key == key ? pular(F) : F);
+/* o vídeo não toca fora do YouTube: tenta a próxima versão; sem outra, pula */
+const erroEm = (F, key) => {
+  if (!F.agora || F.agora.key != key) return { F, pulou: false };
+  if (F.agora.op + 1 < F.agora.ops.length) return { F: { ...F, agora: { ...F.agora, op: F.agora.op + 1 }, direto: true }, pulou: false };
+  return { F: pular(F), pulou: true };
+};
+const mover = (F, i, j) => {
+  const L = [...F.fila];
+  if (i < 0 || i >= L.length || j < 0 || j >= L.length) return F;
+  L.splice(j, 0, L.splice(i, 1)[0]);
+  return { ...F, fila: L };
+};
+const tirar = (F, i) => ({ ...F, fila: F.fila.filter((_, k) => k != i) });
+const paraTV = (F, t0) => ({
+  modo: 'video',
+  item: F.agora ? { key: F.agora.key, v: F.agora.ops[F.agora.op].v, title: F.agora.title, artist: F.agora.artist, quem: F.agora.quem } : null,
+  prox: F.fila.slice(0, 3).map((x) => ({ title: x.title, quem: x.quem })),
+  tocando: !!F.agora && F.tocando,
+  vol: F.vol,
+  seek: F.seek,
+  direto: F.direto,
+  t0: t0 || 0,
+});
+/* nota da galera: média de 1 a 5 estrelas vira de 50 a 100 */
+const notaDe = (ns) => (ns.length ? Math.round(50 + ((ns.reduce((a, x) => a + x, 0) / ns.length - 1) / 4) * 50) : null);
+/* ranking da noite: 12 horas, a melhor nota primeiro; no empate, quem teve mais votos */
+const noRanking = (R, x, agora) =>
+  [...(Array.isArray(R) ? R : []).filter((y) => agora - y.t < 12 * 3600e3), ...(x ? [x] : [])].sort((a, b) => b.nota - a.nota || b.votos - a.votos || a.t - b.t).slice(0, 50);
+/* fila:fim */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ls = (k, v) => {
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem('cifras-' + k));
+    localStorage.setItem('cifras-' + k, JSON.stringify(v));
+  } catch {
+    return null;
+  }
+};
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const mmss = (s) => ((s = Math.max(0, Math.round(s || 0))), Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
+let tt = 0;
+const toast = (t) => {
+  $('toast').textContent = t;
+  $('toast').classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => $('toast').classList.remove('on'), 3200);
+};
+{
+  const tema = ls('ui')?.theme;
+  if (tema == 'light' || tema == 'dark') document.documentElement.dataset.theme = tema;
+}
+
+/* ---- catálogo: músicas do app com vídeo (ky) e as só de karaokê (kar) ---- */
+let CAT = [],
+  PL = [],
+  F = Object.assign(filaNova(), ls('kfila') || {}),
+  pos = ls('kpos') || { key: '', pos: 0, dur: 0 };
+const salvar = () => ls('kfila', F);
+/* ---- letra por cima dos playbacks sem letra: o leitor de cifra é o mesmo do app (vem do index.html) ---- */
+let SONGS = {},
+  READ = null;
+const LETRAS = {};
+fetch('index.html')
+  .then((r) => r.text())
+  .then((html) => {
+    const i = html.search(/^  const CH =/m),
+      f = html.indexOf('  const allC =');
+    READ = new Function(html.slice(i, f) + '\nreturn read;')();
+  })
+  .catch(() => {});
+const letraDe = (cid) => {
+  if (!READ || !/^s:/.test(cid || '')) return null;
+  if (cid in LETRAS) return LETRAS[cid];
+  const s = SONGS[cid.slice(2)];
+  let L = null;
+  if (s?.kt?.length) {
+    const l = READ(s.text)
+      .filter((x) => x.k == 'l' && x.t.trim() && !/^\s*parte \d+ de \d+\s*$/i.test(x.t))
+      .map((x) => x.t.trim().replace(/\s+/g, ' '));
+    if (l.length == s.kt.length) L = { l, t: s.kt };
+  }
+  return (LETRAS[cid] = L);
+};
+/* ajuste da letra (segundos) por vídeo, guardado no celular */
+const AJ = ls('kaj') || {};
+const opAgora = () => F.agora?.ops?.[F.agora.op];
+const precisaLetra = () => opAgora()?.n == 'Original' && letraDe(F.agora.cid);
+/* som: 1 = sai deste celular (caixa Bluetooth), com a TV muda seguindo; atraso = quanto a caixa demora a tocar */
+let SOM = ls('ksom') == 1,
+  ATR = Number.isFinite(ls('katr')) && ls('katr') !== null ? ls('katr') : 0.2;
+/* nota da galera: no fim da música, 12 s para votar, depois a nota e o ranking na TV */
+let NOTA = null,
+  VOTOS = { key: '', m: new Map() },
+  notaT = 0,
+  dito = '';
+window.salaVoto = (v) => {
+  if (v.key != F.agora?.key || NOTA?.fase == 'mostra') return;
+  if (VOTOS.key != v.key) VOTOS = { key: v.key, m: new Map() };
+  VOTOS.m.set(v.de, v.nota);
+};
+window.salaAgora = () => {
+  const a = F.agora;
+  if (!a || ls('knota') === 0) return { tipo: 'agora', key: '' };
+  return { tipo: 'agora', key: a.key, quem: a.quem || '', title: a.title, vota: NOTA?.fase == 'vota', nota: NOTA?.fase == 'mostra' ? NOTA.valor : null };
+};
+/* avisa os convidados só quando muda */
+const avisarSala = () => {
+  const m = window.salaAgora(),
+    s = JSON.stringify(m);
+  if (s != dito) (dito = s), window.sala?.mandar(m);
+};
+const abrirNota = (key) => {
+  if (NOTA) return NOTA.key == key;
+  if (F.agora?.key != key || ls('knota') === 0 || !window.sala?.gente()) return false;
+  if (VOTOS.key != key) VOTOS = { key, m: new Map() };
+  NOTA = { key, fase: 'vota', ate: Date.now() + 12000 };
+  clearInterval(notaT);
+  notaT = setInterval(notaPasso, 1000);
+  desenhar();
+  envia();
+  return true;
+};
+const fecharNota = () => (clearInterval(notaT), (NOTA = null));
+const notaPasso = () => {
+  if (!NOTA || F.agora?.key != NOTA.key) return fecharNota(), envia();
+  if (Date.now() >= NOTA.ate) {
+    const valor = notaDe([...VOTOS.m.values()]);
+    if (NOTA.fase == 'mostra' || valor == null) {
+      const k = NOTA.key;
+      fecharNota();
+      F = fimDe(F, k);
+      return mudou();
+    }
+    const R = noRanking(ls('krank'), { quem: F.agora.quem || '', title: F.agora.title, nota: valor, votos: VOTOS.m.size, t: Date.now() }, Date.now());
+    ls('krank', R);
+    NOTA = { key: NOTA.key, fase: 'mostra', ate: Date.now() + 11000, valor, rank: R.slice(0, 5).map(({ quem, title, nota }) => ({ quem, title, nota })) };
+    desenhar();
+  }
+  envia();
+};
+const msgTV = () => {
+  const m = paraTV(F, t0());
+  m.sala = window.sala?.id() || '';
+  if (NOTA) m.nota = { fase: NOTA.fase, quem: F.agora?.quem || '', title: F.agora?.title || '', seg: Math.max(0, Math.ceil((NOTA.ate - Date.now()) / 1000)), votos: VOTOS.m.size, valor: NOTA.valor ?? 0, rank: NOTA.rank || [] };
+  if (m.item && precisaLetra()) {
+    m.item.letra = letraDe(F.agora.cid);
+    m.aj = AJ[opAgora().v] || 0;
+  }
+  return m;
+};
+Promise.all([acesso.conteudo(), fetch('karaoke.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), fetch('codigos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))])
+  .then(([d, extra, cod]) => {
+    SONGS = d.songs || {};
+    for (const [id, s] of Object.entries(d.songs || {})) if (s.ky?.length) CAT.push({ id: 's:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
+    for (const [id, s] of [...Object.entries(d.kar || {}), ...Object.entries(extra)]) if (s.ky?.length) CAT.push({ id: 'k:' + id, title: s.title, artist: s.artist || '', genre: s.genre || '', ky: s.ky });
+    for (const c of CAT) (c.gen = generoDe(c.genre)), (c.cod = String(cod[c.id] || c.id.match(/^k:v(\d+)$/)?.[1] || ''));
+    juntarCantores(CAT, norm);
+    CAT.filter((c) => /^k:v\d+$/.test(c.id)).forEach((c, i) => (c.rk = i));
+    ARTS = contar(CAT.filter((c) => c.artist), (c) => c.artist);
+    for (const c of CAT) c.busca = norm(c.title + ' ' + c.artist + ' ' + c.genre);
+    const ordem = new Intl.Collator('pt-BR').compare;
+    CAT.sort((a, b) => ordem(a.title, b.title));
+    const porId = new Map(CAT.map((c) => [c.id, c]));
+    PL = Object.values(d.playlists || {})
+      .map((p) => ({ name: p.name, itens: (p.songs || []).map((x) => porId.get('s:' + x)).filter(Boolean) }))
+      .filter((p) => p.itens.length)
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    for (const p of PL) for (const c of p.itens) c.nl = (c.nl || 0) + 1;
+    mostrar();
+    /* o que os convidados pediram enquanto o dono estava nas cifras */
+    const rec = ls('krec');
+    if (Array.isArray(rec) && rec.length) {
+      ls('krec', []);
+      for (const x of rec) window.salaCantar(x.cod, x.nome);
+    }
+  })
+  .catch(() => ($('info').textContent = 'Não consegui abrir o catálogo. Confira a internet e recarregue.'));
+
+const FAV = new Set(ls('kfav') || []);
+const CANT = ls('kcant') || {}; /* id: quantas vezes já tocou aqui */
+/* a conta trouxe coisas de outro aparelho */
+addEventListener('cifras-conta', () => {
+  FAV.clear();
+  for (const id of ls('kfav') || []) FAV.add(id);
+  for (const id in CANT) delete CANT[id];
+  Object.assign(CANT, ls('kcant') || {});
+  mostrar();
+});
+/* telas: ini, fav, cant, art, pls, yt, gen {g, sub}, pl {n} e cantor {n}. Cada uma é um passo no Voltar do celular */
+let V = history.state?.kt || { t: 'ini' },
+  aberta = null, /* repertório ou cantor aberto: {nome, itens} */
+  mais = 120,
+  todosE = false;
+const CORA = '<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.2C1.8 7 4.2 4.5 7 4.5c2 0 3.8 1.2 5 3 1.2-1.8 3-3 5-3 2.8 0 5.2 2.5 4 6.3-1.5 4.6-9 9.2-9 9.2z"/></svg>';
+const linha = (c, i) =>
+  `<li class="m"><button class="abre" data-i="${i}"><div class="t">${esc(c.title)}</div><div class="a">${esc(c.artist)}${c.cod ? ` <i>${c.cod}</i>` : ''}</div></button>${/^[sk]:/.test(c.id) ? `<button class="fav" data-fav="${i}" aria-pressed="${FAV.has(c.id)}" aria-label="Favorita: ${esc(c.title)}">${CORA}</button>` : '<span></span>'}<button class="por" data-i="${i}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Fila</button></li>`;
+let VIS = [],
+  ARTS = [];
+const ir = (v) => {
+  history.pushState({ kt: v, n: (history.state?.n || 0) + 1 }, '');
+  abrirTela(v);
+};
+const abrirTela = (v) => {
+  V = v;
+  mais = 120;
+  $('q').value = v.q || '';
+  mostrar();
+  scrollTo(0, 0);
+};
+addEventListener('popstate', (e) => {
+  for (const f of ['f-fila', 'f-por', 'f-tv']) $(f).hidden = true;
+  abrirTela(e.state?.kt || { t: 'ini' });
+});
+$('sair').onclick = (e) => {
+  if (V.t == 'ini' && !$('q').value) return;
+  e.preventDefault();
+  if (V.t == 'ini') {
+    history.replaceState({ ...history.state, kt: { t: 'ini' } }, '');
+    return abrirTela({ t: 'ini' });
+  }
+  if (history.state?.n) history.back();
+  else history.replaceState(null, ''), abrirTela({ t: 'ini' });
+};
+$('sub').onclick = (e) => {
+  const b = e.target.closest('[data-sub]');
+  if (!b) return;
+  V = { ...V, sub: b.dataset.sub };
+  history.replaceState({ ...history.state, kt: V }, '');
+  mais = 120;
+  mostrar();
+};
+$('cab-tudo').onclick = () => aberta && tocarTudo(aberta);
+const IC = {
+  fav: CORA,
+  cant: '<svg viewBox="0 0 24 24"><path d="M9 14l-5 6M8 10a5 5 0 1 1 6 6z"/></svg>',
+  art: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>',
+  pls: '<svg viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h7M18 21V13l3 1"/><circle cx="16.5" cy="20" r="1.5"/></svg>',
+};
+const inicio = () => {
+  const E = estilos(CAT),
+    vis = todosE ? E : E.slice(0, 8);
+  $('ini').innerHTML =
+    '<div class="atalhos">' +
+    [['fav', 'Favoritas'], ['cant', 'Já cantei'], ['art', 'Cantores'], ['pls', 'Repertórios']].map(([t, n]) => `<button data-t="${t}">${IC[t]}${n}</button>`).join('') +
+    '</div><h2>Escolha o estilo</h2><div class="estilos">' +
+    vis.map(([g, n]) => `<button data-g="${esc(g)}" style="--c:${CORES[g] || '#ffd23f'}"><b>${esc(g)}</b><small>${n.toLocaleString('pt-BR')} músicas</small></button>`).join('') +
+    `</div>${E.length > 8 ? `<button class="ghost largo" id="e-mais">${todosE ? 'Mostrar menos' : `Mais ${E.length - 8} estilos`}</button>` : ''}<h2>Cantores</h2><div class="cantores">` +
+    ARTS.slice(0, 10).map(([n]) => `<button data-art="${esc(n)}">${esc(n)}</button>`).join('') +
+    '<button class="solid" data-t="art">Ver todos</button></div>' +
+    '<a class="ghost ytl" data-convidados href="catalogo.html?qr"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg><span>Convidados escolhem no celular<small>Mostre o QR e a música cai na sua fila</small></span></a>' +
+    '<button class="ghost ytl" data-t="yt"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg><span>Buscar no YouTube<small>Para música que não está aqui</small></span></button>';
+};
+$('ini').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const D = b.dataset;
+  if (b.id == 'e-mais') return (todosE = !todosE), inicio();
+  if (D.t) ir({ t: D.t });
+  else if (D.g) ir({ t: 'gen', g: D.g, sub: 'suc' });
+  else if (D.art) ir({ t: 'cantor', n: D.art });
+};
+const linhaCantor = ([n, k]) => `<li><button class="abre" data-art="${esc(n)}"><div class="t">${esc(n)}</div><div class="a">${k} ${k == 1 ? 'música' : 'músicas'}</div></button></li>`;
+const mostrar = () => {
+  const q = norm($('q').value.trim()),
+    ws = q.split(/\s+/).filter(Boolean),
+    tem = (n) => ws.every((w) => norm(n).includes(w)),
+    casa = V.t == 'ini' && !ws.length;
+  aberta = null;
+  $('chave').hidden = true;
+  $('ini').hidden = !casa || !CAT.length;
+  $('sub').hidden = V.t != 'gen';
+  $('cab').hidden = V.t == 'ini';
+  $('info').hidden = casa && !!CAT.length;
+  $('sair').setAttribute('aria-label', casa ? 'Voltar às cifras' : 'Voltar');
+  $('q').placeholder = { gen: 'Buscar em ' + V.g, art: 'Buscar cantor', pls: 'Buscar repertório', yt: 'Buscar no YouTube', ini: 'Música, cantor ou código' }[V.t] || 'Buscar nesta lista';
+  if (!CAT.length) {
+    $('res').innerHTML = '';
+    if (V.t != 'yt') return ($('info').textContent = 'Carregando…');
+  }
+  if (casa) {
+    $('res').innerHTML = '';
+    return inicio();
+  }
+  $('cab-t').textContent = { fav: 'Favoritas', cant: 'Já cantei', art: 'Cantores', pls: 'Repertórios', yt: 'YouTube' }[V.t] || V.g || V.n || '';
+  $('cab-tudo').hidden = true;
+  if (V.t == 'yt') return yt();
+  if (V.t == 'pls') {
+    const L = PL.filter((p) => tem(p.name));
+    $('info').textContent = L.length ? 'Toque no nome para ver as músicas.' : 'Nenhum repertório com esse nome.';
+    $('res').innerHTML = GRUPOS.map((g) => {
+      const P = L.filter((p) => grupoDe(p.name) == g);
+      return P.length
+        ? `<li class="sub">${g}</li>` +
+            P.map((p) => `<li><button class="abre" data-abre="${esc(p.name)}"><div class="t">${esc(p.name)}</div><div class="a">${p.itens.length} músicas</div></button><button class="por" data-pl="${PL.indexOf(p)}">Tocar tudo</button></li>`).join('')
+        : '';
+    }).join('');
+    return;
+  }
+  for (const b of $('sub').children) b.setAttribute('aria-pressed', b.dataset.sub == V.sub);
+  const doG = V.t == 'gen' ? CAT.filter((c) => c.gen == V.g) : [];
+  if (V.t == 'art' || (V.t == 'gen' && V.sub == 'art')) {
+    const L = (V.t == 'gen' ? contar(doG.filter((c) => c.artist), (c) => c.artist) : ARTS).filter(([n]) => tem(n));
+    $('info').textContent = L.length ? `${L.length.toLocaleString('pt-BR')} ${L.length == 1 ? 'cantor' : 'cantores'}` : 'Nenhum cantor com esse nome.';
+    $('res').innerHTML = L.slice(0, mais).map(linhaCantor).join('') + (L.length > mais ? '<li><button class="ghost" id="mais">Mostrar mais</button></li>' : '');
+    return;
+  }
+  let base = CAT;
+  if (V.t == 'fav') base = CAT.filter((c) => FAV.has(c.id));
+  else if (V.t == 'cant') base = CAT.filter((c) => CANT[c.id]).sort((a, b) => CANT[b.id] - CANT[a.id]);
+  /* buscando dentro de um estilo, procura em todas dele, não só nos sucessos */
+  else if (V.t == 'gen') base = V.sub == 'suc' && !ws.length ? sucessos(doG) : doG;
+  else if (V.t == 'pl') base = PL.find((p) => p.name == V.n)?.itens || [];
+  else if (V.t == 'cantor') base = CAT.filter((c) => c.artist == V.n);
+  VIS = ws.length ? base.filter((c) => ws.every((w) => c.busca.includes(w))).sort((a, b) => (norm(b.title).startsWith(q) ? 1 : 0) - (norm(a.title).startsWith(q) ? 1 : 0)) : base;
+  /* código do catálogo digitado inteiro: a música dele vem primeiro */
+  const pc = /^\d{3,5}$/.test(q) && CAT.find((c) => c.cod == q);
+  if (pc) VIS = [pc, ...VIS.filter((c) => c != pc)];
+  if (['pl', 'cantor', 'fav'].includes(V.t) && base.length) (aberta = { nome: $('cab-t').textContent, itens: base }), ($('cab-tudo').hidden = false);
+  /* na busca geral, o cantor com esse nome aparece antes das músicas */
+  const cs = V.t == 'ini' ? ARTS.filter(([n]) => tem(n)).slice(0, 3) : [];
+  $('info').textContent = `${VIS.length.toLocaleString('pt-BR')} ${VIS.length == 1 ? 'música' : 'músicas'}`;
+  $('res').innerHTML = cs.map(linhaCantor).join('') + VIS.slice(0, mais).map(linha).join('') + (VIS.length > mais ? '<li><button class="ghost" id="mais">Mostrar mais</button></li>' : '');
+  if (!VIS.length) {
+    $('info').textContent = ws.length ? 'Nada com esse nome aqui.' : V.t == 'fav' ? 'Toque no coração de uma música para guardar aqui.' : V.t == 'cant' ? 'As músicas que tocarem neste celular aparecem aqui.' : 'Lista vazia.';
+    if (ws.length) $('res').innerHTML = cs.map(linhaCantor).join('') + `<li><button class="solid" data-busca="${V.t == 'ini' ? 'yt' : 'ini'}">${V.t == 'ini' ? 'Buscar no YouTube' : 'Buscar em tudo'}</button></li>`;
+  }
+};
+/* código e Enter: abre direto para pôr na fila */
+$('q').onkeydown = (e) => {
+  const c = e.key == 'Enter' && CAT.find((x) => x.cod && x.cod == $('q').value.trim());
+  if (c) e.preventDefault(), $('q').blur(), abrirPor(c);
+};
+let qt = 0;
+$('q').oninput = () => {
+  clearTimeout(qt);
+  qt = setTimeout(() => ((mais = 120), (V = { ...V, q: $('q').value }), history.replaceState({ ...history.state, kt: V }, ''), mostrar()), V.t == 'yt' ? 600 : 120);
+};
+/* ---- busca no YouTube: chave grátis do dono, só neste celular ---- */
+const decod = (s) => new DOMParser().parseFromString(String(s || ''), 'text/html').documentElement.textContent;
+let ytSeq = 0;
+const yt = async () => {
+  const k = ls('ytkey'),
+    q = $('q').value.trim();
+  if (!k) {
+    $('res').innerHTML = '';
+    $('info').textContent = '';
+    $('chave').hidden = false;
+    return;
+  }
+  if (!q) {
+    $('res').innerHTML = '';
+    return ($('info').textContent = 'Digite o nome da música para buscar no YouTube.');
+  }
+  const n = ++ytSeq;
+  $('info').textContent = 'Buscando no YouTube…';
+  try {
+    const u = new URL('https://www.googleapis.com/youtube/v3/search');
+    for (const [a, b] of Object.entries({ part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '15', regionCode: 'BR', relevanceLanguage: 'pt', q: q + ' karaokê', key: k }))
+      u.searchParams.set(a, b);
+    const r = await fetch(u),
+      j = await r.json();
+    if (n != ytSeq) return;
+    if (!r.ok) {
+      const motivo = j?.error?.errors?.[0]?.reason || '';
+      $('res').innerHTML = '';
+      if (/quota/i.test(motivo)) return ($('info').textContent = 'Acabaram as buscas de hoje no YouTube. Amanhã volta. O catálogo continua funcionando.');
+      $('info').innerHTML = 'A chave do YouTube não funcionou. <button class="ghost" id="key-de-novo">Trocar a chave</button>';
+      $('key-de-novo').onclick = () => (ls('ytkey', null), mostrar());
+      return;
+    }
+    VIS = (j.items || [])
+      .filter((x) => x.id?.videoId)
+      .map((x) => ({ id: 'y:' + x.id.videoId, title: decod(x.snippet?.title), artist: decod(x.snippet?.channelTitle), genre: '', ky: [{ v: x.id.videoId, n: '' }] }));
+    $('info').textContent = VIS.length ? 'Do YouTube. Vídeo que não tocar na TV é pulado sozinho.' : 'Nada no YouTube com esse nome.';
+    $('res').innerHTML = VIS.map(linha).join('');
+  } catch {
+    if (n == ytSeq) $('info').textContent = 'Sem internet para buscar no YouTube.';
+  }
+};
+$('key-ok').onclick = () => {
+  const k = $('key').value.trim();
+  if (!/^[\w-]{30,60}$/.test(k)) return toast('Essa chave parece incompleta. Copie de novo.');
+  ls('ytkey', k);
+  $('key').value = '';
+  toast('Chave salva neste celular.');
+  mostrar();
+};
+
+/* ---- pôr na fila: escolher a versão e quem canta ---- */
+let escolhido = null,
+  versao = 0;
+const nomes = () => (Array.isArray(ls('kquem')) ? ls('kquem') : []);
+const abrirPor = (c) => {
+  escolhido = c;
+  versao = 0;
+  $('fp-h').textContent = c.title;
+  $('fp-a').textContent = c.artist;
+  $('fp-tons').innerHTML =
+    c.ky.length > 1 ? c.ky.map((x, i, a) => { const n = x.n || 'Karaokê', k = a.slice(0, i).filter((y) => (y.n || 'Karaokê') == n).length; return `<button data-v="${i}" aria-pressed="${i == 0}">${esc(k ? n + ' ' + (k + 1) : n)}</button>`; }).join('') : '';
+  $('fp-quem').value = '';
+  $('fp-nomes').innerHTML = nomes()
+    .map((n) => `<button data-n="${esc(n)}">${esc(n)}</button>`)
+    .join('');
+  $('f-por').hidden = false;
+  $('fp-ok').focus(); /* sem abrir o teclado: o nome é opcional */
+};
+$('fp-tons').onclick = (e) => {
+  const b = e.target.closest('[data-v]');
+  if (!b) return;
+  versao = +b.dataset.v;
+  for (const x of $('fp-tons').children) x.setAttribute('aria-pressed', x == b);
+};
+$('fp-nomes').onclick = (e) => {
+  const b = e.target.closest('[data-n]');
+  if (b) $('fp-quem').value = b.dataset.n;
+};
+const confirmar = (ja) => {
+  const c = escolhido,
+    quem = $('fp-quem').value.trim().slice(0, 30);
+  if (!c) return;
+  if (quem) ls('kquem', [quem, ...nomes().filter((n) => n != quem)].slice(0, 12));
+  /* a versão escolhida primeiro; as outras ficam de reserva se o vídeo não tocar */
+  const ops = [c.ky[versao], ...c.ky.filter((_, i) => i != versao)];
+  const it = { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cid: c.id, title: c.title, artist: c.artist, quem, ops, op: 0 };
+  const tinha = !!F.agora;
+  F = porNaFila(F, it, ja);
+  $('f-por').hidden = true;
+  mudou();
+  toast(ja || !tinha ? 'Tocando agora: ' + c.title : 'Na fila: ' + c.title + ' (' + F.fila.length + 'ª)');
+
+};
+$('fp-ok').onclick = () => confirmar(false);
+$('fp-ja').onclick = () => confirmar(true);
+$('fp-x').onclick = () => ($('f-por').hidden = true);
+$('fp-quem').onkeydown = (e) => {
+  if (e.key == 'Enter') confirmar(false);
+};
+/* pedido de convidado (convidados.js): direto para o fim da fila, com a melhor versão */
+window.salaCantar = (cod, quem) => {
+  if (!CAT.length) return null;
+  const c = CAT.find((x) => x.cod == cod);
+  if (!c) return { nao: 'Essa música saiu do catálogo.' };
+  if ([F.agora, ...F.fila].some((x) => x?.cid == c.id && x.quem == quem)) return { nao: 'Essa já está na fila.' };
+  const tinha = !!F.agora;
+  F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cid: c.id, title: c.title, artist: c.artist, quem: quem || '', ops: c.ky, op: 0 });
+  mudou();
+  toast(`${quem || 'Convidado'} vai cantar ${c.title}`);
+  return { pos: tinha ? F.fila.length : 0 };
+};
+const tocarTudo = (p) => {
+  for (const c of p.itens) F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cid: c.id, title: c.title, artist: c.artist, quem: '', ops: c.ky, op: 0 });
+  mudou();
+  toast(`${p.itens.length} músicas de ${p.nome} na fila.`);
+};
+$('res').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const D = b.dataset;
+  if (b.id == 'mais') {
+    mais += 200;
+    return mostrar();
+  }
+  if (D.fav != null) {
+    const id = VIS[+D.fav].id;
+    FAV.has(id) ? FAV.delete(id) : FAV.add(id);
+    ls('kfav', [...FAV]);
+    b.setAttribute('aria-pressed', FAV.has(id));
+    return;
+  }
+  if (D.busca) return ir({ t: D.busca, q: $('q').value });
+  if (D.abre != null) return ir({ t: 'pl', n: D.abre });
+  if (D.art != null) return ir({ t: 'cantor', n: D.art });
+  if (D.pl != null) return tocarTudo({ nome: PL[+D.pl].name, itens: PL[+D.pl].itens });
+  if (D.i != null) abrirPor(VIS[+D.i]);
+};
+
+/* ---- palco e fila ---- */
+let contada = ls('kpos')?.key || '';
+const desenhar = () => {
+  const a = F.agora;
+  if (NOTA && NOTA.key != a?.key) fecharNota();
+  avisarSala();
+  const R = noRanking(ls('krank'), null, Date.now());
+  $('rank').hidden = !R.length;
+  $('rank-l').innerHTML = R.slice(0, 10).map((x) => `<li><b>${x.nota | 0}</b> ${esc(x.quem || 'Sem nome')}, ${esc(x.title)}</li>`).join('');
+  document.body.classList.toggle('vazio', !a && !F.fila.length);
+  /* conta em "Já cantei" quando a música passa de 30 s */
+  if (a?.cid && a.key != contada && pos.key == a.key && pos.pos > 30) {
+    contada = a.key;
+    CANT[a.cid] = (CANT[a.cid] || 0) + 1;
+    ls('kcant', CANT);
+  }
+  $('ag-k').textContent = a ? (NOTA ? (NOTA.fase == 'vota' ? 'A galera está votando' : 'Nota ' + NOTA.valor) : F.tocando ? 'Tocando agora' : 'Pausado') : 'Fila vazia';
+  $('ag-t').textContent = a ? a.title : 'Escolha uma música';
+  $('ag-q').textContent = a ? (a.quem ? a.quem + ' canta' : a.artist) : '';
+  $('nfila').textContent = 'Fila ' + F.fila.length;
+  $('tocar').setAttribute('aria-label', F.tocando ? 'Pausar' : 'Tocar');
+  $('tocar').innerHTML = F.tocando ? '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
+  $('vol').value = F.vol;
+  const p = a && pos.key == a.key ? pos : { pos: 0, dur: 0 };
+  $('barra').firstElementChild.style.width = p.dur ? (100 * p.pos) / p.dur + '%' : '0';
+  $('t-pos').textContent = mmss(p.pos);
+  $('t-dur').textContent = mmss(p.dur);
+  $('ff-vazia').hidden = !!F.fila.length;
+  $('aj').hidden = !precisaLetra();
+  const aj = AJ[opAgora()?.v] || 0;
+  $('aj-v').textContent = (aj > 0 ? '+' : '') + String(aj).replace('.', ',') + ' s';
+  $('fila').innerHTML = F.fila
+    .map(
+      (x, i) =>
+        `<li data-i="${i}"><button class="pega" aria-label="Arrastar ${esc(x.title)}"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></button><div><div class="t">${i + 1}. ${esc(x.title)}</div><div class="a">${esc(x.quem ? x.quem + ' canta' : x.artist)}</div></div><button class="x" data-x="${i}" aria-label="Tirar ${esc(x.title)} da fila"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`,
+    )
+    .join('');
+};
+const ajuste = (d) => {
+  const v = opAgora()?.v;
+  if (!v) return;
+  AJ[v] = Math.round(((AJ[v] || 0) + d) * 10) / 10;
+  if (!AJ[v]) delete AJ[v];
+  ls('kaj', AJ);
+  desenhar();
+  envia();
+};
+$('aj-c').onclick = () => ajuste(0.5);
+$('aj-t').onclick = () => ajuste(-0.5);
+const mudou = () => {
+  salvar();
+  desenhar();
+  envia();
+};
+$('tocar').onclick = () => {
+  if (!F.agora) return F.fila.length ? ((F = pular(F)), mudou()) : toast('A fila está vazia.');
+  F = { ...F, tocando: !F.tocando };
+  mudou();
+};
+$('pular').onclick = () => {
+  if (!F.agora) return;
+  F = pular(F);
+  mudou();
+};
+$('volta').onclick = () => {
+  F = { ...F, seek: { seq: (F.seek?.seq || 0) + 1, rel: -10 } };
+  mudou();
+};
+let vt = 0;
+$('vol').oninput = () => {
+  F = { ...F, vol: +$('vol').value };
+  clearTimeout(vt);
+  vt = setTimeout(mudou, 120);
+};
+$('agora').onclick = $('nfila').onclick = () => (($('f-fila').hidden = false), desenhar());
+$('ff-fecha').onclick = () => ($('f-fila').hidden = true);
+$('rank-z').onclick = () => (ls('krank', []), desenhar());
+$('ff-limpa').onclick = () => {
+  F = { ...F, fila: [] };
+  mudou();
+};
+$('fila').onclick = (e) => {
+  const x = e.target.closest('[data-x]');
+  if (x) {
+    F = tirar(F, +x.dataset.x);
+    mudou();
+  }
+};
+/* arrastar pela alça para mudar a ordem */
+$('fila').onpointerdown = (e) => {
+  const h = e.target.closest('.pega');
+  if (!h) return;
+  e.preventDefault();
+  const li = h.closest('li');
+  let de = +li.dataset.i,
+    para = de;
+  li.classList.add('arr');
+  h.setPointerCapture(e.pointerId);
+  h.onpointermove = (m) => {
+    const alvo = document.elementFromPoint(m.clientX, m.clientY)?.closest('#fila li');
+    if (alvo && alvo != li) {
+      const j = +alvo.dataset.i;
+      alvo.parentNode.insertBefore(li, j > para ? alvo.nextSibling : alvo);
+      para = j;
+      [...$('fila').children].forEach((x, k) => (x.dataset.i = k));
+    }
+  };
+  h.onpointerup = h.onpointercancel = () => {
+    h.onpointermove = h.onpointerup = h.onpointercancel = null;
+    F = mover(F, de, para);
+    mudou();
+  };
+};
+for (const f of ['f-fila', 'f-por', 'f-tv']) {
+  /* com chaves: um onclick que devolve false cancela o clique (e o envio do formulário) */
+  $(f).onclick = (e) => {
+    if (e.target == $(f)) $(f).hidden = true;
+  };
+  $(f).onkeydown = (e) => {
+    if (e.key == 'Escape') $(f).hidden = true;
+  };
+}
+
+/* ---- TV: a mesma conexão do botão transmitir do app de cifras (PeerJS, código da TV) ---- */
+const PID = 'cifrasfaceis-tv-';
+let tv = null,
+  peer = null,
+  tvCod = '',
+  beat = 0,
+  volta = 0;
+const tvLista = () => (Array.isArray(ls('tvs')) ? ls('tvs') : []).filter((x) => /^\d{4}$/.test(x?.cod));
+const tvGuarda = (cod) => {
+  const v = tvLista().find((x) => x.cod == cod);
+  ls('tvs', [{ cod, nome: v?.nome || 'TV ' + cod, t: Date.now() }, ...tvLista().filter((x) => x.cod != cod)].slice(0, 8));
+};
+const peerLib = () =>
+  window.Peer
+    ? Promise.resolve()
+    : new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        s.onload = ok;
+        s.onerror = no;
+        document.head.append(s);
+      });
+/* para onde vai a música: a TV, se conectada; se não, este celular (depois do primeiro toque na página,
+   para não sair tocando sozinho enquanto a TV ainda está conectando) */
+let local = false;
+const t0 = () => (F.agora && pos.key == F.agora.key ? Math.max(0, pos.pos - 2) : 0);
+const tvJs = () =>
+  window.karaokeTV
+    ? Promise.resolve()
+    : new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'karaoke-tv.js';
+        s.onload = ok;
+        s.onerror = no;
+        document.head.append(s);
+      });
+const pararLocal = () => {
+  if (!local) return;
+  local = false;
+  luz?.release?.().catch(() => {});
+  window.karaokeTV?.({ sair: true });
+  $('tela').hidden = true;
+};
+function envia() {
+  if (tv?.open) {
+    if (!SOM) pararLocal();
+    try {
+      /* com o som aqui, a TV espera o primeiro toque na página, que é quando o celular pode tocar */
+      const pode = local || navigator.userActivation?.hasBeenActive;
+      tv.send(SOM ? { ...msgTV(), mudo: true, tocando: !!pode && msgTV().tocando } : msgTV());
+    } catch {}
+    if (!SOM) return;
+  }
+  if (!navigator.userActivation?.hasBeenActive && !local) return;
+  if (!F.agora && !local) return;
+  local = true;
+  $('tela').hidden = false;
+  tvJs()
+    .then(() => {
+      if (!local || (tv?.open && !SOM)) return;
+      window.karaokeTV(msgTV(), doLocal, { dentro: $('tela') });
+      acesa();
+    })
+    .catch(() => toast('Não consegui abrir o vídeo. Confira a internet.'));
+}
+const cheia = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  try {
+    await $('tela').requestFullscreen({ navigationUI: 'hide' });
+    await screen.orientation?.lock?.('landscape');
+  } catch {}
+};
+$('cheia').onclick = cheia;
+/* espelhar: sem TV conectada, a tela da TV aparece aqui mesmo, até com a fila vazia */
+$('esp-ab').onclick = () => {
+  $('f-tv').hidden = true;
+  local = true;
+  $('tela').hidden = false;
+  cheia();
+  envia();
+};
+let espT = 0;
+const espMostra = () => {
+  $('esp-p').textContent = F.tocando ? 'Pausar' : 'Tocar';
+  $('tela').classList.add('toque');
+  clearTimeout(espT);
+  espT = setTimeout(() => $('tela').classList.remove('toque'), 3500);
+};
+$('capa').onclick = () => ($('tela').classList.contains('toque') ? $('tela').classList.remove('toque') : espMostra());
+$('esp-p').onclick = () => ($('tocar').click(), espMostra());
+$('esp-n').onclick = () => ($('pular').click(), espMostra());
+$('esp-x').onclick = () => document.exitFullscreen();
+const ligada = (on) => {
+  $('cast').classList.toggle('on', on);
+  $('cast').querySelector('small').textContent = on ? (tvLista().find((x) => x.cod == tvCod)?.nome || 'TV') : 'TV';
+  clearInterval(beat);
+  if (on) beat = setInterval(envia, 3000);
+  somTela();
+};
+const doTV = (m) => {
+  if (!m || typeof m != 'object' || !F.agora) return;
+  if (m.ev == 'estado' && m.key == F.agora.key) {
+    pos = { key: m.key, pos: +m.pos || 0, dur: +m.dur || 0 };
+    ls('kpos', pos);
+    desenhar();
+  } else if (m.ev == 'fim') {
+    if (abrirNota(m.key)) return;
+    F = fimDe(F, m.key);
+    mudou();
+  } else if (m.ev == 'erro') {
+    const r = erroEm(F, m.key);
+    F = r.F;
+    if (r.pulou) toast('Esse vídeo não toca fora do YouTube. Pulei para a próxima.');
+    mudou();
+  } else if (m.ev == 'mudo') toast(local ? 'Toque no vídeo para ligar o som.' : 'Na TV, aperte OK no controle para ligar o som.');
+};
+/* este celular toca: o que ele diz vale. Com a TV junto, manda a posição para a imagem seguir */
+let antesPos = 0,
+  tvGuia = false,
+  luz = null;
+const doLocal = (m) => {
+  if (!local) return;
+  doTV(m);
+  if (m?.ev != 'estado' || !SOM || !tv?.open) return;
+  const anda = !!m.tocando && m.pos != antesPos;
+  antesPos = m.pos;
+  if (!tvGuia) return;
+  try {
+    tv.send({ modo: 'video', guia: { key: m.key, pos: m.pos, em: Date.now(), anda, atraso: ATR } });
+  } catch {}
+};
+const daTV = (m) => {
+  if (m?.guia) tvGuia = true;
+  /* com o som aqui, a TV só segue: fim, erro e posição dela não mandam na fila */
+  if (!SOM) doTV(m);
+};
+/* tela apagada para o som: enquanto toca aqui, fica acesa */
+const acesa = () => {
+  if (!local || document.visibilityState != 'visible' || (luz && !luz.released)) return;
+  navigator.wakeLock?.request('screen').then((l) => (luz = l)).catch(() => {});
+};
+document.addEventListener('visibilitychange', acesa);
+const somTela = () => {
+  for (const b of document.querySelectorAll('[data-som]')) b.setAttribute('aria-pressed', (b.dataset.som == 1) == SOM);
+  $('som-d').textContent = SOM ? 'Ligue o celular na caixa pelo Bluetooth e deixe esta página aberta. A TV mostra a letra sem som.' : 'O som sai da TV, junto com a imagem.';
+  $('at').hidden = !(SOM && tv?.open);
+  $('at-v').textContent = String(ATR).replace('.', ',') + ' s';
+};
+$('som').onclick = (e) => {
+  const b = e.target.closest('[data-som]');
+  if (!b || (b.dataset.som == 1) == SOM) return;
+  SOM = b.dataset.som == 1;
+  ls('ksom', SOM ? 1 : 0);
+  somTela();
+  envia();
+  if (SOM && tv?.open && F.agora && !tvGuia) setTimeout(() => SOM && tv?.open && !tvGuia && toast('Recarregue a página na TV para ela seguir o celular.'), 9000);
+};
+const atraso = (d) => {
+  ATR = Math.max(-1, Math.min(3, Math.round((ATR + d) * 10) / 10));
+  ls('katr', ATR);
+  somTela();
+};
+$('at-c').onclick = () => atraso(-0.1);
+$('at-t').onclick = () => atraso(0.1);
+const conectar = async (cod, quieto) => {
+  if (!quieto) $('tvs-st').textContent = 'Conectando…';
+  try {
+    await peerLib();
+  } catch {
+    return quieto || ($('tvs-st').textContent = 'Não consegui carregar a conexão. Confira a internet.');
+  }
+  if (tv?.open && tvCod == cod) return ($('f-tv').hidden = true);
+  /* trocar de TV ou reconectar: começa uma conexão nova do zero */
+  if (tv || peer?.disconnected) {
+    try {
+      tv?.close();
+      peer?.destroy();
+    } catch {}
+    tv = peer = null;
+    ligada(false);
+  }
+  peer = peer && !peer.destroyed ? peer : new Peer();
+  const fazer = () => {
+    const cn = peer.connect(PID + cod, { reliable: true });
+    const t0 = setTimeout(() => !cn.open && !quieto && ($('tvs-st').textContent = 'A TV não respondeu. Ela precisa estar com a página Rafesta TV aberta.'), 9000);
+    cn.on('open', () => {
+      clearTimeout(t0);
+      /* duas tentativas abriram: fica só a primeira */
+      if (tv?.open && tv != cn) return cn.close();
+      clearInterval(volta);
+      tv = cn;
+      tvCod = cod;
+      tvGuia = false;
+      tvGuarda(cod);
+      ligada(true);
+      $('f-tv').hidden = true;
+      envia();
+      toast(local && !SOM ? 'TV conectada. A música continua nela.' : 'TV conectada.');
+    });
+    cn.on('data', daTV);
+    cn.on('close', () => {
+      if (tv == cn) {
+        tv = null;
+        ligada(false);
+        toast('A TV desconectou. A música segue no celular enquanto tento de novo.');
+        envia();
+        /* a TV recarregou ou o Wi-Fi piscou: tenta voltar sozinho por 2 minutos; a música continua de onde parou */
+        let n = 0;
+        clearInterval(volta);
+        volta = setInterval(() => {
+          if (tv?.open || ++n > 24) return clearInterval(volta);
+          conectar(cod, true);
+        }, 5000);
+      }
+    });
+  };
+  peer.open ? fazer() : peer.once('open', fazer);
+  peer.once('error', (e) => quieto || ($('tvs-st').textContent = e?.type == 'peer-unavailable' ? 'Não achei essa TV. Confira se a página Rafesta TV está aberta nela.' : 'Não consegui conectar. Confira a internet.'));
+};
+$('cast').onclick = () => {
+  const L = tvLista();
+  $('tvs-l').innerHTML = L.map(
+    (x) => `<li><button class="go${tv?.open && tvCod == x.cod ? ' on' : ''}" data-cod="${esc(x.cod)}"><b>${esc(x.nome)}</b><br><small>${tv?.open && tvCod == x.cod ? 'Conectada' : 'Toque para conectar'}</small></button></li>`,
+  ).join('');
+  $('tvs-vazio').hidden = !!L.length;
+  $('tvs-off').hidden = !tv?.open;
+  $('esp-v').hidden = !!tv?.open;
+  somTela();
+  $('tvs-st').textContent = '';
+  $('f-tv').hidden = false;
+};
+$('tvs-l').onclick = (e) => {
+  const b = e.target.closest('[data-cod]');
+  if (b) conectar(b.dataset.cod);
+};
+$('tvs-f').onsubmit = (e) => {
+  e.preventDefault();
+  const c = $('tvs-cod').value.replace(/\D/g, '');
+  if (c.length != 4) return ($('tvs-st').textContent = 'O código tem 4 números.');
+  conectar(c);
+};
+$('tvs-fecha').onclick = () => ($('f-tv').hidden = true);
+$('tvs-off').onclick = () => {
+  clearInterval(volta);
+  try {
+    tv?.send({ modo: 'video', sair: true });
+    tv?.close();
+  } catch {}
+  tv = null;
+  ligada(false);
+  $('f-tv').hidden = true;
+  envia();
+};
+/* abre e já tenta a última TV usada, sem barulho se ela estiver desligada */
+{
+  const ult = tvLista()[0];
+  if (ult && Date.now() - (ult.t || 0) < 12 * 3600e3) conectar(ult.cod, true);
+}
+desenhar();
+</script>
+<script src="convidados.js"></script>
+<script src="conta.js"></script>
+</body>
+</html>

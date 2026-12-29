@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rafesta TV</title>
+<script>
+/* TV com navegador novo usa o app completo (?tv). Navegador antigo fica nesta tela leve, só para o karaokê com vídeos.
+   Este arquivo é ES5 de propósito: LG de 2016 é Chrome 38. ?leve força esta tela. */
+(function () {
+  var novo = false;
+  try {
+    new Function('a', 'return a?.b ?? 1');
+    novo = !!(window.CSS && CSS.supports('color', 'light-dark(#000, #fff)') && CSS.supports('color', 'color-mix(in srgb, red, blue)'));
+  } catch (e) {}
+  if (novo && location.search.indexOf('leve') < 0) location.replace('../?tv');
+})();
+</script>
+<base href="../">
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Alfa+Slab+One">
+<style>
+html, body { margin: 0; height: 100%; background: #1a120c; color: #f3e6cf; font-family: 'Mona Sans', Arial, sans-serif; overflow: hidden; }
+#esp { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; text-align: center;
+  background: #1a120c; background: linear-gradient(180deg, #3a2a1e, #1a120c); }
+h1 { margin: 0 0 3vh; font: 400 5vw/1.1 'Alfa Slab One', serif; color: #ffd24a; }
+#par { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; text-align: left; font-size: 2.1vw; line-height: 1.4; }
+#qr { width: 20vw; height: 20vw; margin-right: 4vw; padding: 1vw; background: #fff; border-radius: 1.4vw; }
+#qr svg { display: block; width: 100%; height: 100%; }
+#par p { margin: 0 0 1.5vh; max-width: 34vw; }
+#cod { font: 400 7vw/1 'Alfa Slab One', serif; color: #ffd24a; letter-spacing: .6vw; }
+#st { margin: 4vh 0 0; font-size: 2.1vw; }
+#esp.ctl #par, #esp.ctl #st { display: none; }
+#ctl { display: none; }
+#esp.ctl #ctl { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; text-align: left; }
+#cat { width: 22vw; margin-right: 5vw; text-align: center; font-size: 1.7vw; line-height: 1.35; }
+#cat div { width: 18vw; height: 18vw; margin: 0 auto 1.6vh; padding: 1vw; background: #fff; border-radius: 1.4vw; }
+#cat svg { display: block; width: 100%; height: 100%; }
+#lado { width: 40vw; }
+#num { height: 6vw; font: 400 5vw/6vw 'Alfa Slab One', serif; color: #ffd24a; letter-spacing: .6vw; white-space: nowrap; }
+#num.vazio { font: 400 2.2vw/6vw 'Mona Sans', Arial, sans-serif; letter-spacing: 0; color: #f3e6cf; }
+#qual { height: 6vw; font-size: 1.9vw; line-height: 1.4; overflow: hidden; }
+#tec button, #bar button { margin: .4vw; border: 0; border-radius: 1vw; background: #4a382a; color: #f3e6cf; font: 700 2vw 'Mona Sans', Arial, sans-serif; height: 4.4vw; cursor: pointer; }
+#tec button { width: 6.6vw; }
+#tec button.g { width: 14vw; }
+#tec button.ok { background: #ffd24a; color: #1a120c; }
+#tec button:focus, #tec button:hover, #bar button:focus, #bar button:hover { outline: .4vw solid #fff; }
+#bar { display: none; position: fixed; z-index: 70; top: 2vh; left: 2vw; right: 2vw; padding: 1vw; border-radius: 1.4vw; background: rgba(20, 14, 10, .9); text-align: center; font-size: 2vw; }
+#bar.on { display: block; }
+#bar button { padding: 0 2vw; }
+#barn { margin: .6vw 0; min-height: 2.6vw; }
+#inf { position: absolute; bottom: 2vh; left: 0; right: 0; font-size: 1.3vw; opacity: .6; }
+</style>
+</head>
+<body>
+<div id="esp"><h1>Rafesta TV</h1>
+<div id="par"><div id="qr"></div><div><p>Aponte a câmera do celular para o código ao lado.</p><p>Ou, no app, toque em <b>TV</b> e digite:</p><div id="cod">····</div></div></div>
+<div id="ctl"><div id="cat"><div id="cqr"></div>Aponte a câmera para ver as músicas e os códigos</div>
+<div id="lado"><div id="num" class="vazio">Digite o código da música</div><div id="qual"></div><div id="tec"></div></div></div>
+<p id="st">Preparando…</p><div id="inf"></div></div>
+<div id="bar"><div id="barn"></div><button data-b="p">Pausar</button><button data-b="n">Próxima</button><button data-b="c">Pôr outra música</button></div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var st = function (t) { $('st').textContent = t; };
+  var PID = 'cifrasfaceis-tv-', cod = '', tenta = 0, atual = null;
+  var ver = (/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent) || [])[1] || '?';
+  var rtc = !!(window.RTCPeerConnection || window.webkitRTCPeerConnection);
+  $('inf').textContent = 'Tela leve · navegador ' + ver + ' · conexão direta: ' + (rtc ? 'sim' : 'não');
+  /* desenha um QR dentro de um elemento */
+  var desenhaQR = function (el, url) {
+    var faz = function () {
+      var q = window.qrcode(0, 'M');
+      q.addData(url); q.make();
+      el.innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    };
+    if (window.qrcode) return faz();
+    carrega('https://unpkg.com/qrcode-generator@1.4.4/qrcode.js', faz, function () { el.style.display = 'none'; });
+  };
+  var RAIZ = location.origin + location.pathname.replace(/tv\/?(index\.html)?$/, '');
+  /* Chrome anterior ao 68 não lê o formato novo do convite de dados: reescreve no formato antigo, que o celular ainda aceita */
+  if (rtc && +ver < 68) (function () {
+    var C = window.RTCPeerConnection || window.webkitRTCPeerConnection, velho = C.prototype.setRemoteDescription;
+    C.prototype.setRemoteDescription = function (d) {
+      var a = [].slice.call(arguments), porta = (/a=sctp-port:(\d+)/.exec(d.sdp) || [])[1];
+      if (porta) a[0] = new window.RTCSessionDescription({ type: d.type, sdp: d.sdp
+        .replace(/(m=application \d+) (?:UDP\/)?DTLS\/SCTP webrtc-datachannel/, '$1 DTLS/SCTP ' + porta)
+        .replace(/a=sctp-port:\d+\r\n/, 'a=sctpmap:' + porta + ' webrtc-datachannel 1024\r\n')
+        .replace(/a=max-message-size:\d+\r\n/, '') });
+      return velho.apply(this, a);
+    };
+  })();
+  var carrega = function (src, ok, no) {
+    var s = document.createElement('script');
+    s.src = src; s.onload = ok; s.onerror = no;
+    document.head.appendChild(s);
+  };
+  var sorteia = function () { return String(Math.floor(1000 + Math.random() * 9000)); };
+  var guarda = function () { try { localStorage.setItem('cifras-tvcod', JSON.stringify(cod)); } catch (e) {} };
+  /* o mesmo código do app completo: o celular que já conectou acha de novo */
+  try { cod = JSON.parse(localStorage.getItem('cifras-tvcod')) || ''; } catch (e) {}
+  if (!/^\d{4}$/.test(cod)) { cod = sorteia(); guarda(); }
+
+  var espera = function (t) { $('esp').style.display = ''; st(t); };
+  var sair = function () { if (window.karaokeTV) window.karaokeTV({ sair: true }); };
+  var manda = function (cn) { return function (x) { if (cn.open) cn.send(x); }; };
+  /* o que chega é tratado como dado; o player limpa os campos */
+  var recebe = function (m, cn) {
+    if (!m || typeof m !== 'object') return;
+    atual = cn;
+    if (m.modo !== 'video') {
+      sair();
+      espera(m.on ? 'Esta TV só mostra o karaokê com vídeos. Para a cifra, espelhe o celular.' : 'Celular conectado. Abra o Karaokê e escolha uma música.');
+      return;
+    }
+    var vai = function () { $('esp').style.display = 'none'; window.karaokeTV(m, manda(cn)); };
+    if (window.karaokeTV) return vai();
+    carrega('karaoke-tv.js', vai, function () { st('Não consegui abrir o karaokê. Recarregue a página.'); });
+  };
+  var qr = function () { desenhaQR($('qr'), RAIZ + '?par=' + cod); };
+  var liga = function () {
+    var p = new window.Peer(PID + cod);
+    p.on('open', function () { tenta = 0; $('cod').textContent = cod; if (!atual) st('Esperando o celular…'); qr(); });
+    p.on('connection', function (cn) {
+      cn.on('open', function () { atual = cn; st('Celular conectado. Abra o Karaokê e escolha uma música.'); });
+      cn.on('data', function (m) { recebe(m, cn); });
+      cn.on('close', function () {
+        if (atual !== cn) return;
+        atual = null; sair(); espera('O celular desconectou. Esperando de novo…');
+      });
+    });
+    p.on('error', function (e) {
+      if (e && e.type === 'unavailable-id') {
+        p.destroy();
+        /* o código ainda está preso de uma abertura anterior: tenta o mesmo; depois de um tempo, troca */
+        if (++tenta > 6) { cod = sorteia(); guarda(); }
+        st('Preparando…');
+        setTimeout(liga, 3000);
+      } else if (e && e.type === 'browser-incompatible') sozinha();
+      else if (!atual) st('Conexão instável. Se não voltar, recarregue a página.');
+    });
+    p.on('disconnected', function () { if (!p.destroyed) setTimeout(function () { if (!p.destroyed && p.disconnected) p.reconnect(); }, 2000); });
+  };
+  /* ---- TV sem celular: a criptografia de Chrome anterior ao 53 (LG de 2016) não é mais aceita pelos celulares.
+     A TV toca sozinha, como videokê de bar: a pessoa vê o código no catálogo do celular e digita aqui. ---- */
+  var sozinha = function () {
+    var C = null, dig = '', fila = [], agora = null, tocando = true, chaves = 0, some = 0, tenta = 0;
+    $('esp').className = 'ctl';
+    $('inf').textContent = 'Tela leve · navegador ' + ver + ' · por código';
+    desenhaQR($('cqr'), RAIZ + 'catalogo.html');
+    var acha = function () { return C && Object.prototype.hasOwnProperty.call(C, dig) ? C[dig] : null; };
+    var nome = function (m) { return m[0] + (m[1] ? ', ' + m[1] : ''); };
+    var barra = function (fica) {
+      if (!agora) return;
+      $('bar').className = 'on';
+      $('bar').querySelector('[data-b=p]').textContent = tocando ? 'Pausar' : 'Tocar';
+      clearTimeout(some);
+      if (!fica) some = setTimeout(function () { $('bar').className = ''; if ($('esp').style.display === 'none') { dig = ''; mostra(); } }, 6000);
+    };
+    var mostra = function (aviso) {
+      var m = acha();
+      $('num').className = dig ? '' : 'vazio';
+      $('num').textContent = dig || 'Digite o código da música';
+      $('qual').textContent = aviso || (m ? nome(m) : dig.length > 4 && C ? 'Não achei esse código.' : fila.length ? 'Na fila: ' + fila.length : C ? '' : 'Carregando as músicas…');
+      $('barn').textContent = aviso || (dig ? dig + (m ? ': ' + nome(m) + '. Aperte OK.' : '') : agora ? nome(agora.m) + (fila.length ? ' · na fila: ' + fila.length : '') : '');
+    };
+    var envia = function () {
+      window.karaokeTV({ modo: 'video', tocando: tocando, vol: 100, direto: agora.op > 0,
+        item: { key: agora.key, v: agora.m[2][agora.op], title: agora.m[0], artist: agora.m[1], quem: '' },
+        prox: fila.slice(0, 3).map(function (x) { return { title: x.m[0], quem: '' }; }) }, volta);
+    };
+    var proxima = function () {
+      agora = fila.shift() || null;
+      tocando = true;
+      if (agora) { $('esp').style.display = 'none'; envia(); return mostra(); }
+      window.karaokeTV({ sair: true });
+      $('bar').className = '';
+      $('esp').style.display = '';
+      mostra();
+    };
+    var volta = function (x) {
+      if (!agora || x.key !== agora.key) return;
+      if (x.ev === 'fim') proxima();
+      else if (x.ev === 'erro') { if (++agora.op < agora.m[2].length) envia(); else proxima(); }
+    };
+    var por = function () {
+      var m = acha();
+      /* sem código digitado, com música tocando: só volta para o vídeo */
+      if (!dig && agora) { $('esp').style.display = 'none'; return barra(); }
+      if (!m) return mostra(dig ? 'Não achei o código ' + dig + '.' : '');
+      var vai = function () {
+        fila.push({ key: 'c' + ++chaves, m: m, op: 0 });
+        dig = '';
+        if (!agora) return proxima();
+        /* já tem música tocando: entra na fila e volta para o vídeo */
+        $('esp').style.display = 'none';
+        envia(); mostra('Na fila: ' + nome(m)); barra();
+      };
+      if (window.karaokeTV) return vai();
+      carrega('karaoke-tv.js', vai, function () { mostra('Não consegui abrir o karaokê. Confira a internet.'); });
+    };
+    var digita = function (n) { if (dig.length < 6) dig += n; mostra(); };
+    var apaga = function () { dig = dig.slice(0, -1); mostra(); };
+    var teclas = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Apagar', 'Tocar'];
+    teclas.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.textContent = t;
+      if (i > 9) b.className = t === 'Tocar' ? 'g ok' : 'g';
+      b.onclick = function () { t === 'Tocar' ? por() : t === 'Apagar' ? apaga() : digita(t); };
+      $('tec').appendChild(b);
+      if (i === 4) $('tec').appendChild(document.createElement('br'));
+      if (i === 9) $('tec').appendChild(document.createElement('br'));
+    });
+    $('bar').onclick = function (e) {
+      var b = e.target.getAttribute('data-b');
+      if (!b || !agora) return;
+      if (b === 'p') { tocando = !tocando; envia(); }
+      if (b === 'n') return proxima();
+      /* o teclado abre por cima; a música continua tocando */
+      if (b === 'c') { $('bar').className = ''; $('esp').style.display = ''; return; }
+      barra();
+    };
+    /* números do controle remoto; OK confirma; setas andam entre os botões */
+    document.addEventListener('keydown', function (e) {
+      var k = e.keyCode, n = k >= 48 && k <= 57 ? k - 48 : k >= 96 && k <= 105 ? k - 96 : -1, video = $('esp').style.display === 'none';
+      if (n >= 0) { digita(String(n)); if (video) barra(); return e.preventDefault(); }
+      if (k === 8) { apaga(); return e.preventDefault(); }
+      if (k === 13 && dig && acha() && (video || document.activeElement.tagName !== 'BUTTON')) { por(); return e.preventDefault(); }
+      if (k >= 37 && k <= 40) {
+        if (video) barra();
+        var L = [].slice.call((video ? $('bar') : $('tec')).querySelectorAll('button')), i = L.indexOf(document.activeElement), passo = video ? 1 : 5;
+        i = i < 0 ? 0 : k === 37 ? i - 1 : k === 39 ? i + 1 : k === 38 ? i - passo : i + passo;
+        L[Math.max(0, Math.min(L.length - 1, i))].focus();
+        return e.preventDefault();
+      }
+      if (video) barra();
+    });
+    document.addEventListener('mousemove', function () { if ($('esp').style.display === 'none') barra(); });
+    /* o vídeo do YouTube engole o mouse: uma capa por cima recebe o ponteiro do controle */
+    var capa = document.createElement('div');
+    capa.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:65';
+    document.body.insertBefore(capa, $('bar'));
+    $('esp').style.zIndex = 66;
+    var busca = function () {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'tv/codigos.json');
+      x.onload = function () { try { C = JSON.parse(x.responseText); } catch (e) {} mostra(C ? '' : 'Não consegui carregar as músicas. Recarregue a página.'); };
+      x.onerror = function () { if (++tenta < 5) setTimeout(busca, 3000); else mostra('Não consegui carregar as músicas. Confira a internet da TV.'); };
+      x.send();
+    };
+    mostra();
+    busca();
+  };
+  if (!rtc || +ver < 53) return sozinha();
+  /* versão que ainda roda em navegador antigo; conversa com a 1.5.4 do celular */
+  carrega('https://unpkg.com/peerjs@1.3.2/dist/peerjs.min.js', liga, function () { st('Não consegui carregar a conexão. Confira a internet da TV e recarregue.'); });
+})();
+</script>
+</body>
+</html>
