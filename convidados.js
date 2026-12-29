@@ -49,7 +49,7 @@
   let sala = ls('sala');
   if (!/^[a-z0-9]{10}$/.test(sala?.id || '')) sala = { id: Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join(''), ate: 0 };
   const aberta = () => sala.ate > Date.now();
-  const link = () => new URL('catalogo.html?s=' + sala.id + (document.getElementById('tab-kv') ? '&v=cifras' : ''), location.href).href;
+  const link = () => new URL('catalogo.html?s=' + sala.id + (document.getElementById('tab-all') ? '&v=cifras' : ''), location.href).href;
 
   /* nome das músicas, pelo código */
   let nomes = null;
@@ -238,7 +238,7 @@
     const d = await fetch('codigos.json').then((r) => r.json()),
       id = Object.keys(d).find((k) => d[k] == cod && k.startsWith('s:'))?.slice(2);
     if (!id) return;
-    if (document.getElementById('tab-kv')) abrirCifra(id);
+    if (document.getElementById('tab-all')) abrirCifra(id);
     else location.href = './?abrir=' + encodeURIComponent(id);
   };
   /* o app de cifras responde ao evento quando já carregou; até lá, tenta de novo */

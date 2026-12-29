@@ -15,12 +15,13 @@
 /* Karaokê com vídeos: o celular monta a fila e controla; a TV toca. Mesmo palco do app de cifras. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#e9e3d8, #1e1610);
+  /* o karaokê tem a cor do palco, para não parecer a parte das cifras */
+  --bg: light-dark(#ece2ee, #1c0f24);
   --ink: light-dark(#271c14, #f3e6cf);
-  --mut: light-dark(#6c5c4d, #b5a089);
-  --line: light-dark(#cbbfac, #463629);
-  --soft: light-dark(#ddd4c5, #2c2118);
-  --card: light-dark(#f3eee6, #261c14);
+  --mut: light-dark(#66536c, #c0a9c8);
+  --line: light-dark(#cdbad2, #4a3156);
+  --soft: light-dark(#dfd0e3, #311c3d);
+  --card: light-dark(#f6f0f7, #28162f);
   --g: #ffd23f;
   --gk: light-dark(#8a6a00, #ffd23f);
   --k: #21170f;
@@ -37,7 +38,7 @@ body {
   color: var(--ink);
   font: 450 16px/1.45 'Mona Sans', system-ui, sans-serif;
   background:
-    radial-gradient(70% 40% at 50% -8%, rgb(255 214 140 / 0.2), transparent 70%),
+    radial-gradient(70% 40% at 50% -8%, rgb(190 90 215 / 0.32), transparent 70%),
     var(--bg);
   padding-bottom: 190px;
 }
@@ -706,7 +707,8 @@ const mostrar = () => {
   $('sub').hidden = V.t != 'gen';
   $('cab').hidden = V.t == 'ini';
   $('info').hidden = casa && !!CAT.length;
-  $('sair').setAttribute('aria-label', casa ? 'Voltar às cifras' : 'Voltar');
+  $('sair').setAttribute('aria-label', casa ? 'Início: cifras ou karaokê' : 'Voltar');
+  $('sair').innerHTML = casa ? '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
   $('q').placeholder = { gen: 'Buscar em ' + V.g, art: 'Buscar cantor', pls: 'Buscar repertório', ini: 'Música, cantor ou código' }[V.t] || 'Buscar nesta lista';
   if (!CAT.length) {
     $('res').innerHTML = '';
@@ -1258,6 +1260,12 @@ $('tvs-off').onclick = () => {
 desenhar();
 </script>
 <script src="convidados.js"></script>
+<script>
+/* atalhos da entrada: já abre a janela da TV ou o QR da festa */
+if (location.hash == '#tv') $('cast').click();
+if (location.hash == '#qr') addEventListener('load', () => document.querySelector('header [data-convidados]').click());
+if (location.hash) history.replaceState(history.state, '', location.pathname);
+</script>
 <script src="conta.js"></script>
 </body>
 </html>

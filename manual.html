@@ -13,16 +13,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
 <style>
-/* Manual do app web. Os nomes e desenhos dos botões são os mesmos do app: mudou lá, mude aqui. */
+/* Manual do app web: setores, cada um com a sua cor, e lições animadas em que um dedo mostra onde tocar.
+   Os nomes e desenhos dos botões são os mesmos do app: mudou lá, mude nas cenas daqui. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#e9e3d8, #1e1610);
   --ink: light-dark(#271c14, #f3e6cf);
   --mut: light-dark(#5d4e40, #bfab94);
-  --line: light-dark(#cbbfac, #463629);
   --soft: light-dark(#ddd4c5, #33261c);
-  --card: light-dark(#f3eee6, #261c14);
-  --gk: light-dark(#7a5d00, #ffd23f);
   --k: #21170f;
   --sign: 'Alfa Slab One', 'Mona Sans', serif;
   --pad: clamp(16px, 4vw, 40px);
@@ -31,85 +29,164 @@
 :root[data-theme='dark'] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-body { margin: 0; color: var(--ink); font: 450 17px/1.55 'Mona Sans', system-ui, sans-serif; background: radial-gradient(70% 420px at 50% -60px, rgb(255 214 140 / 0.22), transparent 70%), var(--bg); padding-bottom: 60px; }
-svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+body { margin: 0; min-height: 100dvh; color: var(--ink); font: 500 17px/1.45 'Mona Sans', system-ui, sans-serif; background: var(--bg); }
+svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 button, input { font: inherit; color: inherit; }
-button { cursor: pointer; border: 0; }
-:focus-visible { outline: 3px solid var(--gk); outline-offset: 2px; }
-h1, h2 { font-family: var(--sign); font-weight: 400; line-height: 1.1; text-wrap: balance; margin: 0; }
-p { margin: 0; }
-.topo { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) var(--pad) 10px; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(10px); }
-.topo a { display: grid; place-items: center; width: 48px; height: 48px; margin-left: -12px; color: inherit; border-radius: 99px; }
-.topo b { font: 400 24px/1 var(--sign); }
-.tudo { max-width: 1080px; margin: 0 auto; padding: 0 var(--pad); }
-.abre { padding: 18px 0 8px; max-width: 700px; }
-.abre h1 { font-size: clamp(34px, 9vw, 54px); }
-.abre p { margin-top: 12px; color: var(--mut); font-size: 18px; }
-#q { width: 100%; margin-top: 20px; min-height: 54px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
-#q::placeholder { color: var(--mut); opacity: 1; }
-#nada { margin-top: 24px; }
-.ir { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
-.ir a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 99px; background: var(--soft); color: inherit; font-weight: 650; text-decoration: none; }
-section { padding-top: 46px; }
-section > h2 { font-size: clamp(27px, 6.5vw, 36px); }
-section > h2::before { content: ''; display: block; width: 46px; height: 8px; border-radius: 9px; background: var(--g); margin-bottom: 14px; }
-section > p { margin-top: 10px; color: var(--mut); max-width: 62ch; }
-/* passo a passo: cada tarefa abre sozinha */
-details { border-bottom: 1px solid var(--line); }
-section > p + details, .lab + details { margin-top: 16px; border-top: 1px solid var(--line); }
-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 12px 2px; font-weight: 650; font-size: 18px; line-height: 1.3; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: ''; flex: none; width: 10px; height: 10px; margin-right: 6px; border: solid var(--gk); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.2s; }
-details[open] > summary::after { transform: rotate(225deg); }
-.pas { padding: 2px 0 22px; max-width: 62ch; }
-.pas > * { margin-top: 0; }
-.pas > * + * { margin-top: 12px !important; }
-.pas ol { list-style: none; counter-reset: n; padding: 0; margin-bottom: 0; display: grid; gap: 14px; }
-.pas ol > li { counter-increment: n; position: relative; padding: 2px 0 0 46px; min-height: 32px; }
-.pas ol > li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 99px; background: var(--g); color: var(--k); font: 400 16px/32px var(--sign); text-align: center; }
-.pas ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
-.dica { padding: 12px 16px; border-radius: 14px; background: var(--soft); }
-/* botão do app desenhado no meio do texto */
-.b { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; min-height: 30px; padding: 2px 11px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-weight: 650; font-size: 0.93em; line-height: 1.3; }
-.b.am { background: #ffd23f; border-color: #ffd23f; color: var(--k); }
-.b svg { width: 18px; height: 18px; }
-/* treino: pedaços do app que funcionam aqui dentro */
-.lab { margin-top: 20px; border-radius: 24px; background: #261c14; color: #f3e6cf; padding: 18px; max-width: 700px; box-shadow: 0 14px 34px rgb(0 0 0 / 0.22); }
-.lab > small { display: block; color: #d8c4aa; font-size: 15px; font-weight: 600; margin-bottom: 12px; }
-.lab button { min-height: 48px; border-radius: 99px; background: #382a1f; color: #f3e6cf; font-weight: 650; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: transform 0.12s; }
-.lab button:active { transform: scale(0.94); }
-.lab button[aria-pressed='true'] { outline: 3px solid #ffd23f; outline-offset: 2px; }
-.lab :focus-visible { outline-color: #ffd23f; }
-.lab .diz { margin-top: 14px; min-height: 76px; border-radius: 14px; background: #ffd23f; color: var(--k); padding: 12px 16px; line-height: 1.4; }
-.lab .diz b { display: block; }
-#folha { height: 176px; overflow: hidden; border-radius: 14px; background: #1b130d; padding: 14px 16px; }
-#folha p { font-size: 18px; line-height: 1.2; margin-bottom: 14px; }
-#folha span { display: inline-block; vertical-align: bottom; white-space: pre; }
-#folha i { display: block; width: max-content; font: 700 15px/1.4 'Mona Sans', sans-serif; background: #ff9a5c; color: var(--k); border-radius: 6px; padding: 0 6px; margin: 0 5px 3px 0; min-height: 21px; }
-#folha i:empty { visibility: hidden; }
-.bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.bar > * { flex: 1 1 auto; }
-.bar .st { display: flex; align-items: center; background: #382a1f; border-radius: 99px; flex: 0 0 auto; }
-.bar .st button { width: 48px; padding: 0; font-size: 20px; }
-.bar output { min-width: 34px; text-align: center; font-weight: 750; }
-.bar .rl { background: #ff9a5c; color: var(--k); }
-.faz { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; margin-top: 18px; }
-.faz a { display: block; padding: 18px; border-radius: 20px; background: var(--g); color: var(--k); text-decoration: none; min-height: 118px; }
-.faz b { display: block; font: 400 21px/1.15 var(--sign); }
-.faz span { display: block; margin-top: 8px; font-weight: 550; line-height: 1.35; }
-.fora { display: none; }
-.volta { display: inline-flex; align-items: center; min-height: 54px; padding: 0 26px; margin-top: 44px; border-radius: 99px; background: #ffd23f; color: var(--k); font-weight: 700; text-decoration: none; }
-@media (min-width: 960px) {
-  .tudo { display: grid; grid-template-columns: 220px minmax(0, 700px); column-gap: 70px; }
-  .abre, .corpo { grid-column: 2; }
-  .lado { grid-column: 1; grid-row: 1 / span 2; }
-  .ir { position: sticky; top: 90px; flex-direction: column; align-items: flex-start; gap: 4px; }
-  .ir a { background: none; }
-  .ir a:hover { background: var(--soft); }
-}
-@media (max-width: 959px) { .tudo { display: flex; flex-direction: column; } .abre { order: 0; } .lado { order: 1; } .corpo { order: 2; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+button { cursor: pointer; border: 0; background: none; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+h1, h2, p { margin: 0; }
+h1, h2 { font: 400 1em/1.05 var(--sign); text-wrap: balance; }
+.w { max-width: 1040px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) var(--pad) 48px; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+.vt { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-left: -8px; padding: 0 14px 0 8px; border-radius: 99px; font-weight: 700; text-decoration: none; }
+
+/* mapa: cada setor é um cartaz */
+#mapa h1 { font-size: clamp(36px, 10vw, 62px); margin-top: 8px; }
+#mapa .w > p { margin-top: 10px; font-size: 18px; color: var(--mut); }
+.setores { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; }
+.setor { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 204px; padding: 16px; border-radius: 26px; background: var(--g); color: var(--k); text-decoration: none; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); animation: chega 0.5s backwards cubic-bezier(0.2, 0.9, 0.3, 1.2); animation-delay: calc(var(--i) * 55ms); }
+.setor:active { transform: scale(0.96); }
+.setor.lg { grid-column: 1 / -1; }
+.setor b { font: 400 clamp(21px, 6vw, 29px)/1.05 var(--sign); }
+.setor small { margin-top: 6px; font-size: 15px; font-weight: 600; }
+.setor .fig { position: absolute; z-index: -1; right: 14px; top: 16px; width: 82px; height: 82px; }
+.setor.lg .fig { width: 104px; height: 104px; right: 20px; }
+.pr { height: 7px; margin-top: 11px; border-radius: 9px; background: rgb(33 23 15 / 0.2); overflow: hidden; }
+.pr i { display: block; height: 100%; width: var(--p, 0%); background: var(--k); border-radius: 9px; }
+@keyframes chega { from { opacity: 0; transform: translateY(26px) scale(0.94); } }
+/* desenhos dos setores */
+.fig { stroke-width: 4; overflow: visible; }
+.fig * { transform-box: fill-box; transform-origin: center; }
+.f-corda { animation: treme 2.4s infinite; }
+.f-corda:nth-child(even) { animation-delay: 0.08s; }
+@keyframes treme { 0%, 30%, 100% { transform: none; } 6%, 18% { transform: translateX(2.5px); } 12%, 24% { transform: translateX(-2.5px); } }
+.f-pulo { animation: pulo 1.8s infinite ease-in-out; }
+.f-pulo.b { animation-delay: 0.3s; } .f-pulo.c { animation-delay: 0.6s; }
+@keyframes pulo { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-9px); } }
+.f-onda { animation: onda 2s infinite; } .f-onda.b { animation-delay: 0.3s; } .f-onda.c { animation-delay: 0.6s; }
+@keyframes onda { 0%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+.f-gira { animation: gira 5s infinite linear; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.f-bal { animation: bal 2.2s infinite ease-in-out; transform-origin: 50% 100%; }
+@keyframes bal { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+
+/* tela de um setor: a cor dele toma tudo */
+body.cor { background: var(--g); color: var(--k); --ink: #21170f; }
+#setor .cap { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 6px 0 24px; }
+#setor h1 { font-size: clamp(36px, 10.5vw, 66px); }
+#setor .cap p { margin-top: 10px; font-size: 18px; max-width: 34ch; }
+#setor .fig { width: clamp(92px, 26vw, 170px); height: clamp(92px, 26vw, 170px); }
+.lic { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.lic button { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 74px; padding: 12px 16px; border-radius: 22px; background: var(--k); color: #fbeed3; text-align: left; transition: transform 0.2s; animation: chega 0.45s backwards; animation-delay: calc(var(--i) * 45ms); }
+.lic button:active { transform: scale(0.97); }
+.lic b { display: block; font-size: 18px; line-height: 1.2; font-weight: 700; }
+.lic small { font-size: 15px; color: #dcc9ae; }
+.lic .bola { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 99px; background: var(--g); color: var(--k); }
+.lic .bola svg { width: 24px; height: 24px; }
+.lic .bola .cheio { fill: currentColor; }
+@media (min-width: 760px) { .setores { grid-template-columns: repeat(4, 1fr); gap: 16px; } .setor.lg.td { grid-column: 1 / -1; min-height: 170px; } .setor { min-height: 250px; padding: 20px; } .setor.lg { grid-column: span 2; } .setor .fig { width: 112px; height: 112px; } .lic { grid-template-columns: 1fr 1fr; gap: 14px; } }
+
+/* lição: uma cena por vez */
+#licao { height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 10px; max-width: 620px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) var(--pad) max(16px, env(safe-area-inset-bottom)); overflow: hidden; }
+.seg { display: flex; gap: 6px; }
+.seg i { flex: 1; height: 7px; border-radius: 9px; background: rgb(33 23 15 / 0.22); transition: background-color 0.3s; }
+.seg i.on { background: var(--k); }
+#licao .topo b { font: 400 19px/1.1 var(--sign); text-align: center; }
+#fechar { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -10px; border-radius: 99px; font-size: 26px; }
+#palco { position: relative; display: grid; place-items: center; min-height: 0; touch-action: pan-y; }
+#fala { min-height: 88px; text-align: center; display: grid; align-content: center; }
+#fala p { font-size: clamp(20px, 5.6vw, 26px); line-height: 1.25; font-weight: 700; text-wrap: balance; }
+#fala.troca p { animation: fala 0.4s; }
+@keyframes fala { from { opacity: 0; transform: translateX(24px); } }
+.nav { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.nav button { min-height: 58px; padding: 0 22px; border-radius: 99px; font-weight: 750; font-size: 18px; box-shadow: inset 0 0 0 2.5px var(--k); }
+.nav #prox { background: var(--k); color: var(--g); }
+.nav button:active { transform: scale(0.97); }
+.nav button:disabled { opacity: 0.3; }
+
+/* aparelhos das cenas: tudo em em, o tamanho vem do espaço que sobra */
+.cena { position: relative; font-size: var(--e, 14px); line-height: 1.25; font-weight: 600; color: #f3e6cf; display: flex; align-items: flex-end; justify-content: center; gap: 0.8em; }
+.cena svg { width: 1.35em; height: 1.35em; }
+.fone { position: relative; width: 17em; height: 26em; border: 0.45em solid #120c08; border-radius: 2.2em; background: #1e1610; overflow: hidden; box-shadow: 0 1.2em 2.4em rgb(0 0 0 / 0.3); padding: 1em 0.9em; display: flex; flex-direction: column; gap: 0.6em; }
+.fone.p { width: 11.5em; height: 19em; padding: 0.8em 0.6em; font-size: 0.88em; }
+.fone.k { background: #1c0f24; }
+.tvf { position: relative; width: 17em; height: 10.6em; border: 0.45em solid #120c08; border-radius: 0.9em; background: #1c0f24; overflow: hidden; display: grid; place-items: center; text-align: center; padding: 0.6em; }
+.pilha { flex-direction: column; align-items: center; gap: 0.7em; }
+.pilha .fone { height: 15em; }
+.cena h3 { font: 400 1.5em/1 var(--sign); margin: 0; }
+.cb { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; }
+.cb > span { display: flex; gap: 0.35em; }
+.bt { display: inline-flex; align-items: center; justify-content: center; gap: 0.35em; min-height: 2.5em; padding: 0 0.9em; border-radius: 9em; background: rgb(255 255 255 / 0.13); white-space: nowrap; }
+.bt.r { width: 2.6em; min-height: 2.6em; padding: 0; }
+.bt.am { background: #ffd23f; color: #21170f; }
+.bt.la { background: #ff9a5c; color: #21170f; }
+.bt.cl { background: #f3e6cf; color: #21170f; }
+.bt.v { background: none; box-shadow: inset 0 0 0 0.12em rgb(255 255 255 / 0.35); }
+.cx { min-height: 2.7em; border-radius: 0.9em; padding: 0 0.9em; display: flex; align-items: center; gap: 0.5em; background: rgb(255 255 255 / 0.1); }
+.cx.foco, .ok .cx.vf { box-shadow: inset 0 0 0 0.14em #ffd23f; }
+.li { display: flex; align-items: center; gap: 0.6em; padding: 0.45em 0; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.li > div { flex: 1; } .li small, .fr { display: block; opacity: 0.78; font-size: 0.86em; font-weight: 500; }
+.capa { display: grid; place-items: center; width: 2.5em; height: 2.5em; border-radius: 0.6em; background: #ff9a5c; color: #21170f; font: 400 1em/1 var(--sign); flex: none; }
+.vs { font-size: 1.02em; } .vs i, .ac { display: inline-block; font-style: normal; font-weight: 800; background: #ff9a5c; color: #21170f; border-radius: 0.35em; padding: 0 0.4em; margin: 0 0.4em 0.15em 0; }
+.vs p { margin-bottom: 0.55em; }
+.ro { flex: 1; overflow: hidden; } .ok .ro > div { animation: rola 3s 0.1s linear both; }
+@keyframes rola { to { transform: translateY(-7em); } }
+.barra { margin-top: auto; display: flex; gap: 0.35em; align-items: center; justify-content: space-between; }
+.barra .st { display: flex; align-items: center; background: rgb(255 255 255 / 0.13); border-radius: 9em; } .barra .st > * { min-width: 1.9em; min-height: 2.4em; display: grid; place-items: center; }
+.fl { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.1em 0.9em; border-radius: 1.6em 1.6em 0 0; background: #35261a; display: grid; gap: 0.65em; box-shadow: 0 -1em 2em rgb(0 0 0 / 0.45); }
+.k .fl { background: #3a2147; }
+.sw { display: flex; justify-content: space-between; align-items: center; } .sw i { width: 2.7em; height: 1.55em; border-radius: 9em; background: rgb(255 255 255 / 0.22); position: relative; transition: background-color 0.3s; }
+.sw i::after { content: ''; position: absolute; left: 0.18em; top: 0.18em; width: 1.2em; height: 1.2em; border-radius: 9em; background: #fff; transition: transform 0.3s; }
+.ok .sw.vf i, .sw.li2 i { background: #ffd23f; } .ok .sw.vf i::after, .sw.li2 i::after { transform: translateX(1.12em); }
+.pt { flex: 1; border-radius: 1.1em; padding: 0.9em; display: flex; flex-direction: column; justify-content: flex-end; }
+.pt b { font: 400 1.3em/1 var(--sign); }
+.menu { display: grid; grid-template-columns: repeat(4, 1fr); margin: auto -0.9em -1em; padding: 0.5em 0.4em 0.8em; background: #2a1e15; text-align: center; font-size: 0.8em; }
+.menu span { display: grid; justify-items: center; gap: 0.15em; padding: 0.3em 0; border-radius: 0.8em; }
+.tf { font: 400 3.1em/1 var(--sign); letter-spacing: 0.12em; color: #ffd23f; }
+.qrc { width: 5.4em; height: 5.4em; border-radius: 0.5em; border: 0.45em solid #fff; background: repeating-conic-gradient(#120c08 0 25%, #fff 0 50%) 0 0 / 1.1em 1.1em; }
+.canta { font: 800 1.35em/1.3 'Mona Sans', sans-serif; color: transparent; background: linear-gradient(90deg, #ffd23f 50%, #fff 50%) 100% 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: canta 3.6s linear infinite; }
+@keyframes canta { 0%, 8% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+.br { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4em; } .br i { height: 9em; }
+.dia { width: 7.6em !important; height: 8.4em !important; margin: 0 auto; }
+.pont { width: 11em !important; height: 6.4em !important; margin: 0 auto; } .pont .ag { transform-origin: 50px 52px; transform: rotate(-38deg); transition: transform 1.2s cubic-bezier(0.3, 1.4, 0.5, 1); } .ok .pont .ag { transform: none; }
+.verde { color: #6fdcb4; }
+.est { display: flex; justify-content: center; gap: 0.15em; font-size: 1.5em; } .est svg { width: 1.2em; height: 1.2em; } .ok .est svg { fill: #ffd23f; stroke: #ffd23f; animation: brota 0.35s backwards; } .est svg:nth-child(2) { animation-delay: 0.1s !important; } .est svg:nth-child(3) { animation-delay: 0.2s !important; } .est svg:nth-child(4) { animation-delay: 0.3s !important; } .est svg:nth-child(5) { animation-delay: 0.4s !important; }
+/* antes e depois do toque */
+.dp { opacity: 0; } .cena:not(.ok) .dp { pointer-events: none; }
+.ok .dp { opacity: 1; animation: brota 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.ok .fl.dp { animation: sobe 0.4s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.ok .an { opacity: 0; } .tro { display: inline-grid; } .tro > * { grid-area: 1 / 1; }
+@keyframes brota { from { opacity: 0; transform: scale(0.6); } }
+@keyframes sobe { from { transform: translateY(100%); } }
+.toca .al { animation: aperta 0.35s; }
+@keyframes aperta { 50% { transform: scale(0.86); filter: brightness(1.35); } }
+#dedo { position: absolute; left: 0; top: 0; z-index: 5; width: 56px; height: 56px; margin: -8px 0 0 -20px; opacity: 0; pointer-events: none; stroke: #21170f; stroke-width: 1.4; fill: #fff; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.4)); transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s; }
+#anel { position: absolute; left: 0; top: 0; z-index: 4; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 99px; border: 4px solid #fff; opacity: 0; pointer-events: none; }
+#anel.v { animation: anel 0.6s; }
+@keyframes anel { from { opacity: 1; scale: 0.3; } to { opacity: 0; scale: 1.7; } }
+
+/* fim da lição e ajuda rápida */
+.fim { text-align: center; color: var(--k); display: grid; justify-items: center; gap: 16px; }
+.fim .selo { display: grid; place-items: center; width: 150px; height: 150px; border-radius: 99px; background: var(--k); color: var(--g); animation: brota 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.fim .selo svg { width: 84px; height: 84px; stroke-dasharray: 30; animation: risca 0.6s 0.25s backwards; }
+@keyframes risca { from { stroke-dashoffset: 30; } }
+.fim i { position: absolute; width: 12px; height: 18px; border-radius: 3px; left: 50%; top: 45%; animation: conf 1.5s cubic-bezier(0.1, 0.7, 0.4, 1) both; }
+@keyframes conf { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+.aj { display: grid; gap: 10px; }
+.aj details { border-radius: 22px; background: var(--k); color: #fbeed3; overflow: hidden; }
+.aj summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 12px 18px; font-weight: 700; font-size: 18px; line-height: 1.25; }
+.aj summary::-webkit-details-marker { display: none; }
+.aj summary::after { content: '+'; font: 400 28px/1 var(--sign); color: var(--g); transition: transform 0.25s; } .aj [open] summary::after { transform: rotate(45deg); }
+.aj ul { margin: 0; padding: 0 18px 18px 36px; display: grid; gap: 8px; }
+#treino { background: var(--k); color: #fbeed3; border-radius: 26px; padding: 18px; margin-bottom: 14px; }
+#treino > b { font: 400 21px/1.1 var(--sign); } #treino > p { color: #dcc9ae; margin: 4px 0 12px; }
+#folha { height: 158px; overflow: hidden; border-radius: 16px; background: #120c08; padding: 14px; }
+#folha p { font-size: 17px; line-height: 1.2; margin-bottom: 12px; } #folha span { display: inline-block; vertical-align: bottom; white-space: pre; }
+#folha i { display: block; width: max-content; font: 800 15px/1.4 'Mona Sans', sans-serif; background: #ff9a5c; color: var(--k); border-radius: 6px; padding: 0 6px; margin: 0 5px 3px 0; }
+#treino div.bb { display: flex; gap: 8px; margin-top: 12px; } #treino .bb button { flex: 1; min-height: 52px; border-radius: 99px; background: #3a2b1f; font-weight: 750; font-size: 18px; } #treino .bb output { min-width: 52px; display: grid; place-items: center; font: 400 22px/1 var(--sign); } #treino #rola { background: #ff9a5c; color: var(--k); flex: 1.6; }
+@media (max-height: 620px) { #fala { min-height: 66px; } .nav button { min-height: 50px; } #licao { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .canta { background-position: 0 0; } }
 </style>
 </head>
 <body>
@@ -129,274 +206,422 @@ details[open] > summary::after { transform: rotate(225deg); }
 <symbol id="lista" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
 <symbol id="afi" viewBox="0 0 24 24"><path d="M12 19L16 9"/><path d="M4 16a8 8 0 0 1 16 0"/><circle cx="12" cy="19" r="1.4"/></symbol>
 <symbol id="kar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M10 9l5 2.5-5 2.5z"/></symbol>
+<symbol id="casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="nota" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+<symbol id="aju2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 17h.01"/></symbol>
 </defs></svg>
-
-<div class="topo"><a href="./" id="sair" aria-label="Voltar ao app"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><b>Como usar</b></div>
-<div class="tudo">
-<div class="abre">
-  <h1>Aprenda a usar em poucos minutos</h1>
-  <p>Escolha o que você quer fazer. Cada assunto tem um passo a passo curto, com os mesmos botões que aparecem no app.</p>
-  <input id="q" type="search" placeholder="Procurar: tom, TV, fila…" aria-label="Procurar no manual" autocomplete="off">
-</div>
-<nav class="lado" aria-label="Assuntos"><ul class="ir">
-  <li><a href="#comeco">Começar</a></li><li><a href="#cifras">Tocar com cifras</a></li><li><a href="#playlists">Playlists</a></li><li><a href="#karaoke">Karaokê</a></li><li><a href="#tv">Usar na TV</a></li><li><a href="#convidados">Convidados</a></li><li><a href="#pessoas" data-dono hidden>Liberar pessoas</a></li><li><a href="#ajuda">Deu problema?</a></li>
-</ul></nav>
-
-<main class="corpo">
-<p id="nada" role="status" hidden></p>
-
-<section id="comeco" style="--g:#ffd23f">
-  <h2>Começar</h2>
-  <p>O app tem duas partes: cifras para quem toca e karaokê para quem canta.</p>
-  <div class="faz" data-extra>
-    <a href="#cifras" style="--g:#ff9a5c"><b>Vou tocar violão</b><span>Achar a cifra, mudar o tom e rolar a letra.</span></a>
-    <a href="#karaoke" style="--g:#ffd23f"><b>Vou cantar</b><span>Escolher a música e montar a fila.</span></a>
-    <a href="#convidados" style="--g:#6fdcb4"><b>Vou dar uma festa</b><span>Ligar a TV e deixar a turma pedir.</span></a>
-  </div>
-  <div class="lab" data-lab><small>Toque em cada botão para saber o que ele faz. Eles ficam na tela inicial.</small>
-    <div class="bar">
-      <button data-d="Sua conta|Mostra com qual conta você entrou. Também é por aqui que se sai dela."><svg><use href="#eu"/></svg>Conta</button>
-      <button data-d="Pedidos dos convidados|Abre o QR code da festa. Quem apontar a câmera pode pedir música."><svg><use href="#qr"/></svg>QR</button>
-      <button data-d="Playlists|Os repertórios prontos e os que você montar."><svg><use href="#lista"/></svg>Playlists</button>
-      <button data-d="Afinador|Escuta o violão pelo microfone e mostra se a corda está afinada."><svg><use href="#afi"/></svg>Afinador</button>
-      <button data-d="Karaokê|Abre a parte de cantar, com os vídeos e a fila."><svg><use href="#kar"/></svg>Karaokê</button>
-    </div><p class="diz" role="status"><b>Experimente</b>Nada aqui muda as suas músicas.</p></div>
-  <details><summary>Entrar pela primeira vez</summary><div class="pas"><ol>
-    <li>Abra <b>rafestamusic.com.br</b> e toque para entrar com o Google.</li>
-    <li>Escolha a sua conta. O seu pedido de acesso é enviado.</li>
-    <li>Espere a liberação de quem te mandou o link. Com a página aberta, o app abre sozinho.</li></ol>
-    <p>Depois disso, o app abre direto nesse aparelho.</p></div></details>
-  <details><summary>Colocar o app na tela inicial do celular</summary><div class="pas">
-    <p><b>Android, no Chrome:</b> toque nos três pontinhos no alto e escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>
-    <p><b>iPhone, no Safari:</b> toque em compartilhar (o quadrado com a seta para cima) e escolha <b>Adicionar à Tela de Início</b>.</p>
-    <p>O app passa a ter um ícone, como os outros.</p></div></details>
-  <details><summary>Usar em mais de um aparelho</summary><div class="pas"><p>Entre com a mesma conta Google. Favoritas, playlists, tons escolhidos e o que você já cantou aparecem em todos.</p>
-    <p>As TVs conectadas e a fila do karaokê ficam só em cada aparelho.</p></div></details>
-</section>
-
-<section id="cifras" style="--g:#ff9a5c">
-  <h2>Tocar com cifras</h2>
-  <p>Treine aqui: mude o tom e veja os acordes trocarem, depois toque em Rolar.</p>
-  <div class="lab" data-lab id="treino"><small>Estes são os botões que ficam embaixo da cifra.</small>
-    <div id="folha" tabindex="0" role="group" aria-label="Letra de exemplo"></div>
-    <div class="bar"><span class="st"><button id="t-" aria-label="Meio tom abaixo" data-d="Tom mais baixo|Cada toque desce meio tom. Bom quando a música está alta para a sua voz.">−</button><output id="tom">G</output><button id="t+" aria-label="Meio tom acima" data-d="Tom mais alto|Cada toque sobe meio tom. Toque no nome do tom, no meio, para escolher direto.">+</button></span>
-      <button class="rl" id="rola" data-d="Rolar|A letra anda sozinha enquanto você toca. Toque de novo para parar."><svg><use href="#play"/></svg><span>Rolar</span></button>
-      <button data-d="Karaokê da cifra|Letra grande na tela inteira, com a linha da vez acesa e os próximos acordes." aria-label="Karaokê da cifra"><svg><use href="#mic"/></svg></button>
-      <button data-d="Ajustes|Tamanho da letra, capotraste, metrônomo, acordes simplificados e tela clara ou escura."><svg><use href="#aju"/></svg>Ajustes</button></div>
-    <p class="diz" role="status"><b>Sua vez</b>Toque no + para subir o tom.</p></div>
-  <details><summary>Achar uma música</summary><div class="pas"><ol>
-    <li>Na tela inicial, toque em <b>Buscar ou trazer uma música</b>.</li>
-    <li>Escreva o nome da música ou do cantor. Não precisa de acento.</li>
-    <li>Toque na música para abrir a cifra.</li></ol>
-    <p>Para passear sem procurar, use os repertórios e os gêneros da tela <b>Início</b>.</p></div></details>
-  <details><summary>Mudar o tom para a sua voz</summary><div class="pas"><ol>
-    <li>Com a cifra aberta, use <span class="b">−</span> e <span class="b">+</span> embaixo.</li>
-    <li>Para ir direto a um tom, toque no nome dele, entre os dois botões.</li></ol>
-    <p>Todos os acordes mudam juntos, e o app lembra o tom de cada música.</p></div></details>
-  <details><summary>Deixar os acordes mais fáceis</summary><div class="pas"><ol>
-    <li>Veja se aparece <span class="b">Mais fácil: tocar em…</span> no alto da cifra. Toque para passar a esse tom.</li>
-    <li>Quer manter o som original? Use a sugestão <span class="b">Ou capotraste na… casa</span>, quando ela aparecer.</li>
-    <li>Em <span class="b"><svg><use href="#aju"/></svg>Ajustes</span>, ligue <b>Simplificar acordes</b> para trocar acordes complicados por versões simples.</li></ol></div></details>
-  <details><summary>Ver como se faz um acorde</summary><div class="pas"><p>Toque no acorde, na letra ou nos desenhos do alto. O app mostra onde vão os dedos e toca o som.</p>
-    <p>Para deixar os desenhos sempre na tela, ligue <b>Desenhos sempre à vista</b> em <span class="b"><svg><use href="#aju"/></svg>Ajustes</span>.</p></div></details>
-  <details><summary>Fazer a letra rolar sozinha</summary><div class="pas"><ol>
-    <li>Toque em <span class="b"><svg><use href="#play"/></svg>Rolar</span>.</li>
-    <li>Com a letra andando, use <span class="b">−</span> e <span class="b">+</span> para mudar a velocidade.</li>
-    <li>Toque de novo no botão para parar.</li></ol></div></details>
-  <details><summary>Usar o modo karaokê da cifra</summary><div class="pas"><p>É para cantar e tocar com a letra bem grande, sem vídeo.</p><ol>
-    <li>Na cifra, toque em <span class="b"><svg><use href="#mic"/></svg>Karaokê</span>.</li>
-    <li>A linha da vez fica acesa. Saiu do ritmo? Toque na linha que você está cantando.</li>
-    <li>Prefere mandar no tempo? Ligue <span class="b">Só no toque</span>: a letra só passa quando você tocar.</li>
-    <li>Toque em <span class="b">Sair</span> para voltar à cifra.</li></ol></div></details>
-  <details><summary>Aumentar a letra ou esconder os acordes</summary><div class="pas"><p>Toque em <span class="b"><svg><use href="#aju"/></svg>Ajustes</span> e procure <b>Em todas as músicas</b>:</p><ul>
-    <li><b>Tamanho da letra</b>, no − e no +.</li><li><b>Só a letra, para quem canta</b> esconde os acordes.</li><li><b>Duas colunas</b> aproveita melhor o tablet e o computador.</li><li><b>Tela</b> troca entre clara e escura.</li></ul></div></details>
-  <details><summary>Afinar o violão</summary><div class="pas"><ol>
-    <li>Na tela inicial, toque em <span class="b"><svg><use href="#afi"/></svg>Afinador</span>.</li>
-    <li>Toque em <span class="b">Ligar microfone</span> e permita o uso.</li>
-    <li>Toque uma corda solta por vez. Ponteiro no meio e cor verde: afinada.</li></ol>
-    <p>Para afinar de ouvido, toque no nome da corda e escute a nota.</p></div></details>
-  <details><summary>Achou um erro na cifra</summary><div class="pas"><p>Anote o nome da música e o trecho errado e avise quem cuida do app. A correção vale para todo mundo.</p></div></details>
-</section>
-
-<section id="playlists" style="--g:#b9a2ff">
-  <h2>Repertório e playlists</h2>
-  <p>Deixe as músicas da noite separadas antes de começar.</p>
-  <details><summary>Guardar uma música no seu repertório</summary><div class="pas"><p>Na lista de músicas, toque na estrela <span class="b"><svg><use href="#est"/></svg></span> ao lado do nome. Ela aparece em <b>Seu repertório</b>, na tela inicial. Toque de novo para tirar.</p></div></details>
-  <details><summary>Montar uma playlist</summary><div class="pas"><ol>
-    <li>Toque em <span class="b"><svg><use href="#lista"/></svg>Playlists</span>, escreva um nome e toque em <span class="b">Criar</span>.</li>
-    <li>Abra uma cifra, toque em <span class="b">Opções</span> e depois em <b>Pôr numa playlist</b>.</li>
-    <li>Escolha a playlist. Repita com as outras músicas.</li></ol></div></details>
-  <details><summary>Mudar a ordem ou tirar músicas</summary><div class="pas"><ol>
-    <li>Abra a playlist e toque em <span class="b">Organizar</span>.</li>
-    <li>Use ↑ e ↓ para mudar de lugar e ✕ para tirar.</li>
-    <li>Toque em <span class="b">Pronto</span>.</li></ol></div></details>
-  <details><summary>Tocar a playlist inteira</summary><div class="pas"><p>Abra a playlist e toque em <span class="b">Começar</span>. No fim de cada cifra há botões para a música anterior e a próxima.</p></div></details>
-</section>
-
-<section id="karaoke" style="--g:#ffd23f">
-  <h2>Karaokê com vídeos</h2>
-  <p>Você escolhe no celular e o vídeo toca ali mesmo ou na TV. Precisa de internet.</p>
-  <div class="lab" data-lab><small>Estes botões aparecem embaixo quando há música tocando.</small>
-    <div class="bar">
-      <button data-d="Voltar 10 segundos|Para repetir um pedacinho."><svg><use href="#v10"/></svg>10 s</button>
-      <button data-d="Tocar e pausar|Para o vídeo e continua de onde estava."><svg><use href="#play"/></svg>Tocar</button>
-      <button data-d="Pular|Termina a música de agora e chama a próxima da fila."><svg><use href="#pula"/></svg>Pular</button>
-      <button data-d="Volume|Arraste para aumentar ou baixar o som."><svg><use href="#vol"/></svg>Volume</button>
-      <button data-d="Fila|Mostra as próximas músicas, deixa mudar a ordem e guarda o ranking da noite.">Fila 3</button>
-    </div><p class="diz" role="status"><b>Experimente</b>Toque em um botão para saber o que ele faz.</p></div>
-  <details><summary>Cantar a primeira música</summary><div class="pas"><ol>
-    <li>Toque em <span class="b"><svg><use href="#kar"/></svg>Karaokê</span>, no menu.</li>
-    <li>Procure a música, o cantor ou o código. Também dá para escolher pelo estilo.</li>
-    <li>Toque em <span class="b"><svg><use href="#mais"/></svg>Fila</span> ao lado da música.</li>
-    <li>Escreva quem vai cantar, se quiser, e toque em <span class="b am">Pôr na fila</span>.</li></ol>
-    <p>Com a fila vazia, a música já começa. As outras esperam a vez.</p></div></details>
-  <details><summary>Trocar a versão da música</summary><div class="pas"><p>Ao tocar em <span class="b"><svg><use href="#mais"/></svg>Fila</span>, algumas músicas mostram mais de uma versão, como <b>Karaokê</b>, <b>Karaokê 2</b> e <b>Original com letra</b>. Escolha outra se o tom ou o vídeo não agradar.</p></div></details>
-  <details><summary>Passar uma música na frente</summary><div class="pas"><p>Para cantar na hora, escolha a música e toque em <span class="b">Tocar agora</span>. A que estava tocando volta para o começo da fila.</p><p>Para mudar a ordem, abra a <span class="b">Fila</span> e arraste a música pelos dois risquinhos.</p></div></details>
-  <details><summary>Guardar as que você mais canta</summary><div class="pas"><p>Toque no coração <span class="b"><svg><use href="#cor"/></svg></span> da música. Ela fica em <b>Favoritas</b>. O que você já cantou aparece em <b>Já cantei</b>.</p></div></details>
-  <details><summary>A música que eu quero não está lá</summary><div class="pas"><p>Procure também só pelo nome do cantor, porque o título pode estar escrito de outro jeito. Se não achar, peça a quem cuida do app. A música entra no acervo para todos.</p></div></details>
-</section>
-
-<section id="tv" style="--g:#7cc4ff">
-  <h2>Usar na TV</h2>
-  <p>O celular vira o controle, e a letra aparece grande para todo mundo.</p>
-  <details><summary>TV com navegador de internet</summary><div class="pas"><ol>
-    <li>Na TV, abra o navegador e entre em <b>rafestamusic.com.br/tv</b>.</li>
-    <li>No celular, toque no símbolo <span class="b"><svg><use href="#tv"/></svg>TV</span> e escolha <b>Smart TV</b>.</li>
-    <li>Digite os quatro números que aparecem na TV e toque em <span class="b">Conectar</span>. Se preferir, aponte a câmera para o QR code da TV.</li>
-    <li>Escolha a música no celular.</li></ol>
-    <p class="dica">O celular guarda a TV. Na próxima vez, abra a página na TV e toque no nome dela.</p></div></details>
-  <details><summary>TV mais antiga: escolher pelo código da música</summary><div class="pas"><p>Se a TV mostrar <b>Digite o código da música</b>, ela toca sozinha, sem o celular:</p><ol>
-    <li>Na TV há um QR code. Aponte a câmera para abrir o catálogo no celular.</li>
-    <li>Ache a música e veja o número dela.</li>
-    <li>Digite o número no controle da TV e aperte OK.</li></ol></div></details>
-  <details><summary>Espelhar o celular (Chromecast)</summary><div class="pas"><p>Para Android com Chromecast ou TV que recebe a tela do celular.</p><ol>
-    <li>No celular, puxe para baixo a barra do alto e toque em <b>Transmitir tela</b>. O nome muda conforme o celular.</li>
-    <li>Escolha a TV ou o Chromecast. Ele precisa estar no mesmo Wi-Fi.</li>
-    <li>No karaokê, toque em <span class="b"><svg><use href="#tv"/></svg>TV</span>, escolha <b>Chromecast</b> e toque em <span class="b">Abrir em tela cheia</span>.</li>
-    <li>Toque na tela do celular para ver <b>Pausar</b>, <b>Próxima</b> e <b>Sair</b>.</li></ol></div></details>
-  <details><summary>Som na caixa Bluetooth e imagem na TV</summary><div class="pas"><ol>
-    <li>Ligue o celular na caixa de som pelo Bluetooth.</li>
-    <li>Conecte a TV, toque em <span class="b"><svg><use href="#tv"/></svg>TV</span> e, em <b>De onde sai o som</b>, escolha <span class="b">Deste celular</span>.</li>
-    <li>Se a letra ficar adiantada ou atrasada, use <b>Imagem: Mais cedo</b> ou <b>Mais tarde</b>.</li></ol>
-    <p>Deixe a página do karaokê aberta no celular durante a música.</p></div></details>
-</section>
-
-<section id="convidados" style="--g:#6fdcb4">
-  <h2>Convidados pedindo música</h2>
-  <p>Eles usam o próprio celular, sem conta e sem instalar nada.</p>
-  <details><summary>Abrir os pedidos da festa</summary><div class="pas"><ol>
-    <li>Toque no símbolo <span class="b"><svg><use href="#qr"/></svg></span>, no alto do karaokê ou das cifras.</li>
-    <li>Mostre o QR code para a turma ou toque em <span class="b">Mandar o link</span>.</li>
-    <li>Cada pessoa aponta a câmera, escolhe a música e escreve o nome.</li></ol>
-    <p>No karaokê, o pedido vai direto para a fila. Nas cifras, ele aparece em uma lista para você abrir quando quiser.</p>
-    <p class="dica">Os pedidos ficam abertos por 12 horas. Deixe o app aberto no seu celular para recebê-los. Para encerrar antes, toque em <b>Parar</b>.</p></div></details>
-  <details><summary>Nota da galera e ranking</summary><div class="pas"><p>Quando a música acaba, os convidados conectados dão de 1 a 5 estrelas. A nota aparece na tela e entra no <b>Ranking da noite</b>, dentro da fila.</p>
-    <p>Para ligar ou desligar, abra o <span class="b"><svg><use href="#qr"/></svg></span> no karaokê e toque em <b>Nota da galera</b>.</p></div></details>
-  <details><summary>Mostrar o QR na TV</summary><div class="pas"><p>Com a TV conectada, toque em <span class="b"><svg><use href="#tv"/></svg>TV</span> no karaokê e em <span class="b">Mostrar o QR dos convidados na TV</span>. Ele aparece entre uma música e outra, sem cobrir o vídeo.</p></div></details>
-</section>
-
-<section id="pessoas" style="--g:#ff8fb8" data-dono hidden>
-  <h2>Liberar pessoas</h2>
-  <p>Só quem administra o app vê esta parte.</p>
-  <details><summary>Dar acesso a alguém</summary><div class="pas"><ol>
-    <li>Mande o link <b>rafestamusic.com.br</b> e peça para a pessoa entrar com o Google.</li>
-    <li>No seu app, toque em <span class="b"><svg><use href="#eu"/></svg></span>. Um número amarelo mostra quantos pedidos esperam.</li>
-    <li>Toque em <span class="b am">Pessoas</span> e depois em <span class="b am">Liberar</span>.</li>
-    <li>Se quiser, use <span class="b">Avisar no WhatsApp</span>.</li></ol></div></details>
-  <details><summary>Tirar o acesso de alguém</summary><div class="pas"><p>Em <span class="b am">Pessoas</span>, ache o nome e toque em <span class="b">Bloquear</span>. Para voltar atrás, toque em <span class="b">Liberar</span>.</p></div></details>
-  <details><summary>Colocar música nova ou corrigir</summary><div class="pas"><p>Peça ao Claude Code com o nome da música e do cantor. Pode mandar várias de uma vez e dizer se quer cifra, karaokê ou os dois.</p></div></details>
-</section>
-
-<section id="ajuda" style="--g:#ff8078">
-  <h2>Deu problema?</h2>
-  <p>Quase tudo se resolve com um destes passos.</p>
-  <details><summary>A TV não conecta</summary><div class="pas"><ul><li>Confira se a TV e o celular estão com internet.</li><li>Recarregue a página na TV e veja se o código é o mesmo que você digitou.</li><li>Se não der certo, coloque os dois no mesmo Wi-Fi e tente de novo.</li></ul></div></details>
-  <details><summary>O vídeo não toca ou mostra anúncio</summary><div class="pas"><p>Os vídeos são do YouTube, por isso pode aparecer anúncio. Se um vídeo não puder tocar, o app tenta outra versão. Sem outra, passa para a próxima música.</p></div></details>
-  <details><summary>Estou sem som</summary><div class="pas"><ul><li>Aumente o volume do celular, da TV e do karaokê.</li><li>Veja em <span class="b"><svg><use href="#tv"/></svg>TV</span> se o som está saindo <b>Da TV</b> ou <b>Deste celular</b>.</li><li>Confira se a caixa Bluetooth está ligada e conectada.</li></ul></div></details>
-  <details><summary>O pedido do convidado não chegou</summary><div class="pas"><p>O app precisa estar aberto no celular de quem mostrou o QR. Toque no <span class="b"><svg><use href="#qr"/></svg></span> e confira se os pedidos estão ligados. Se aparecer <span class="b">Receber</span>, toque nele.</p></div></details>
-  <details><summary>Estou sem internet</summary><div class="pas"><p>As cifras abrem sem internet, se o app já tiver sido aberto antes nesse aparelho. O karaokê com vídeos, a TV e os pedidos precisam de internet.</p></div></details>
-  <details><summary>O app parece desatualizado</summary><div class="pas"><p>Feche o app por completo e abra de novo com internet.</p></div></details>
-</section>
-<a class="volta" href="./">Voltar ao app</a>
+<main id="mapa"><div class="w">
+  <div class="topo"><a class="vt" href="./"><svg><use href="#casa"/></svg>Voltar ao app</a></div>
+  <h1>O que você quer aprender?</h1><p id="placar">Toque em um cartaz. Cada lição leva menos de um minuto.</p>
+  <div class="setores" id="setores"></div>
+</div></main>
+<main id="setor" hidden><div class="w"></div></main>
+<main id="licao" hidden>
+  <div class="topo"><b id="l-t"></b><button id="fechar" aria-label="Fechar a lição">✕</button></div>
+  <div class="seg" id="seg" aria-hidden="true"></div>
+  <div id="palco"></div>
+  <div id="fala" role="status" aria-live="polite"><p></p></div>
+  <div class="nav"><button id="ante">Voltar</button><button id="prox">Próximo</button></div>
 </main>
-</div>
 
 <script>
 'use strict';
 const $ = (i) => document.getElementById(i),
-  qa = (s, e = document) => [...e.querySelectorAll(s)];
-try {
-  localStorage.setItem('cifras-manual', '1');
-  const t = JSON.parse(localStorage.getItem('cifras-ui'))?.theme;
+  DONO = /[?&]dono\b/.test(location.search),
+  calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ls = (k, v) => {
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem('cifras-' + k));
+    localStorage.setItem('cifras-' + k, JSON.stringify(v));
+  } catch {
+    return null;
+  }
+};
+{
+  const t = ls('ui')?.theme;
   if (t == 'light' || t == 'dark') document.documentElement.dataset.theme = t;
-} catch {}
-/* a parte de liberar pessoas só interessa a quem administra: o app abre o manual com ?dono. Não é segredo, só não confunde os outros */
-if (/[?&]dono\b/.test(location.search)) for (const e of qa('[data-dono]')) e.hidden = false;
-/* volta para a tela de onde a pessoa veio */
-$('sair').onclick = (e) => {
-  if (document.referrer.startsWith(location.origin) && history.length > 1 && !location.hash) e.preventDefault(), history.back();
-  else if (/karaoke\.html/.test(document.referrer)) e.currentTarget.href = 'karaoke.html';
+}
+
+/* ---- peças das cenas. .al é onde o dedo toca; .dp aparece depois do toque e .an some; data-tx é escrito letra por letra ---- */
+const I = (n) => `<svg aria-hidden="true"><use href="#${n}"/></svg>`,
+  B = (t, c = '') => `<span class="bt ${c}">${t}</span>`,
+  fone = (h, c = '') => `<div class="fone ${c}">${h}</div>`,
+  tv = (h) => `<div class="tvf">${h}</div>`,
+  li = (t, a, d = '', c = '') => `<div class="li">${c}<div>${t}<small>${a}</small></div>${d}</div>`,
+  capa = (t) => `<span class="capa">${t}</span>`,
+  tx = (t) => `<span data-tx="${t}"></span>`,
+  folha = (h, c = '') => `<div class="fl ${c}">${h}</div>`,
+  sw = (t, c = '') => `<div class="sw ${c}"><span>${t}</span><i></i></div>`,
+  troca = (a, b) => `<span class="tro"><span class="an">${a}</span><span class="dp">${b}</span></span>`;
+const menu = (al) => `<div class="menu">${[['lupa', 'Explorar'], ['nota', 'Músicas'], ['lista', 'Playlists'], ['afi', 'Afinador']].map(([i, t]) => `<span class="${t == al ? 'al' : ''}">${I(i)}${t}</span>`).join('')}</div>`,
+  casa = (al) => `<div class="cb"><h3>Rafesta Music</h3>${B(I('eu'), 'r v' + (al == 'eu' ? ' al' : ''))}</div><div class="pt ${al == 'c' ? 'al' : ''}" style="background:#ff9a5c;color:#21170f"><b>Cifras</b></div><div class="pt ${al == 'k' ? 'al' : ''}" style="background:#5d2473"><b style="color:#ffd23f">Karaokê profissional</b></div>`,
+  cif = (h) => `<div class="cb"><h3>Cifras</h3><span>${B(I('qr'), 'r v')}${B(I('mais'), 'r cl')}</span></div>${h}`,
+  kar = (h, al = '') => `<div class="cb"><h3>Karaokê</h3><span>${B(I('qr'), 'r v' + (al == 'qr' ? ' al' : ''))}${B(I('tv'), 'r v' + (al == 'tv' ? ' al' : ''))}</span></div>${h}`,
+  letra = (a = ['G', 'D', 'Em', 'C']) => `<div class="vs"><p><i>${a[0]}</i><br>Puxa a cadeira</p><p><i>${a[1]}</i><br>vem pra varanda</p><p><i>${a[2]}</i><br>Hoje a viola</p><p><i>${a[3]}</i><br>é quem comanda</p></div>`,
+  topoC = (al = '') => `<div class="cb"><h3>Luar do Quintal</h3>${B('Opções', al == 'op' ? 'al' : '')}</div>`,
+  barra = (al = '', tom = 'G') => `<div class="barra"><span class="st"><span class="${al == '-' ? 'al' : ''}">−</span><span>${tom}</span><span class="${al == '+' ? 'al' : ''}">+</span></span>${B(I('play') + 'Rolar', 'la' + (al == 'rola' ? ' al' : ''))}${B(I('aju'), 'r' + (al == 'aju' ? ' al' : ''))}</div>`,
+  palcoK = (t = 'Luar do Quintal') => `<div style="margin-top:auto" class="cx"><div style="flex:1">${t}<small class="fr">Tocando agora</small></div>${B('Fila 2')}</div>`,
+  numTV = tv('<div><h3>Rafesta TV</h3><div style="height:.6em"></div><div class="tf">4 8 2 7</div><small class="fr">Digite no celular</small></div>'),
+  cantaTV = (x = '') => tv(`<div><div class="canta">Puxa a cadeira, vem pra varanda</div>${x}</div>`),
+  dia = '<svg class="dia" viewBox="0 0 76 84" aria-hidden="true"><path d="M8 12h60M8 28h60M8 44h60M8 60h60M8 76h60M8 12v64M20 12v64M32 12v64M44 12v64M56 12v64M68 12v64" stroke-width="1.6"/><path d="M8 11h60" stroke-width="5"/><g fill="#ffd23f" stroke="none"><circle cx="20" cy="36" r="6"/><circle cx="8" cy="52" r="6"/><circle cx="68" cy="52" r="6"/></g></svg>',
+  pont = '<svg class="pont" viewBox="0 0 100 60" aria-hidden="true"><path d="M10 52A40 40 0 0 1 90 52" stroke-width="7" opacity=".35"/><path d="M44 12.5a40 40 0 0 1 12 0" stroke="#6fdcb4" stroke-width="7"/><path class="ag" d="M50 52V18" stroke-width="3"/></svg>';
+
+/* ---- setores e lições: [título, [[fala, cena, classe da cena]]] ---- */
+const S = [
+  { id: 'comeco', n: 'Primeiros passos', d: 'Entrar, instalar e se achar no app.', g: '#ffd23f', lg: 1,
+    f: '<path d="M18 88V30l32-20 32 20v58z"/><path class="f-pulo" d="M50 34l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#fff"/><path d="M40 88V72h20v16"/>',
+    L: [
+      ['Conhecer as duas partes', [
+        ['O app abre com duas portas. Para tocar violão, entre em Cifras.', fone(casa('c'))],
+        ['Para cantar com vídeo, entre em Karaokê profissional.', fone(casa('k'))],
+        ['Quer trocar? Toque na casinha, no alto da tela.', fone(`<div class="cb"><span>${B(I('casa'), 'r al')}<h3 style="align-self:center">Cifras</h3></span></div>${letra()}`)]]],
+      ['Entrar pela primeira vez', [
+        ['Abra rafestamusic.com.br e entre com a sua conta Google.', fone(`<div style="margin:auto;text-align:center;display:grid;gap:1.2em"><h3>Rafesta Music</h3>${B('Entrar com Google', 'am al')}</div>`)],
+        ['O pedido é enviado. Espere a liberação de quem te convidou.', fone(`<div style="margin:auto;text-align:center;display:grid;gap:1em"><h3>Pedido enviado</h3><span class="fr">Agora é só esperar</span>${B('Ver se já liberou', 'am al')}</div>`)],
+        ['Liberou? O app abre. Da próxima vez, ele já entra direto.', fone(casa())]]],
+      ['Colocar o ícone no celular', [
+        ['No Android, abra o app no Chrome e toque nos três pontinhos.', fone(`<div class="cb"><div class="cx" style="flex:1">rafestamusic.com.br</div>${B('⋮', 'r al')}</div>${casa()}`)],
+        ['Escolha Adicionar à tela inicial ou Instalar app.', fone(`${casa()}${folha(`<div class="cx al">Adicionar à tela inicial</div><div class="cx">Histórico</div>`)}`)],
+        ['No iPhone, use o Safari: toque em compartilhar e em Adicionar à Tela de Início.', fone(`${casa()}${folha(`<div class="cx">Copiar</div><div class="cx al">Adicionar à Tela de Início</div>`)}`)]]],
+      ['Usar em mais de um aparelho', [
+        ['Entre com a mesma conta Google nos dois aparelhos.', fone(`<div style="margin:auto">${B('Entrar', 'am al')}</div>`, 'p') + fone(`<div style="margin:auto">${B('Entrar', 'am')}</div>`, 'p')],
+        ['Favoritas, tons e playlists aparecem nos dois.', fone(`<h3>Playlists</h3>${li('Churrasco', '12 músicas')}${li('Missa', '8 músicas')}${B('Nova playlist', 'am al')}<div class="dp">${li('Sábado', '1 música')}</div>`, 'p') + fone(`<h3>Playlists</h3>${li('Churrasco', '12 músicas')}${li('Missa', '8 músicas')}<div class="dp">${li('Sábado', '1 música')}</div>`, 'p')]]],
+    ] },
+  { id: 'cifras', n: 'Cifras', d: 'Achar, tocar e ajustar no violão.', g: '#ff9a5c',
+    f: '<g transform="rotate(20 50 50)"><path d="M42 6h16v40H42z"/><path d="M50 42c22 0 16 14 14 20 12 12 4 34-14 34s-26-22-14-34c-2-6-8-20 14-20z" fill="#ffd08a"/><circle cx="50" cy="68" r="8" fill="currentColor"/><path class="f-corda" d="M46 6v78"/><path class="f-corda" d="M54 6v78"/></g>',
+    L: [
+      ['Achar uma música', [
+        ['Em Cifras, toque na busca, no alto da tela.', fone(cif(`<div class="cx vf al">Buscar ou trazer uma música</div>${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}${li('Roda de Viola', 'Sertanejo', '', capa('D'))}${menu()}`))],
+        ['Escreva a música ou o cantor. Não precisa de acento.', fone(cif(`<div class="cx foco al">${I('lupa')}${tx('luar do quintal')}</div><div class="dp">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>${menu()}`))],
+        ['Toque na música e a cifra abre.', fone(cif(`<div class="cx">luar do quintal</div><div class="al">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>`) + `<div class="dp" style="position:absolute;inset:0;background:#1e1610;padding:1em .9em">${topoC()}<br>${letra()}</div>`)]]],
+      ['Mudar o tom para a sua voz', [
+        ['Está alto ou baixo? Use o − e o + embaixo da cifra.', fone(`${topoC()}<div class="tro"><div class="an">${letra()}</div><div class="dp">${letra(['Ab', 'Eb', 'Fm', 'C#'])}</div></div>${barra('+', troca('G', 'Ab'))}`)],
+        ['Todos os acordes mudam juntos, e o app lembra o seu tom.', fone(`${topoC()}<div class="tro"><div class="an">${letra(['Ab', 'Eb', 'Fm', 'C#'])}</div><div class="dp">${letra(['A', 'E', 'F#m', 'D'])}</div></div>${barra('+', troca('Ab', 'A'))}`)]]],
+      ['Fazer a letra rolar sozinha', [
+        ['Toque em Rolar e fique com as mãos no violão.', fone(`${topoC()}<div class="ro"><div>${letra()}${letra(['C', 'G', 'D', 'G'])}</div></div>${barra('rola')}`)],
+        ['Muito rápido ou devagar? Acerte no − e no +. Toque em Pausar para parar.', fone(`${topoC()}<div class="ro">${letra()}</div><div class="barra"><span class="st"><span>−</span><span>${troca('4', '5')}</span><span class="al">+</span></span>${B('Pausar', 'la')}</div>`)]]],
+      ['Deixar os acordes mais fáceis', [
+        ['Quando houver um tom mais simples, o app sugere no alto.', fone(`${topoC()}<div>${B('Mais fácil: tocar em G', 'v al')}</div><div class="tro"><div class="an">${letra(['B', 'F#', 'G#m', 'E'])}</div><div class="dp">${letra()}</div></div>`)],
+        ['Em Ajustes, ligue Simplificar acordes.', fone(`${topoC()}${letra()}${folha(`<b>Nesta música</b>${sw('Simplificar acordes', 'vf al')}${sw('Metrônomo')}`)}`)]]],
+      ['Ver como se faz um acorde', [
+        ['Toque em qualquer acorde da letra.', fone(`${topoC()}<div class="vs"><p><i class="al">G</i><br>Puxa a cadeira</p><p><i>D</i><br>vem pra varanda</p></div>${folha(`<b style="text-align:center">G</b>${dia}`, 'dp')}`)],
+        ['O desenho mostra onde vão os dedos, e você ouve o som.', fone(`${topoC()}${letra()}${folha(`<b style="text-align:center">G</b><div class="al">${dia}</div>`)}`)]]],
+      ['Letra grande para cantar junto', [
+        ['Na cifra, toque em Karaokê para abrir a letra na tela inteira.', fone(`${topoC()}<div>${B(I('mic') + 'Karaokê', 'cl al')}</div>${letra()}`)],
+        ['A linha da vez acende. Se sair do ritmo, toque na linha certa.', fone(`<div style="margin:auto 0;display:grid;gap:.9em;font-size:1.25em"><span style="opacity:.45">Puxa a cadeira</span><span class="canta al" style="font-size:1.1em">vem pra varanda</span><span style="opacity:.6">Hoje a viola</span></div>`)],
+        ['Prefere controlar? Ligue Só no toque: a letra só anda quando você tocar.', fone(`<div style="margin:auto 0;font-size:1.4em">vem pra varanda</div><div class="barra">${B(troca('Só no toque', 'Ligado'), 'v al')}${B('Sair')}</div>`)]]],
+      ['Mudar o tamanho da letra', [
+        ['Abra uma cifra e toque em Ajustes.', fone(`${topoC()}${letra()}${barra('aju')}`)],
+        ['Em Tamanho da letra, toque no + até ficar bom para você.', fone(`${topoC()}<div class="tro"><div class="an">${letra()}</div><div class="dp" style="font-size:1.35em">${letra()}</div></div>${folha(`<div class="sw"><span>Tamanho da letra</span>${B('+', 'r al')}</div>${sw('Só a letra, para quem canta')}`)}`)]]],
+      ['Afinar o violão', [
+        ['Toque em Afinador, no menu de baixo.', fone(cif(`${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}${menu('Afinador')}`))],
+        ['Ligue o microfone e permita o uso.', fone(`<h3>Afinador</h3>${pont}<div style="text-align:center">${B('Ligar microfone', 'cl al')}</div>${menu()}`)],
+        ['Toque uma corda por vez. No meio e verde: está afinada.', fone(`<h3>Afinador</h3>${pont}<div class="verde dp" style="text-align:center;font-size:1.4em">E afinada</div><div class="cb">${['E', 'A', 'D', 'G', 'B', 'E'].map((x, i) => B(x, 'r' + (i ? '' : ' al'))).join('')}</div>`)]]],
+    ] },
+  { id: 'playlists', n: 'Playlists', d: 'A noite separada antes de começar.', g: '#b9a2ff',
+    f: '<rect class="f-pulo" x="14" y="16" width="72" height="18" rx="7" fill="#fff"/><rect class="f-pulo b" x="14" y="42" width="72" height="18" rx="7"/><rect class="f-pulo c" x="14" y="68" width="72" height="18" rx="7"/>',
+    L: [
+      ['Marcar as suas preferidas', [
+        ['Na lista de músicas, toque na estrela.', fone(cif(`${li('Luar do Quintal', 'Sertanejo', `<span class="al est" style="font-size:1.1em">${I('est')}</span>`, capa('G'))}${li('Roda de Viola', 'Sertanejo', '', capa('D'))}${menu()}`))],
+        ['Elas ficam em Seu repertório, na tela Explorar.', fone(cif(`<b>Seu repertório</b><div class="al">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>${menu()}`))]]],
+      ['Montar uma playlist', [
+        ['Toque em Playlists, escreva um nome e toque em Criar.', fone(cif(`<div class="cx foco">${tx('Churrasco')}</div><div>${B('Criar', 'cl al')}</div><div class="dp">${li('Churrasco', '0 músicas')}</div>${menu()}`))],
+        ['Abra uma cifra e toque em Opções.', fone(`${topoC('op')}${letra()}<div class="dp cx" style="position:absolute;right:.9em;top:4em;background:#4a3626">Pôr numa playlist</div>`)],
+        ['Toque em Pôr numa playlist e escolha a sua.', fone(`${topoC()}${letra()}${folha(`<b>Pôr nas playlists</b><div class="cx al">Churrasco <span class="dp verde" style="margin-left:auto">${I('ok')}</span></div><div class="cx">Missa</div>`)}`)]]],
+      ['Arrumar a ordem', [
+        ['Abra a playlist e toque em Organizar.', fone(`<h3>Churrasco</h3><div class="cb"><span>${B('Começar', 'cl')}${B('Organizar', 'v al')}</span></div>${li('Roda de Viola', '1ª')}${li('Luar do Quintal', '2ª')}`)],
+        ['Use ↑ e ↓ para mudar de lugar e ✕ para tirar.', fone(`<h3>Churrasco</h3><div class="tro"><div class="an">${li('Roda de Viola', '1ª', B('↓', 'r'))}${li('Luar do Quintal', '2ª', B('↑', 'r al'))}</div><div class="dp">${li('Luar do Quintal', '1ª', B('↓', 'r'))}${li('Roda de Viola', '2ª', B('↑', 'r'))}</div></div>`)]]],
+      ['Tocar a playlist inteira', [
+        ['Toque em Começar. A primeira cifra abre.', fone(`<h3>Churrasco</h3><div>${B('Começar', 'cl al')}</div>${li('Luar do Quintal', '1ª')}${li('Roda de Viola', '2ª')}<div class="dp" style="position:absolute;inset:0;background:#1e1610;padding:1em .9em">${topoC()}<br>${letra()}</div>`)],
+        ['No fim da cifra, toque na próxima.', fone(`${topoC()}${letra()}<div class="barra">${B('Anterior', 'v')}${B('Roda de Viola', 'cl al')}</div>`)]]],
+    ] },
+  { id: 'karaoke', n: 'Karaokê', d: 'Vídeo, fila e a sua vez de cantar.', g: '#ff8fb8',
+    f: '<g class="f-bal"><rect x="36" y="8" width="28" height="46" rx="14" fill="#fff"/><path d="M36 26h28M36 38h28"/><path d="M24 42a26 26 0 0 0 52 0M50 68v22M34 90h32"/></g>',
+    L: [
+      ['Cantar a primeira música', [
+        ['Procure pela música, pelo cantor ou pelo código.', fone(kar(`<div class="cx foco al">${I('lupa')}${tx('roda de viola')}</div><div class="dp">${li('Roda de Viola', 'Sertanejo', B('+ Fila'))}</div>`), 'k')],
+        ['Toque em + Fila, ao lado da música.', fone(kar(`<div class="cx">roda de viola</div>${li('Roda de Viola', 'Sertanejo', B('+ Fila', 'al'))}${folha('<h3>Roda de Viola</h3><div class="cx">Quem canta</div>', 'dp')}`), 'k')],
+        ['Escreva quem vai cantar e toque em Pôr na fila.', fone(kar(`${li('Roda de Viola', 'Sertanejo', B('+ Fila'))}${folha(`<h3>Roda de Viola</h3><div class="cx foco">${tx('Bia')}</div><div class="cb">${B('Tocar agora', 'v')}${B('Pôr na fila', 'am al')}</div>`)}`), 'k')],
+        ['Com a fila vazia, já começa. É só cantar!', fone(`<div class="tvf al" style="width:auto;border-width:.2em"><div class="canta">Puxa a cadeira</div></div>${palcoK('Roda de Viola')}`, 'k')]]],
+      ['Escolher outra versão', [
+        ['Algumas músicas têm mais de um vídeo. Toque em outro antes de pôr na fila.', fone(kar(folha(`<h3>Roda de Viola</h3><div style="display:flex;flex-wrap:wrap;gap:.4em">${B('Karaokê', 'am')}${B('Karaokê 2', 'v al')}${B('Original com letra', 'v')}</div>${B('Pôr na fila', 'am')}`)), 'k')]]],
+      ['Mexer na fila', [
+        ['Toque em Fila para ver quem é o próximo.', fone(kar(`<div style="margin-top:auto" class="cx"><div style="flex:1">Luar do Quintal<small class="fr">Tocando agora</small></div>${B('Fila 2', 'al')}</div>${folha(`<h3>Fila</h3>${li('1. Roda de Viola', 'Bia canta')}${li('2. Moda Boa', 'Beto canta')}`, 'dp')}`), 'k')],
+        ['Arraste pelos dois risquinhos para mudar a ordem.', fone(kar(folha(`<h3>Fila</h3><div class="tro"><div class="an">${li('1. Roda de Viola', 'Bia canta', '', '<span>＝</span>')}${li('2. Moda Boa', 'Beto canta', '', '<span class="al">＝</span>')}</div><div class="dp">${li('1. Moda Boa', 'Beto canta', '', '<span>＝</span>')}${li('2. Roda de Viola', 'Bia canta', '', '<span>＝</span>')}</div></div>`)), 'k')],
+        ['Com pressa? Tocar agora passa a música na frente.', fone(kar(folha(`<h3>Moda Boa</h3><div class="cb">${B('Tocar agora', 'v al')}${B('Pôr na fila', 'am')}</div>`)), 'k')]]],
+      ['Guardar as que você canta', [
+        ['Toque no coração. A música fica em Favoritas.', fone(kar(`${li('Roda de Viola', 'Sertanejo', `<span class="al est" style="font-size:1.1em">${I('cor')}</span>`)}<div class="dp cx">Salva em Favoritas</div>`), 'k')]]],
+      ['Não achei a música', [
+        ['Tente só o nome do cantor. O título pode estar diferente.', fone(kar(`<div class="cx foco al">${I('lupa')}${tx('nome do cantor')}</div><div class="dp">${li('Roda de Viola', 'Sertanejo', B('+ Fila'))}${li('Moda Boa', 'Sertanejo', B('+ Fila'))}</div>`), 'k')],
+        ['Não tem mesmo? Peça para quem cuida do app colocar no acervo.', fone(`<div style="margin:auto 0 0;display:grid;gap:.6em"><div class="cx" style="background:#6fdcb4;color:#11271f;justify-self:end">Coloca essa para mim?</div><div class="cx dp" style="justify-self:start">Pronto, já está lá!</div></div><div class="cx al">Mensagem</div>`)]]],
+    ] },
+  { id: 'tv', n: 'Usar na TV', d: 'A letra grande para todo mundo.', g: '#7cc4ff',
+    f: '<rect x="8" y="16" width="84" height="54" rx="8" fill="#fff"/><path d="M34 86h32"/><path class="f-onda" d="M22 58h4"/><path class="f-onda b" d="M22 44a14 14 0 0 1 16 14"/><path class="f-onda c" d="M22 32a26 26 0 0 1 28 26"/>',
+    L: [
+      ['Smart TV com internet', [
+        ['Na TV, abra o navegador e entre em rafestamusic.com.br/tv.', tv(`<div style="width:100%"><div class="cx al">${tx('rafestamusic.com.br/tv')}</div><div class="dp" style="margin-top:.8em"><h3>Rafesta TV</h3></div></div>`), 'pilha'],
+        ['A TV mostra 4 números. No celular, toque no símbolo da TV.', numTV + fone(kar('', 'tv'), 'k'), 'pilha'],
+        ['Escolha Smart TV, digite os números e toque em Conectar.', numTV + fone(`<h3>Cantar na TV</h3><div class="cx foco" style="font-size:1.3em;justify-content:center">${tx('4827')}</div>${B('Conectar', 'am al')}`, 'k'), 'pilha'],
+        ['Pronto! Escolha no celular e a letra aparece na TV.', `<div class="tvf"><div class="an"><h3>Conectada</h3></div><div class="canta dp" style="position:absolute">Puxa a cadeira</div></div>` + fone(kar(li('Roda de Viola', 'Sertanejo', B('+ Fila', 'al'))), 'k'), 'pilha']]],
+      ['Chromecast ou espelhar', [
+        ['No Android, puxe a barra do alto e toque em Transmitir tela.', fone(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5em">${B('Wi-Fi')}${B('Bluetooth')}${B(I('tv') + 'Transmitir', 'am al')}${B('Lanterna')}</div>`)],
+        ['Escolha a sua TV. Os dois precisam estar no mesmo Wi-Fi.', fone(`<h3>Transmitir para</h3><div class="cx al">${I('tv')}TV da sala<span class="dp verde" style="margin-left:auto">${I('ok')}</span></div>`)],
+        ['No karaokê, toque em TV, em Chromecast e em Abrir em tela cheia.', fone(`<h3>Cantar na TV</h3><div class="cb">${B('Smart TV')}${B('Chromecast', 'am')}</div>${B('Abrir em tela cheia', 'am al')}`, 'k')],
+        ['Para pausar, pular ou sair, toque na tela do celular.', `<div class="tvf al"><div class="canta">Puxa a cadeira</div><div class="dp cb" style="position:absolute;top:.5em;font-size:.8em">${B('Pausar')}${B('Próxima')}${B('Sair')}</div></div>`]]],
+      ['TV mais antiga, por código', [
+        ['A TV mostra um QR code. Aponte a câmera para abrir o catálogo.', tv('<div class="cb"><div class="qrc"></div><div><b>Digite o código<br>da música</b></div></div>') + fone('<div class="qrc al" style="margin:auto"></div>'), 'pilha'],
+        ['Ache a música e veja o número dela.', fone(`<h3>Catálogo</h3><div class="al">${li('Roda de Viola', 'Sertanejo', '<b class="dp" style="color:#ffd23f;font-size:1.4em">1204</b>')}</div>${li('Moda Boa', 'Sertanejo')}`)],
+        ['Digite o número no controle da TV e aperte OK.', tv(`<div><div class="tf">${tx('1204')}</div><div class="dp">Roda de Viola</div></div>`) + `<div class="fone" style="width:9em;height:13em;gap:.5em"><div class="br" style="font-size:.6em;gap:.3em">${[1, 2, 3, 4].map((x) => B(x, 'r')).join('')}</div><div style="margin:auto">${B('OK', 'am r al')}</div></div>`, 'pilha']]],
+      ['Som na caixa Bluetooth', [
+        ['Ligue o celular na caixa de som pelo Bluetooth.', fone(`<h3>Bluetooth</h3><div class="cx al">Caixa de som<span class="dp verde" style="margin-left:auto">${I('ok')}</span></div>`)],
+        ['Com a TV conectada, toque em TV e escolha o som Deste celular.', cantaTV() + fone(`<b>De onde sai o som?</b><div class="cb">${B('Da TV')}${B(troca('Deste celular', '<b style="color:#ffd23f">Deste celular</b>'), 'v al')}</div>`, 'k'), 'pilha'],
+        ['Letra adiantada ou atrasada? Acerte em Mais cedo ou Mais tarde.', cantaTV() + fone(`<b>Imagem</b><div class="cb">${B('Mais cedo')}${B('Mais tarde', 'al')}</div>`, 'k'), 'pilha']]],
+    ] },
+  { id: 'convidados', n: 'Dar uma festa', d: 'A turma pede, canta e dá nota.', g: '#6fdcb4',
+    f: '<circle cx="50" cy="42" r="26" fill="#fff"/><g class="f-gira"><path d="M24 42h52M30 28h40M30 56h40"/></g><path d="M50 4v12"/><path class="f-onda" d="M14 82l10-12"/><path class="f-onda b" d="M50 92V78"/><path class="f-onda c" d="M86 82L76 70"/>',
+    L: [
+      ['Receber pedidos da turma', [
+        ['No karaokê, toque no símbolo do QR code.', fone(kar('', 'qr') + folha('<h3>Pedidos dos convidados</h3><div class="qrc" style="margin:auto"></div>', 'dp'), 'k')],
+        ['O convidado aponta a câmera. Não precisa de conta nem de instalar.', fone('<div class="qrc" style="margin:auto"></div>', 'k p') + fone(`<div style="margin:auto" class="al"><div class="qrc"></div></div><div class="dp cx">Abrir catálogo</div>`, 'p')],
+        ['Ele escolhe, põe o nome, e a música cai na sua fila.', fone(`<h3>Fila</h3>${li('Moda Boa', 'Beto canta')}<div class="dp">${li('Roda de Viola', 'Bia canta')}</div>`, 'k p') + fone(`<b>Roda de Viola</b><div class="cx foco">${tx('Bia')}</div>${B('Pedir', 'am al')}`, 'p')],
+        ['Deixe o app aberto no seu celular. Os pedidos valem por 12 horas.', fone(kar(`${li('Roda de Viola', 'Bia canta')}${li('Moda Boa', 'Beto canta')}<div class="dp">${li('Luar do Quintal', 'Duda canta')}</div>`) + palcoK('Roda de Viola'), 'k')]]],
+      ['Nota da galera e ranking', [
+        ['No fim da música, cada convidado dá as suas estrelas.', cantaTV() + fone(`<b style="text-align:center">Que nota a Bia merece?</b><div class="est al">${I('est').repeat(5)}</div>`), 'pilha'],
+        ['A nota aparece na tela e entra no Ranking da noite, dentro da Fila.', tv('<div><h3>Nota</h3><div class="tf dp">97</div></div>') + fone(`<h3>Ranking da noite</h3><div class="al">${li('1. Bia', '97')}</div>${li('2. Beto', '91')}`, 'k'), 'pilha'],
+        ['Para desligar, abra o QR e toque em Nota da galera.', fone(kar(folha(`<h3>Pedidos dos convidados</h3>${B(troca('Nota da galera: ligada', 'Nota da galera: desligada'), 'al')}`)), 'k')]]],
+      ['Pedidos para quem toca violão', [
+        ['Em Cifras também há um QR. Toque nele e mostre para a turma.', fone(`<div class="cb"><h3>Cifras</h3>${B(I('qr'), 'r v al')}</div>${letra()}${folha('<h3>Pedidos dos convidados</h3><div class="qrc" style="margin:auto"></div>', 'dp')}`)],
+        ['Os pedidos viram uma lista. Toque em Abrir para tocar.', fone(cif(folha(`<b>Cifras pedidas</b>${li('Luar do Quintal', 'Duda pediu', B('Abrir', 'am al'))}${li('Moda Boa', 'Beto pediu', B('Abrir'))}`)))]]],
+    ] },
+  { id: 'pessoas', dono: 1, n: 'Liberar pessoas', d: 'Só quem administra o app vê este setor.', g: '#c3e06a',
+    f: '<circle cx="50" cy="32" r="18" fill="#fff"/><path d="M16 90c4-24 16-32 34-32s30 8 34 32"/><path class="f-pulo" d="M66 62l8 8 16-18" stroke-width="6"/>',
+    L: [
+      ['Dar acesso a alguém', [
+        ['Mande o endereço do app e peça para a pessoa entrar com o Google.', fone(`<div style="margin:auto 0 0" class="cx dp">Entra em rafestamusic.com.br</div><div class="cx al">Mensagem</div>`)],
+        ['Na entrada do app, toque na sua conta. O número mostra quem espera.', fone(casa('eu'))],
+        ['Toque em Pessoas e depois em Liberar.', fone(`<h3>Pessoas</h3>${li('Ana', 'Esperando', B(troca('Liberar', 'Liberada'), 'am al'))}${li('Beto', 'Com acesso')}`)]]],
+      ['Tirar o acesso', [
+        ['Em Pessoas, ache o nome e toque em Bloquear.', fone(`<h3>Pessoas</h3>${li('Beto', 'Com acesso', B(troca('Bloquear', 'Sem acesso'), 'al'))}`)]]],
+      ['Pedir música nova', [
+        ['Mande ao Claude Code o nome da música e do cantor. Pode ser uma lista.', fone(`<div class="cx foco al" style="margin-top:auto">${tx('Coloca Moda Boa')}</div><div class="dp cx" style="background:#6fdcb4;color:#11271f">Música no acervo!</div>`)]]],
+    ] },
+  { id: 'ajuda', n: 'Deu problema?', d: 'Respostas rápidas para voltar à festa.', g: '#ff8078',
+    f: '<circle cx="50" cy="50" r="40" fill="#fff"/><g class="f-bal"><path d="M38 40a12 12 0 1 1 18 10c-4 3-6 5-6 10M50 74v1" stroke-width="7"/></g>',
+    P: [
+      ['A TV não conecta', ['Veja se a TV e o celular estão com internet.', 'Recarregue a página na TV e digite os 4 números de novo.', 'Se não der, coloque os dois no mesmo Wi-Fi.']],
+      ['Estou sem som', ['Aumente o volume do celular, da TV e do karaokê.', 'Toque em TV e veja se o som sai Da TV ou Deste celular.', 'Confira se a caixa Bluetooth está conectada.']],
+      ['Apareceu anúncio ou o vídeo não toca', ['Os vídeos são do YouTube, por isso pode haver anúncio.', 'Se um vídeo não puder tocar, o app tenta outra versão ou passa para a próxima música.']],
+      ['O pedido do convidado não chegou', ['Deixe o app aberto no celular de quem mostrou o QR.', 'Toque no QR. Se aparecer Receber, toque nele.']],
+      ['Estou sem internet', ['As cifras abrem, se o app já foi usado antes nesse aparelho.', 'Karaokê, TV e pedidos precisam de internet.']],
+      ['A cifra está errada', ['Avise quem cuida do app, com o nome da música e o trecho. A correção vale para todos.']],
+      ['O app parece antigo', ['Feche o app por completo e abra de novo com internet.']],
+    ] },
+].filter((s) => !s.dono || DONO);
+
+/* ---- telas: #setor e #setor/lição, para o Voltar do celular funcionar ---- */
+const feitas = new Set(Array.isArray(ls('manual-ok')) ? ls('manual-ok') : []),
+  fig = (s) => `<svg class="fig" viewBox="0 0 100 100" aria-hidden="true">${s.f}</svg>`,
+  quantas = (s) => (s.L || []).filter((l) => feitas.has(s.id + '/' + l[0])).length;
+ls('manual', 1);
+let S1 = null, L1 = null, passo = 0, soltos = [], treino = 0;
+const depois = (f, t) => soltos.push(setTimeout(f, t));
+const limpa = () => {
+  soltos.forEach(clearTimeout);
+  soltos = [];
+};
+const mapa = () => {
+  const n = S.reduce((a, s) => a + quantas(s), 0),
+    t = S.reduce((a, s) => a + (s.L || []).length, 0);
+  $('placar').textContent = n ? (n == t ? 'Você fez todas as lições. Agora é só festa!' : `Você já fez ${n} de ${t} lições.`) : 'Toque em um cartaz. Cada lição leva menos de um minuto.';
+  $('setores').innerHTML = S.map((s, i) => `<a class="setor${s.lg ? ' lg' : s.id == 'ajuda' && DONO ? ' lg td' : ''}" href="#${s.id}" style="--g:${s.g};--i:${i}">${fig(s)}<b>${s.n}</b><small>${s.L ? `${s.L.length} ${s.L.length == 1 ? 'lição' : 'lições'}` : 'Respostas rápidas'}</small>${s.L ? `<span class="pr"><i style="--p:${(100 * quantas(s)) / s.L.length}%"></i></span>` : ''}</a>`).join('');
+};
+const setor = (s) => {
+  const w = $('setor').firstElementChild;
+  w.innerHTML = `<div class="topo"><a class="vt" href="#"><svg><use href="#lista"/></svg>Todos os assuntos</a></div><div class="cap"><div><h1>${s.n}</h1><p>${s.d}</p></div>${fig(s)}</div>${s.id == 'cifras' ? TREINO : ''}${
+    s.L
+      ? `<ul class="lic">${s.L.map((l, i) => { const ok = feitas.has(s.id + '/' + l[0]); return `<li><button data-l="${i}" style="--i:${i}"><span class="bola"><svg aria-hidden="true"><use href="#${ok ? 'ok' : 'play'}"/></svg></span><span><b>${l[0]}</b><small>${ok ? 'Feita. Toque para rever' : l[1].length == 1 ? '1 passo' : l[1].length + ' passos'}</small></span></button></li>`; }).join('')}</ul>`
+      : `<div class="aj">${s.P.map(([t, r]) => `<details name="aj"><summary>${t}</summary><ul>${r.map((x) => `<li>${x}</li>`).join('')}</ul></details>`).join('')}</div>`
+  }`;
+  if (s.id == 'cifras') ligaTreino();
+};
+const rota = () => {
+  limpa();
+  cancelAnimationFrame(treino);
+  treino = 0;
+  const [a, b] = location.hash.slice(1).split('/');
+  S1 = S.find((s) => s.id == a) || null;
+  L1 = S1?.L?.[b] || null;
+  $('mapa').hidden = !!S1;
+  $('setor').hidden = !S1 || !!L1;
+  $('licao').hidden = !L1;
+  document.body.classList.toggle('cor', !!S1);
+  if (S1) document.body.style.setProperty('--g', S1.g);
+  if (L1) (passo = 0), mostra();
+  else if (S1) setor(S1), scrollTo(0, 0);
+  else mapa();
+};
+addEventListener('hashchange', rota);
+$('setor').onclick = (e) => {
+  const b = e.target.closest('[data-l]');
+  if (b) location.hash = S1.id + '/' + b.dataset.l;
 };
 
-/* treino: o texto do botão tocado aparece no quadro amarelo */
-for (const lab of qa('[data-lab]'))
-  lab.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-d]');
-    if (!b) return;
-    const [t, x] = b.dataset.d.split('|'),
-      d = lab.querySelector('.diz');
-    d.replaceChildren(Object.assign(document.createElement('b'), { textContent: t }), x);
-    for (const o of qa('[data-d]', lab)) o == b ? o.setAttribute('aria-pressed', 'true') : o.removeAttribute('aria-pressed');
-  });
+/* ---- a cena: o dedo vai até o alvo, toca, e a tela responde. Repete até a pessoa passar ---- */
+const DEDO = '<svg id="dedo" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V4.6a1.9 1.9 0 0 1 3.8 0V10l5.4 1.3a3 3 0 0 1 2.2 3.4l-.8 5A3 3 0 0 1 15.700 22h-4a4 4 0 0 1-3.200-1.600L4.600 15a1.800 1.800 0 0 1 2.700-2.300z"/></svg><i id="anel"></i>';
+const tamanho = () => {
+  const c = $('palco').querySelector('.cena');
+  if (!c) return;
+  c.style.setProperty('--e', '10px');
+  const p = $('palco');
+  c.style.setProperty('--e', Math.max(8, Math.min(19, 10 * Math.min(p.clientWidth / c.offsetWidth, (p.clientHeight - 6) / c.offsetHeight))) + 'px');
+};
+const ciclo = () => {
+  limpa();
+  const c = $('palco').querySelector('.cena');
+  if (!c) return;
+  const al = c.querySelector('.al'),
+    T = [...c.querySelectorAll('[data-tx]')],
+    dedo = $('dedo'),
+    anel = $('anel');
+  c.classList.remove('ok', 'toca');
+  for (const x of T) x.textContent = '';
+  const p = $('palco').getBoundingClientRect(),
+    r = al?.getBoundingClientRect(),
+    x = r ? r.left - p.left + r.width / 2 : 0,
+    y = r ? r.top - p.top + r.height / 2 : 0;
+  if (al) {
+    dedo.style.transition = 'none';
+    dedo.style.transform = `translate(${Math.min(p.width - 60, x + 70)}px, ${Math.min(p.height - 50, y + 100)}px)`;
+    anel.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  if (calmo) {
+    for (const t of T) t.textContent = t.dataset.tx;
+    if (al) (dedo.style.transform = `translate(${x}px, ${y}px)`), (dedo.style.opacity = 1);
+    return c.classList.add('ok');
+  }
+  let t = 450;
+  /* onde se escreve: primeiro as letras, depois o toque */
+  const n = Math.max(0, ...T.map((e) => e.dataset.tx.length));
+  for (let i = 1; i <= n; i++) depois(() => T.forEach((e) => (e.textContent = e.dataset.tx.slice(0, i))), t + i * 75);
+  t += n * 75;
+  if (al) {
+    depois(() => {
+      dedo.style.transition = '';
+      dedo.style.opacity = 1;
+      dedo.style.transform = `translate(${x}px, ${y}px)`;
+    }, t + 100);
+    depois(() => {
+      dedo.style.transform = `translate(${x}px, ${y}px) scale(0.84)`;
+      anel.classList.remove('v');
+      void anel.offsetWidth;
+      anel.classList.add('v');
+      c.classList.add('toca');
+    }, t + 950);
+    depois(() => {
+      c.classList.add('ok');
+      dedo.style.transform = `translate(${x + 34}px, ${y + 46}px)`;
+    }, t + 1200);
+    depois(() => (dedo.style.opacity = 0), t + 1700);
+  } else depois(() => c.classList.add('ok'), t);
+  depois(ciclo, t + 4600);
+};
+const mostra = () => {
+  limpa();
+  const P = L1[1],
+    fim = passo >= P.length,
+    i = S1.L.indexOf(L1);
+  $('l-t').textContent = L1[0];
+  $('seg').innerHTML = P.map((_, k) => `<i class="${k <= passo ? 'on' : ''}"></i>`).join('');
+  $('ante').disabled = !passo;
+  const fala = $('fala').firstElementChild;
+  $('fala').classList.remove('troca');
+  void fala.offsetWidth;
+  $('fala').classList.add('troca');
+  if (fim) {
+    feitas.add(S1.id + '/' + L1[0]);
+    ls('manual-ok', [...feitas]);
+    const cores = ['#fff', '#ffd23f', '#ff8fb8', '#7cc4ff', '#21170f'];
+    $('palco').innerHTML = `<div class="fim"><div class="selo">${I('ok')}</div>${calmo ? '' : Array.from({ length: 22 }, (_, k) => `<i style="background:${cores[k % 5]};--x:${Math.cos(k * 2.4) * (90 + (k % 5) * 24)}px;--y:${Math.sin(k * 2.4) * (90 + (k % 4) * 34)}px;--r:${k * 70}deg"></i>`).join('')}</div>`;
+    fala.textContent = 'Muito bem! Você já sabe fazer.';
+    $('prox').textContent = i + 1 < S1.L.length ? 'Próxima lição' : 'Ver outros assuntos';
+    return;
+  }
+  $('prox').textContent = passo + 1 < P.length ? 'Próximo' : 'Entendi';
+  fala.textContent = P[passo][0];
+  $('palco').innerHTML = `<div class="cena ${P[passo][2] || ''}" aria-hidden="true">${P[passo][1]}</div>${DEDO}`;
+  tamanho();
+  ciclo();
+};
+$('prox').onclick = () => {
+  if (passo < L1[1].length) return passo++, mostra();
+  const i = S1.L.indexOf(L1) + 1;
+  /* troca a lição sem encher o Voltar do celular */
+  history.replaceState(null, '', location.pathname + location.search + (i < S1.L.length ? `#${S1.id}/${i}` : '#'));
+  rota();
+};
+$('ante').onclick = () => passo && (passo--, mostra());
+$('fechar').onclick = () => {
+  history.replaceState(null, '', location.pathname + location.search + '#' + S1.id);
+  rota();
+};
+addEventListener('keydown', (e) => {
+  if (!L1) return;
+  if (e.key == 'ArrowRight') $('prox').click();
+  if (e.key == 'ArrowLeft') $('ante').click();
+  if (e.key == 'Escape') $('fechar').click();
+});
+let x0 = null;
+$('palco').onpointerdown = (e) => (x0 = e.clientX);
+$('palco').onpointerup = (e) => {
+  const d = x0 == null ? 0 : e.clientX - x0;
+  x0 = null;
+  if (Math.abs(d) > 45) $(d < 0 ? 'prox' : 'ante').click();
+};
+let rt = 0;
+addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => L1 && passo < L1[1].length && (tamanho(), ciclo()), 150);
+});
 
-/* cifra de exemplo: letra inventada para o manual */
-const NOTAS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
+/* ---- treino: uma cifra de verdade para mexer. A letra foi inventada para o manual ---- */
+const TREINO = '<div id="treino"><b>Experimente aqui</b><p>Mude o tom e toque em Rolar.</p><div id="folha"></div><div class="bb"><button id="t-" aria-label="Meio tom abaixo">−</button><output id="tom">G</output><button id="t+" aria-label="Meio tom acima">+</button><button id="rola">Rolar</button></div></div>',
+  NOTAS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'],
   VERSO = ['[G]Puxa a cadeira, [D]vem pra varanda', '[Em]Hoje a viola [C]é quem comanda', '[G]Traz o pandeiro, [D]chama o vizinho', '[C]Quem canta junto [G]não fica sozinho', '[Em]Deixa a conversa [C]para depois', '[D]Essa cantiga é [G]de nós dois'];
-let tom = 0;
-const sobe = (a) => a.replace(/^[A-G][#b]?/, (n) => NOTAS[(NOTAS.indexOf(n) + tom + 120) % 12]);
-const folha = () => {
-  $('folha').innerHTML = VERSO.map((l) => '<p>' + l.split(/(?=\[)/).map((p) => p.replace(/^\[(.+?)\](.*)$/, (_, a, t) => `<span><i>${sobe(a)}</i>${t}</span>`)).join('') + '</p>').join('');
-  $('tom').textContent = sobe('G');
-};
-folha();
-$('t-').onclick = () => (tom--, folha());
-$('t+').onclick = () => (tom++, folha());
-let anda = 0;
-const parar = () => {
-  cancelAnimationFrame(anda);
-  anda = 0;
-  $('rola').lastElementChild.textContent = 'Rolar';
-};
-$('rola').onclick = () => {
-  if (anda) return parar();
-  const f = $('folha');
-  if (f.scrollTop + f.clientHeight >= f.scrollHeight - 2) f.scrollTop = 0;
-  let y = f.scrollTop,
-    antes = performance.now();
-  $('rola').lastElementChild.textContent = 'Pausar';
-  const passo = (t) => {
-    y += Math.min(60, t - antes) * 0.022;
-    antes = t;
-    f.scrollTop = y;
-    if (y + f.clientHeight >= f.scrollHeight) return parar();
-    anda = requestAnimationFrame(passo);
+function ligaTreino() {
+  let tom = 0;
+  const f = $('folha'),
+    sobe = (a) => a.replace(/^[A-G][#b]?/, (n) => NOTAS[(NOTAS.indexOf(n) + tom + 120) % 12]),
+    pinta = () => {
+      f.innerHTML = VERSO.map((l) => '<p>' + l.split(/(?=\[)/).map((p) => p.replace(/^\[(.+?)\](.*)$/, (_, a, t) => `<span><i>${sobe(a)}</i>${t}</span>`)).join('') + '</p>').join('');
+      $('tom').textContent = sobe('G');
+    },
+    parar = () => {
+      cancelAnimationFrame(treino);
+      treino = 0;
+      $('rola').textContent = 'Rolar';
+    };
+  pinta();
+  $('t-').onclick = () => (tom--, pinta());
+  $('t+').onclick = () => (tom++, pinta());
+  $('rola').onclick = () => {
+    if (treino) return parar();
+    if (f.scrollTop + f.clientHeight >= f.scrollHeight - 2) f.scrollTop = 0;
+    let y = f.scrollTop,
+      antes = performance.now();
+    $('rola').textContent = 'Pausar';
+    const anda = (t) => {
+      y += Math.min(60, t - antes) * 0.03;
+      antes = t;
+      f.scrollTop = y;
+      if (y + f.clientHeight >= f.scrollHeight) return parar();
+      treino = requestAnimationFrame(anda);
+    };
+    treino = requestAnimationFrame(anda);
   };
-  anda = requestAnimationFrame(passo);
-};
-
-/* procurar: mostra só os assuntos que têm as palavras */
-const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(),
-  itens = qa('details').map((d) => ({ d, t: norm(d.textContent) }));
-$('q').oninput = () => {
-  const ws = norm($('q').value).split(/\s+/).filter(Boolean),
-    tem = (x) => ws.every((w) => x.t.includes(w));
-  let n = 0;
-  for (const x of itens) x.d.hidden = !(tem(x) && (x.d.closest('[data-dono]')?.hidden ? 0 : ++n));
-  for (const s of qa('section')) s.classList.toggle('fora', !!ws.length && !qa('details', s).some((d) => !d.hidden));
-  for (const e of qa('.lab, .faz, section > p, .lado, .volta')) e.hidden = !!ws.length;
-  $('nada').hidden = !ws.length;
-  $('nada').textContent = n ? `${n} ${n == 1 ? 'assunto encontrado' : 'assuntos encontrados'}` : 'Não achei isso no manual. Tente outra palavra, como tom, fila ou TV.';
-};
+}
+rota();
 </script>
 </body>
 </html>
