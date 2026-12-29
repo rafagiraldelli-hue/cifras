@@ -94,6 +94,7 @@ header h1 { font: 400 26px var(--sign); margin: 0 auto 0 4px; letter-spacing: 0.
 /* tela cheia: a mesma tela da TV, para espelhar. Um toque mostra os botões por uns segundos */
 #capa, #esp { display: none; }
 #tela:fullscreen { width: 100%; height: 100%; margin: 0; border-radius: 0; background: #000; }
+#tela .folha { z-index: 80; }
 #tela:fullscreen #capa { display: block; position: absolute; inset: 0; z-index: 70; }
 #tela:fullscreen #cheia { display: none; }
 #tela:fullscreen.toque #esp { display: flex; position: absolute; z-index: 71; left: 50%; top: 16px; transform: translateX(-50%); gap: 8px; padding: 8px; border-radius: 99px; background: rgb(20 14 10 / 0.85); }
@@ -246,13 +247,15 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 #agora small { color: #d8c3a4; font-size: 13px; font-weight: 600; }
 #agora b { font: 400 19px/1.2 var(--sign); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #agora span { font-size: 14px; color: #e9d7bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#nfila { min-height: 36px; background: rgb(255 255 255 / 0.1); font-size: 14px; white-space: nowrap; }
+#nfila, #cancela { min-height: 44px; padding: 0 14px; background: rgb(255 255 255 / 0.1); font-size: 14px; white-space: nowrap; }
 #barra { height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.14); margin: 10px 0 4px; overflow: hidden; }
 #barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb13b, var(--g)); transition: width 1s linear; }
 #tempo { display: flex; justify-content: space-between; font-size: 12px; color: #cdb797; font-variant-numeric: tabular-nums; }
 .ctl { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .ctl .ic { width: 52px; height: 52px; background: rgb(255 255 255 / 0.08); }
 #tocar { width: 64px; height: 64px; background: var(--g); color: var(--k); }
+.ctl .ic { gap: 1px; align-content: center; padding: 0; }
+.ctl .ic small { font-size: 11px; line-height: 1.1; font-weight: 650; }
 #tocar svg { width: 28px; height: 28px; fill: currentColor; stroke: none; }
 .vol { flex: 1; display: flex; align-items: center; gap: 8px; margin-left: 6px; color: #cdb797; }
 .vol input { min-height: 0; padding: 0; border: 0; background: none; accent-color: var(--g); flex: 1; }
@@ -340,7 +343,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 }
 </style>
 <script src="acesso.js"></script>
-<meta name="versao" content="f65a4cfd15a4">
+<meta name="versao" content="cedf51d09882">
 </head>
 <body>
 <header>
@@ -348,7 +351,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
   <h1 id="tit">Karaokê</h1>
   <a class="ic" data-convidados href="catalogo.html?qr" aria-label="Pedidos para cantar"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><small>Pedidos</small></a>
   <button class="ic" id="cast" aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><small>TV</small></button>
-  <div id="tela" hidden><button id="cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="capa"></div><div id="esp"><button id="esp-p">Pausar</button><button id="esp-n">Próxima</button><button id="esp-x">Sair</button></div></div>
+  <div id="tela" hidden><button id="cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="capa"></div><div id="esp"><button id="esp-p">Pausar</button><button id="esp-n">Próxima</button><button id="esp-c">Cancelar</button><button id="esp-x">Sair</button></div></div>
 </header>
 <main>
   <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Música, cantor ou código" autocomplete="off" aria-label="Buscar música ou artista"></div>
@@ -364,14 +367,15 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 <section id="palco" aria-label="Tocando agora">
   <div class="top">
     <button id="agora" aria-label="Ver a fila"><small id="ag-k">Fila vazia</small><b id="ag-t">Escolha uma música</b><span id="ag-q"></span></button>
+    <button id="cancela" hidden>Cancelar</button>
     <button id="nfila" aria-label="Ver a fila">Fila 0</button>
   </div>
   <div id="barra"><i></i></div>
   <div id="tempo"><span id="t-pos">0:00</span><span id="t-dur">0:00</span></div>
   <div class="ctl">
-    <button class="ic" id="volta" aria-label="Voltar 10 segundos"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button class="ic" id="volta" aria-label="Voltar 10 segundos"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><small>10 s</small></button>
     <button class="ic" id="tocar" aria-label="Tocar"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
-    <button class="ic" id="pular" aria-label="Pular para a próxima"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg></button>
+    <button class="ic" id="pular" aria-label="Pular para a próxima"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg><small>Próxima</small></button>
     <label class="vol"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volume"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg></label>
   </div>
   <div id="aj" hidden><span>Letra</span><button id="aj-c">Mais cedo</button><b id="aj-v">0 s</b><button id="aj-t">Mais tarde</button></div>
@@ -384,6 +388,14 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
   <ul class="lista" id="fila"></ul>
   <div id="rank" hidden><h2>Ranking da noite</h2><ol id="rank-l"></ol><button class="ghost" id="rank-z">Zerar o ranking</button></div>
   <div class="r"><button class="ghost" id="ff-limpa">Limpar a fila</button><button class="solid" id="ff-fecha">Fechar</button></div>
+</div></div>
+
+<div class="folha" id="f-can" hidden role="dialog" aria-modal="true" aria-labelledby="fc-h"><div>
+  <h2 id="fc-h">Cancelar esta música?</h2>
+  <p id="fc-m"></p>
+  <button class="solid largo" id="fc-n">Cancelar e tocar a próxima</button>
+  <button class="solid largo" id="fc-p">Cancelar e parar</button>
+  <button class="ghost largo" id="fc-x">Continuar cantando</button>
 </div></div>
 
 <div class="folha" id="f-por" hidden role="dialog" aria-modal="true" aria-labelledby="fp-h"><div>
@@ -459,11 +471,15 @@ const juntarCantores = (L, norm) => {
 /* fila:inicio — a fila é só dado; estas funções não mexem na tela e são testadas em dev/testes/karaoke-video.test.mjs */
 const filaNova = () => ({ agora: null, fila: [], tocando: false, vol: 80, seek: null, direto: false });
 const porNaFila = (F, it, ja) => {
+  /* parado com gente na fila (a pessoa cancelou a música): o pedido novo não fura a fila nem sai tocando */
+  if (!F.agora && F.fila.length && !ja) return { ...F, fila: [...F.fila, it] };
   if (!F.agora) return { ...F, agora: it, tocando: true, direto: false };
   if (ja) return { ...F, agora: it, fila: [F.agora, ...F.fila], tocando: true, direto: false };
   return { ...F, fila: [...F.fila, it] };
 };
 const pular = (F) => ({ ...F, agora: F.fila[0] || null, fila: F.fila.slice(1), direto: false, tocando: F.fila.length ? true : false });
+/* cancelar a música: para tudo e a fila fica guardada, esperando o Tocar */
+const cancelar = (F) => ({ ...F, agora: null, direto: false, tocando: false });
 const fimDe = (F, key) => (F.agora && F.agora.key == key ? pular(F) : F);
 /* o vídeo não toca fora do YouTube: tenta a próxima versão; sem outra, pula */
 const erroEm = (F, key) => {
@@ -678,7 +694,7 @@ const abrirTela = (v) => {
   scrollTo(0, 0);
 };
 addEventListener('popstate', (e) => {
-  for (const f of ['f-fila', 'f-por', 'f-tv']) $(f).hidden = true;
+  for (const f of ['f-can', 'f-fila', 'f-por', 'f-tv']) $(f).hidden = true;
   abrirTela(e.state?.kt || { t: 'ini' });
 });
 $('sair').onclick = (e) => {
@@ -855,11 +871,10 @@ const confirmar = (ja) => {
   /* a versão escolhida primeiro; as outras ficam de reserva se o vídeo não tocar */
   const ops = [c.ky[versao], ...c.ky.filter((_, i) => i != versao)];
   const it = { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cid: c.id, title: c.title, artist: c.artist, quem, ops, op: 0 };
-  const tinha = !!F.agora;
   F = porNaFila(F, it, ja);
   $('f-por').hidden = true;
   mudou();
-  toast(ja || !tinha ? 'Tocando agora: ' + c.title : 'Na fila: ' + c.title + ' (' + F.fila.length + 'ª)');
+  toast(F.agora?.key == it.key ? 'Tocando agora: ' + c.title : 'Na fila: ' + c.title + ' (' + F.fila.length + 'ª)');
 
 };
 $('fp-ok').onclick = () => confirmar(false);
@@ -882,10 +897,11 @@ window.salaCantar = (cod, quem) => {
   F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cid: c.id, title: c.title, artist: c.artist, quem: quem || '', ops: c.ky, op: 0 });
   mudou();
   toast(`${quem || 'Convidado'} vai cantar ${c.title}`);
-  return { pos: tinha ? F.fila.length : 0 };
+  return { pos: tinha || F.fila.length ? F.fila.length : 0 };
 };
 const tocarTudo = (p) => {
   for (const c of p.itens) F = porNaFila(F, { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cid: c.id, title: c.title, artist: c.artist, quem: '', ops: c.ky, op: 0 });
+  if (!F.agora) F = pular(F);
   mudou();
   toast(`${p.itens.length} músicas de ${p.nome} na fila.`);
 };
@@ -927,12 +943,14 @@ const desenhar = () => {
     CANT[a.cid] = (CANT[a.cid] || 0) + 1;
     ls('kcant', CANT);
   }
-  $('ag-k').textContent = a ? (NOTA ? (NOTA.fase == 'vota' ? 'A galera está votando' : 'Nota ' + NOTA.valor) : F.tocando ? 'Tocando agora' : 'Pausado') : 'Fila vazia';
-  $('ag-t').textContent = a ? a.title : 'Escolha uma música';
-  $('ag-q').textContent = a ? (a.quem ? a.quem + ' canta' : a.artist) : '';
+  $('ag-k').textContent = a ? (NOTA ? (NOTA.fase == 'vota' ? 'A galera está votando' : 'Nota ' + NOTA.valor) : F.tocando ? 'Tocando agora' : 'Pausado') : F.fila.length ? 'Parado' : 'Fila vazia';
+  $('ag-t').textContent = a ? a.title : F.fila.length ? 'Toque em Tocar' : 'Escolha uma música';
+  $('ag-q').textContent = a ? (a.quem ? a.quem + ' canta' : a.artist) : F.fila.length ? 'Próxima: ' + F.fila[0].title : '';
   $('nfila').textContent = 'Fila ' + F.fila.length;
   $('tocar').setAttribute('aria-label', F.tocando ? 'Pausar' : 'Tocar');
-  $('tocar').innerHTML = F.tocando ? '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
+  $('tocar').innerHTML = F.tocando ? '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><small>Pausar</small>' : '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><small>Tocar</small>';
+  $('cancela').hidden = !a;
+  if (!a || $('f-can').dataset.key != a.key) $('f-can').hidden = true;
   $('vol').value = F.vol;
   const p = a && pos.key == a.key ? pos : { pos: 0, dur: 0 };
   $('barra').firstElementChild.style.width = p.dur ? (100 * p.pos) / p.dur + '%' : '0';
@@ -974,6 +992,32 @@ $('pular').onclick = () => {
   if (!F.agora) return;
   F = pular(F);
   mudou();
+};
+/* em tela cheia só aparece o que está dentro de #tela: a janela vai junto */
+const pedeCancelar = () => {
+  if (!F.agora) return;
+  (document.fullscreenElement || document.body).append($('f-can'));
+  $('f-can').dataset.key = F.agora.key;
+  $('fc-m').textContent = F.agora.title + (F.agora.quem ? ', com ' + F.agora.quem : '');
+  $('fc-n').hidden = !F.fila.length;
+  $('fc-p').className = (F.fila.length ? 'ghost' : 'solid') + ' largo';
+  $('f-can').hidden = false;
+  $(F.fila.length ? 'fc-n' : 'fc-p').focus();
+};
+$('cancela').onclick = pedeCancelar;
+$('fc-x').onclick = () => {
+  $('f-can').hidden = true;
+};
+$('fc-n').onclick = () => {
+  $('f-can').hidden = true;
+  $('pular').click();
+};
+$('fc-p').onclick = () => {
+  $('f-can').hidden = true;
+  if (!F.agora) return;
+  F = cancelar(F);
+  mudou();
+  toast(F.fila.length ? 'Música cancelada. A fila continua guardada.' : 'Música cancelada.');
 };
 $('volta').onclick = () => {
   F = { ...F, seek: { seq: (F.seek?.seq || 0) + 1, rel: -10 } };
@@ -1024,7 +1068,7 @@ $('fila').onpointerdown = (e) => {
     mudou();
   };
 };
-for (const f of ['f-fila', 'f-por', 'f-tv']) {
+for (const f of ['f-can', 'f-fila', 'f-por', 'f-tv']) {
   /* com chaves: um onclick que devolve false cancela o clique (e o envio do formulário) */
   $(f).onclick = (e) => {
     if (e.target == $(f)) $(f).hidden = true;
@@ -1125,6 +1169,7 @@ const espMostra = () => {
 $('capa').onclick = () => ($('tela').classList.contains('toque') ? $('tela').classList.remove('toque') : espMostra());
 $('esp-p').onclick = () => ($('tocar').click(), espMostra());
 $('esp-n').onclick = () => ($('pular').click(), espMostra());
+$('esp-c').onclick = pedeCancelar;
 $('esp-x').onclick = () => document.exitFullscreen();
 const ligada = (on) => {
   $('cast').classList.toggle('on', on);

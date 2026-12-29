@@ -359,6 +359,9 @@ const S = [
         ['Toque em Fila para ver quem é o próximo.', fone(kar(`<div style="margin-top:auto" class="cx"><div style="flex:1">Luar do Quintal<small class="fr">Tocando agora</small></div>${B('Fila 2', 'al')}</div>${folha(`<h3>Fila</h3>${li('1. Roda de Viola', 'Bia canta')}${li('2. Moda Boa', 'Beto canta')}`, 'dp')}`), 'k')],
         ['Arraste pelos dois risquinhos para mudar a ordem.', fone(kar(folha(`<h3>Fila</h3><div class="tro"><div class="an">${li('1. Roda de Viola', 'Bia canta', '', '<span>＝</span>')}${li('2. Moda Boa', 'Beto canta', '', '<span class="al">＝</span>')}</div><div class="dp">${li('1. Moda Boa', 'Beto canta', '', '<span>＝</span>')}${li('2. Roda de Viola', 'Bia canta', '', '<span>＝</span>')}</div></div>`)), 'k')],
         ['Com pressa? Tocar agora passa a música na frente.', fone(kar(folha(`<h3>Moda Boa</h3><div class="cb">${B('Tocar agora', 'v al')}${B('Pôr na fila', 'am')}</div>`)), 'k')]]],
+      ['Cancelar a música', [
+        ['Escolheu errado ou desistiu? Toque em Cancelar.', fone(kar(`<div style="margin-top:auto" class="cx"><div style="flex:1">Luar do Quintal<small class="fr">Tocando agora</small></div>${B('Cancelar', 'al')}${B('Fila 2')}</div>`), 'k')],
+        ['Escolha: ir para a próxima ou parar tudo. A fila fica guardada.', fone(kar(folha(`<h3>Cancelar esta música?</h3>${B('Cancelar e tocar a próxima', 'am al')}${B('Cancelar e parar', 'v')}${B('Continuar cantando', 'v')}`)), 'k')]]],
       ['Cantar um show inteiro', [
         ['Na entrada do karaokê, escolha uma playlist em Shows e lives.', fone(kar(`<h3>Shows e lives</h3><div class="al">${li('Modão na Varanda', '20 músicas')}</div>${li('Roda do Quintal', '15 músicas')}`), 'k')],
         ['As músicas aparecem na ordem do show. Tocar tudo põe todas na fila.', fone(kar(`<div class="cb"><h3>Modão na Varanda</h3>${B('Tocar tudo', 'am al')}</div>${li('1. Luar do Quintal', 'Nina do Vale')}${li('2. Roda de Viola', 'Zé da Serra')}<div class="dp">${palcoK()}</div>`), 'k')],
@@ -381,7 +384,7 @@ const S = [
         ['No Android, puxe a barra do alto e toque em Transmitir tela.', fone(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:.5em">${B('Wi-Fi')}${B('Bluetooth')}${B(I('tv') + 'Transmitir', 'am al')}${B('Lanterna')}</div>`)],
         ['Escolha a sua TV. Os dois precisam estar no mesmo Wi-Fi.', fone(`<h3>Transmitir para</h3><div class="cx al">${I('tv')}TV da sala<span class="dp verde" style="margin-left:auto">${I('ok')}</span></div>`)],
         ['No karaokê, toque em TV, em Chromecast e em Abrir em tela cheia.', fone(`<h3>Cantar na TV</h3><div class="cb">${B('Smart TV')}${B('Chromecast', 'am')}</div>${B('Abrir em tela cheia', 'am al')}`, 'k')],
-        ['Para pausar, pular ou sair, toque na tela do celular.', `<div class="tvf al"><div class="canta">Puxa a cadeira</div><div class="dp cb" style="position:absolute;top:.5em;font-size:.8em">${B('Pausar')}${B('Próxima')}${B('Sair')}</div></div>`]]],
+        ['Para pausar, pular ou sair, toque na tela do celular.', `<div class="tvf al"><div class="canta">Puxa a cadeira</div><div class="dp cb" style="position:absolute;top:.5em;font-size:.8em">${B('Pausar')}${B('Próxima')}${B('Cancelar')}${B('Sair')}</div></div>`]]],
       ['Cifra grande na TV', [
         ['Abra a cifra e toque no símbolo da TV, no alto.', fone(`<div class="cb"><h3>Luar do Quintal</h3>${B(I('tv'), 'r al')}</div>${letra()}`)],
         ['Conecte com os 4 números, ou transmita a tela e toque em Abrir em tela cheia.', fone(`${topoC()}${letra()}${folha(`<b>Mostrar na TV</b><div class="cb">${B('Smart TV')}${B('Chromecast', 'am')}</div>${B('Abrir em tela cheia', 'am al')}`)}`)],

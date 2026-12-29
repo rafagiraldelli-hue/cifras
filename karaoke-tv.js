@@ -502,7 +502,7 @@
       carregado = '';
       P.stopVideo();
       $k('kvt-in').hidden = true;
-      return msg('A fila está vazia. Escolha uma música no celular.');
+      return msg(estado.prox.length ? 'Toque em Tocar no celular para seguir a fila.' : 'A fila está vazia. Escolha uma música no celular.');
     }
     /* o que já acabou ou falhou não volta a tocar com um reenvio do celular */
     var k = estado.item.key + '|' + estado.item.v;
