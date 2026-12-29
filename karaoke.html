@@ -396,6 +396,9 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 
 <div class="folha" id="f-tv" hidden role="dialog" aria-modal="true" aria-labelledby="ft-h"><div>
   <h2 id="ft-h">Cantar na TV</h2>
+  <div id="som"><h3>De onde sai o som?</h3>
+    <div class="chips" role="group" aria-label="De onde sai o som"><button data-som="0">Da TV</button><button data-som="1">Deste celular</button></div>
+    <p id="som-d"></p></div>
   <h3 id="tvs-suas">Suas TVs</h3>
   <ul class="lista" id="tvs-l"></ul>
   <p id="tvs-st" role="status"></p>
@@ -405,9 +408,6 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
   <ol id="tvj-0"><li>Na <b>TV</b>, abra o navegador de internet e digite este endereço:<b class="tvj-e" data-endereco="tv">rafestamusic.com.br/tv</b></li><li>A TV vai mostrar <b>4 números</b>. Digite aqui no celular:
     <form id="tvs-f" autocomplete="off"><input id="tvs-cod" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Os 4 números que aparecem na TV"><button class="solid">Conectar</button></form></li><li>Pronto! Escolha a música no celular e ela toca na TV.<small>Se a TV pedir o código da música, ela toca sem o celular: digite o número da música no controle da TV.</small></li></ol>
   <ol id="tvj-1" hidden><li>No celular, puxe para baixo a barra do alto da tela e toque em <b>Transmitir tela</b>.<small>Em alguns celulares o nome é Transmitir, Cast ou Smart View.</small></li><li>Escolha a sua <b>TV ou Chromecast</b> na lista.<small>O celular e a TV precisam estar no mesmo Wi-Fi.</small></li><li>Volte aqui e abra a tela do karaokê:<div class="r" style="margin-top:10px"><button class="solid" id="esp-ab">Abrir em tela cheia</button></div><small>Para pausar, pular ou sair, toque na tela do celular.</small></li></ol></div>
-  <div id="som"><h3>De onde sai o som?</h3>
-    <div class="chips" role="group" aria-label="De onde sai o som"><button data-som="0">Da TV</button><button data-som="1">Deste celular</button></div>
-    <p id="som-d"></p></div>
   <button class="ghost" id="tvs-qr" data-convidados>Mostrar o QR dos convidados na TV</button>
   <div class="r"><button class="ghost" id="tvs-off" hidden>Desconectar</button><button class="ghost" id="tvs-fecha">Fechar</button></div>
 </div></div>
@@ -1175,7 +1175,7 @@ const acesa = () => {
 document.addEventListener('visibilitychange', acesa);
 const somTela = () => {
   for (const b of document.querySelectorAll('[data-som]')) b.setAttribute('aria-pressed', (b.dataset.som == 1) == SOM);
-  $('som-d').textContent = SOM ? 'Ligue o celular na caixa pelo Bluetooth e deixe esta página aberta. A TV mostra a letra sem som.' : 'O som sai da TV, junto com a imagem.';
+  $('som-d').textContent = (SOM ? 'Ligue a caixa no Bluetooth do celular e deixe esta página aberta. A TV fica só com a imagem.' : 'O som sai da TV, ou da caixa ligada nela.') + (tv?.open ? '' : ' No Chromecast, quem decide é o celular.');
   $('at').hidden = !(SOM && tv?.open);
   $('at-v').textContent = String(ATR).replace('.', ',') + ' s';
 };
@@ -1271,7 +1271,7 @@ $('cast').onclick = () => {
   $('tvs-suas').hidden = $('tvj-ab').hidden = !L.length;
   tvjAbre(!L.length);
   $('tvs-off').hidden = !tv?.open;
-  $('som').hidden = $('tvs-qr').hidden = !tv?.open;
+  $('tvs-qr').hidden = !tv?.open;
   somTela();
   $('tvs-st').textContent = '';
   $('f-tv').hidden = false;

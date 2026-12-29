@@ -388,8 +388,9 @@ const S = [
         ['Ache a música e veja o número dela.', fone(`<h3>Catálogo</h3><div class="al">${li('Roda de Viola', 'Sertanejo', '<b class="dp" style="color:#ffd23f;font-size:1.4em">1204</b>')}</div>${li('Moda Boa', 'Sertanejo')}`)],
         ['Digite o número no controle da TV e aperte OK.', tv(`<div><div class="tf">${tx('1204')}</div><div class="dp">Roda de Viola</div></div>`) + `<div class="fone" style="width:9em;height:13em;gap:.5em"><div class="br" style="font-size:.6em;gap:.3em">${[1, 2, 3, 4].map((x) => B(x, 'r')).join('')}</div><div style="margin:auto">${B('OK', 'am r al')}</div></div>`, 'pilha']]],
       ['Som na caixa Bluetooth', [
-        ['Ligue o celular na caixa de som pelo Bluetooth.', fone(`<h3>Bluetooth</h3><div class="cx al">Caixa de som<span class="dp verde" style="margin-left:auto">${I('ok')}</span></div>`)],
-        ['Com a TV conectada, toque em TV e escolha o som Deste celular.', cantaTV() + fone(`<b>De onde sai o som?</b><div class="cb">${B('Da TV')}${B(troca('Deste celular', '<b style="color:#ffd23f">Deste celular</b>'), 'v al')}</div>`, 'k'), 'pilha'],
+        ['A TV tem Bluetooth? Ligue a caixa na TV e deixe o som Da TV.', cantaTV() + fone(`<b>De onde sai o som?</b><div class="cb">${B('Da TV', 'am al')}${B('Deste celular', 'v')}</div>`, 'k'), 'pilha'],
+        ['A TV não tem? Ligue a caixa no Bluetooth do celular.', fone(`<h3>Bluetooth</h3><div class="cx al">Caixa de som<span class="dp verde" style="margin-left:auto">${I('ok')}</span></div>`)],
+        ['No karaokê, toque em TV e escolha, no alto, o som Deste celular.', cantaTV() + fone(`<b>De onde sai o som?</b><div class="cb">${B('Da TV')}${B(troca('Deste celular', '<b style="color:#ffd23f">Deste celular</b>'), 'v al')}</div>`, 'k'), 'pilha'],
         ['Letra adiantada ou atrasada? Acerte em Mais cedo ou Mais tarde.', cantaTV() + fone(`<b>Imagem</b><div class="cb">${B('Mais cedo')}${B('Mais tarde', 'al')}</div>`, 'k'), 'pilha']]],
     ] },
   { id: 'convidados', n: 'Dar uma festa', d: 'A turma pede, canta e dá nota.', g: '#6fdcb4',
