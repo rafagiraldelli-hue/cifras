@@ -196,12 +196,6 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 .lista .por.ja { background: var(--g); color: var(--k); }
 .pls li { grid-template-columns: 1fr auto; }
 
-#chave { margin-top: 14px; padding: 16px; border-radius: 18px; background: var(--card); display: grid; gap: 10px; }
-#chave h2 { font: 400 20px var(--sign); margin: 0; }
-#chave ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-#chave p { margin: 0; color: var(--mut); }
-#chave a { color: var(--gk); font-weight: 650; }
-#chave .r { display: flex; gap: 8px; }
 
 /* o palco: o que toca agora e os controles, sempre à mão */
 #palco {
@@ -309,17 +303,6 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
   <div class="abas" id="sub" role="group" aria-label="O que mostrar" hidden><button data-sub="suc">Sucessos</button><button data-sub="todas">Todas</button><button data-sub="art">Cantores</button></div>
   <p id="info" role="status"></p>
   <ul class="lista" id="res"></ul>
-  <div id="chave" hidden>
-    <h2>Buscar no YouTube</h2>
-    <p>Para buscar qualquer música, cole aqui uma chave grátis do YouTube. Ela fica só neste celular. O catálogo funciona sem ela.</p>
-    <ol>
-      <li>Entre em <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer">YouTube Data API</a> com sua conta Google e toque em Ativar.</li>
-      <li>Vá em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Credenciais</a>, Criar credenciais, Chave de API.</li>
-      <li>Em Restrições do aplicativo, escolha Sites e adicione <b data-endereco="*">rafestamusic.com.br/*</b>.</li>
-      <li>Copie a chave e cole abaixo.</li>
-    </ol>
-    <div class="r"><input id="key" autocomplete="off" placeholder="Chave do YouTube" aria-label="Chave do YouTube"><button class="solid" id="key-ok">Salvar</button></div>
-  </div>
 </main>
 
 <section id="palco" aria-label="Tocando agora">
@@ -672,8 +655,7 @@ const inicio = () => {
     `</div>${E.length > 8 ? `<button class="ghost largo" id="e-mais">${todosE ? 'Mostrar menos' : `Mais ${E.length - 8} estilos`}</button>` : ''}<h2>Cantores</h2><div class="cantores">` +
     ARTS.slice(0, 10).map(([n]) => `<button data-art="${esc(n)}">${esc(n)}</button>`).join('') +
     '<button class="solid" data-t="art">Ver todos</button></div>' +
-    '<a class="ghost ytl" data-convidados href="catalogo.html?qr"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg><span>Convidados escolhem no celular<small>Mostre o QR e a música cai na sua fila</small></span></a>' +
-    '<button class="ghost ytl" data-t="yt"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg><span>Buscar no YouTube<small>Para música que não está aqui</small></span></button>';
+    '<a class="ghost ytl" data-convidados href="catalogo.html?qr"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg><span>Convidados escolhem no celular<small>Mostre o QR e a música cai na sua fila</small></span></a>';
 };
 $('ini').onclick = (e) => {
   const b = e.target.closest('button');
@@ -691,24 +673,22 @@ const mostrar = () => {
     tem = (n) => ws.every((w) => norm(n).includes(w)),
     casa = V.t == 'ini' && !ws.length;
   aberta = null;
-  $('chave').hidden = true;
   $('ini').hidden = !casa || !CAT.length;
   $('sub').hidden = V.t != 'gen';
   $('cab').hidden = V.t == 'ini';
   $('info').hidden = casa && !!CAT.length;
   $('sair').setAttribute('aria-label', casa ? 'Voltar às cifras' : 'Voltar');
-  $('q').placeholder = { gen: 'Buscar em ' + V.g, art: 'Buscar cantor', pls: 'Buscar repertório', yt: 'Buscar no YouTube', ini: 'Música, cantor ou código' }[V.t] || 'Buscar nesta lista';
+  $('q').placeholder = { gen: 'Buscar em ' + V.g, art: 'Buscar cantor', pls: 'Buscar repertório', ini: 'Música, cantor ou código' }[V.t] || 'Buscar nesta lista';
   if (!CAT.length) {
     $('res').innerHTML = '';
-    if (V.t != 'yt') return ($('info').textContent = 'Carregando…');
+    return ($('info').textContent = 'Carregando…');
   }
   if (casa) {
     $('res').innerHTML = '';
     return inicio();
   }
-  $('cab-t').textContent = { fav: 'Favoritas', cant: 'Já cantei', art: 'Cantores', pls: 'Repertórios', yt: 'YouTube' }[V.t] || V.g || V.n || '';
+  $('cab-t').textContent = { fav: 'Favoritas', cant: 'Já cantei', art: 'Cantores', pls: 'Repertórios' }[V.t] || V.g || V.n || '';
   $('cab-tudo').hidden = true;
-  if (V.t == 'yt') return yt();
   if (V.t == 'pls') {
     const L = PL.filter((p) => tem(p.name));
     $('info').textContent = L.length ? 'Toque no nome para ver as músicas.' : 'Nenhum repertório com esse nome.';
@@ -746,8 +726,8 @@ const mostrar = () => {
   $('info').textContent = `${VIS.length.toLocaleString('pt-BR')} ${VIS.length == 1 ? 'música' : 'músicas'}`;
   $('res').innerHTML = cs.map(linhaCantor).join('') + VIS.slice(0, mais).map(linha).join('') + (VIS.length > mais ? '<li><button class="ghost" id="mais">Mostrar mais</button></li>' : '');
   if (!VIS.length) {
-    $('info').textContent = ws.length ? 'Nada com esse nome aqui.' : V.t == 'fav' ? 'Toque no coração de uma música para guardar aqui.' : V.t == 'cant' ? 'As músicas que tocarem neste celular aparecem aqui.' : 'Lista vazia.';
-    if (ws.length) $('res').innerHTML = cs.map(linhaCantor).join('') + `<li><button class="solid" data-busca="${V.t == 'ini' ? 'yt' : 'ini'}">${V.t == 'ini' ? 'Buscar no YouTube' : 'Buscar em tudo'}</button></li>`;
+    $('info').textContent = ws.length ? (V.t == 'ini' ? 'Essa música ainda não está no acervo. Confira o nome ou peça para quem cuida do app.' : 'Nada com esse nome aqui.') : V.t == 'fav' ? 'Toque no coração de uma música para guardar aqui.' : V.t == 'cant' ? 'As músicas que tocarem neste celular aparecem aqui.' : 'Lista vazia.';
+    if (ws.length) $('res').innerHTML = cs.map(linhaCantor).join('') + (V.t == 'ini' ? '' : '<li><button class="solid" data-busca="ini">Buscar em tudo</button></li>');
   }
 };
 /* código e Enter: abre direto para pôr na fila */
@@ -758,58 +738,10 @@ $('q').onkeydown = (e) => {
 let qt = 0;
 $('q').oninput = () => {
   clearTimeout(qt);
-  qt = setTimeout(() => ((mais = 120), (V = { ...V, q: $('q').value }), history.replaceState({ ...history.state, kt: V }, ''), mostrar()), V.t == 'yt' ? 600 : 120);
+  qt = setTimeout(() => ((mais = 120), (V = { ...V, q: $('q').value }), history.replaceState({ ...history.state, kt: V }, ''), mostrar()), 120);
 };
-/* ---- busca no YouTube: chave grátis do dono, só neste celular ---- */
-const decod = (s) => new DOMParser().parseFromString(String(s || ''), 'text/html').documentElement.textContent;
-let ytSeq = 0;
-const yt = async () => {
-  const k = ls('ytkey'),
-    q = $('q').value.trim();
-  if (!k) {
-    $('res').innerHTML = '';
-    $('info').textContent = '';
-    $('chave').hidden = false;
-    return;
-  }
-  if (!q) {
-    $('res').innerHTML = '';
-    return ($('info').textContent = 'Digite o nome da música para buscar no YouTube.');
-  }
-  const n = ++ytSeq;
-  $('info').textContent = 'Buscando no YouTube…';
-  try {
-    const u = new URL('https://www.googleapis.com/youtube/v3/search');
-    for (const [a, b] of Object.entries({ part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '15', regionCode: 'BR', relevanceLanguage: 'pt', q: q + ' karaokê', key: k }))
-      u.searchParams.set(a, b);
-    const r = await fetch(u),
-      j = await r.json();
-    if (n != ytSeq) return;
-    if (!r.ok) {
-      const motivo = j?.error?.errors?.[0]?.reason || '';
-      $('res').innerHTML = '';
-      if (/quota/i.test(motivo)) return ($('info').textContent = 'Acabaram as buscas de hoje no YouTube. Amanhã volta. O catálogo continua funcionando.');
-      $('info').innerHTML = 'A chave do YouTube não funcionou. <button class="ghost" id="key-de-novo">Trocar a chave</button>';
-      $('key-de-novo').onclick = () => (ls('ytkey', null), mostrar());
-      return;
-    }
-    VIS = (j.items || [])
-      .filter((x) => x.id?.videoId)
-      .map((x) => ({ id: 'y:' + x.id.videoId, title: decod(x.snippet?.title), artist: decod(x.snippet?.channelTitle), genre: '', ky: [{ v: x.id.videoId, n: '' }] }));
-    $('info').textContent = VIS.length ? 'Do YouTube. Vídeo que não tocar na TV é pulado sozinho.' : 'Nada no YouTube com esse nome.';
-    $('res').innerHTML = VIS.map(linha).join('');
-  } catch {
-    if (n == ytSeq) $('info').textContent = 'Sem internet para buscar no YouTube.';
-  }
-};
-$('key-ok').onclick = () => {
-  const k = $('key').value.trim();
-  if (!/^[\w-]{30,60}$/.test(k)) return toast('Essa chave parece incompleta. Copie de novo.');
-  ls('ytkey', k);
-  $('key').value = '';
-  toast('Chave salva neste celular.');
-  mostrar();
-};
+/* a busca no YouTube com chave saiu do app: apaga a chave que ficou guardada */
+ls('ytkey', null);
 
 /* ---- pôr na fila: escolher a versão e quem canta ---- */
 let escolhido = null,

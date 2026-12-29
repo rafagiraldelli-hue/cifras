@@ -326,8 +326,8 @@
   const por = () => {
     document.head.append(css);
     document.body.append(pt, ps);
-    /* o endereço escrito nas ajudas (TV, chave do YouTube) é sempre o do site aberto */
-    for (const b of document.querySelectorAll('[data-endereco]')) b.textContent = b.dataset.endereco == '*' ? location.hostname + '/*' : location.host + location.pathname.replace(/[^/]*$/, '') + b.dataset.endereco;
+    /* o endereço escrito nas ajudas (TV) é sempre o do site aberto */
+    for (const b of document.querySelectorAll('[data-endereco]')) b.textContent = location.host + location.pathname.replace(/[^/]*$/, '') + b.dataset.endereco;
     if (tela && !eu) porta(tela, recado);
   };
   document.readyState == 'loading' ? document.addEventListener('DOMContentLoaded', por) : por();
