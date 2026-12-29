@@ -197,7 +197,7 @@
   const cv = document.createElement('dialog');
   cv.id = 'cv';
   cv.setAttribute('aria-labelledby', 'cv-t');
-  cv.innerHTML = `<h2 id="cv-t">Pedidos dos convidados</h2><p>Eles apontam a câmera, escolhem a música e o pedido cai aqui.</p><div id="cv-qr"></div><p id="cv-st" role="status"></p><div class="r"><button id="cv-lk">Mandar o link</button><button id="cv-off">Parar</button></div>${window.salaVoto ? '<button id="cv-nt" style="width:100%;margin-top:8px"></button>' : ''}<div id="cv-ped"></div><button class="am" id="cv-x" style="width:100%;margin-top:16px">Fechar</button>`;
+  cv.innerHTML = `${document.getElementById('tab-all') ? '<h2 id="cv-t">Pedidos para o violeiro</h2><p>A turma aponta a câmera e pede uma música. O pedido aparece aqui para você tocar.</p>' : '<h2 id="cv-t">Pedidos para cantar</h2><p>Quem quer cantar aponta a câmera, escolhe a música e entra na fila do karaokê.</p>'}<div id="cv-qr"></div><p id="cv-st" role="status"></p><div class="r"><button id="cv-lk">Mandar o link</button><button id="cv-off">Parar</button></div>${window.salaVoto ? '<button id="cv-nt" style="width:100%;margin-top:8px"></button>' : ''}<div id="cv-ped"></div><button class="am" id="cv-x" style="width:100%;margin-top:16px">Fechar</button>`;
   const $ = (id) => cv.querySelector('#' + id);
   const por = () => {
     document.head.append(css);
