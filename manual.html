@@ -259,6 +259,7 @@ const menu = (al) => `<div class="menu">${[['lupa', 'Explorar'], ['nota', 'Músi
   casa = (al) => `<div class="cb"><h3>Rafesta Music</h3>${B(I('eu'), 'r v' + (al == 'eu' ? ' al' : ''))}</div><div class="pt ${al == 'c' ? 'al' : ''}" style="background:#ff9a5c;color:#21170f"><b>Cifras</b></div><div class="pt ${al == 'k' ? 'al' : ''}" style="background:#5d2473"><b style="color:#ffd23f">Karaokê profissional</b></div>`,
   cif = (h) => `<div class="cb"><h3>Cifras</h3><span>${B(I('qr'), 'r v')}${B(I('mais'), 'r cl')}</span></div>${h}`,
   kar = (h, al = '') => `<div class="cb"><h3>Karaokê</h3><span>${B(I('qr'), 'r v' + (al == 'qr' ? ' al' : ''))}${B(I('tv'), 'r v' + (al == 'tv' ? ' al' : ''))}</span></div>${h}`,
+  ped = (t, al = 'al') => `<div class="cx ${al}" style="background:#6fdcb4;color:#11271f;padding-block:.5em">${I('qr')}<b>${t}</b></div>`,
   letra = (a = ['G', 'D', 'Em', 'C']) => `<div class="vs"><p><i>${a[0]}</i><br>Puxa a cadeira</p><p><i>${a[1]}</i><br>vem pra varanda</p><p><i>${a[2]}</i><br>Hoje a viola</p><p><i>${a[3]}</i><br>é quem comanda</p></div>`,
   topoC = (al = '') => `<div class="cb"><h3>Luar do Quintal</h3>${B('Opções', al == 'op' ? 'al' : '')}</div>`,
   barra = (al = '', tom = 'G') => `<div class="barra"><span class="st"><span class="${al == '-' ? 'al' : ''}">−</span><span>${tom}</span><span class="${al == '+' ? 'al' : ''}">+</span></span>${B(I('play') + 'Rolar', 'la' + (al == 'rola' ? ' al' : ''))}${B(I('aju'), 'r' + (al == 'aju' ? ' al' : ''))}</div>`,
@@ -383,16 +384,16 @@ const S = [
     f: '<circle cx="50" cy="42" r="26" fill="#fff"/><g class="f-gira"><path d="M24 42h52M30 28h40M30 56h40"/></g><path d="M50 4v12"/><path class="f-onda" d="M14 82l10-12"/><path class="f-onda b" d="M50 92V78"/><path class="f-onda c" d="M86 82L76 70"/>',
     L: [
       ['Pedidos para cantar', [
-        ['No karaokê, toque no símbolo do QR code.', fone(kar('', 'qr') + folha('<h3>Pedidos para cantar</h3><div class="qrc" style="margin:auto"></div>', 'dp'), 'k')],
+        ['No karaokê, toque em Pedidos para cantar.', fone(kar(ped('Pedidos para cantar')) + folha('<h3>Pedidos para cantar</h3><div class="qrc" style="margin:auto"></div>', 'dp'), 'k')],
         ['O convidado aponta a câmera. Não precisa de conta nem de instalar.', fone('<div class="qrc" style="margin:auto"></div>', 'k p') + fone(`<div style="margin:auto" class="al"><div class="qrc"></div></div><div class="dp cx">Abrir catálogo</div>`, 'p')],
         ['Ele escolhe, põe o nome, e a música cai na sua fila.', fone(`<h3>Fila</h3>${li('Moda Boa', 'Beto canta')}<div class="dp">${li('Roda de Viola', 'Bia canta')}</div>`, 'k p') + fone(`<b>Roda de Viola</b><div class="cx foco">${tx('Bia')}</div>${B('Pedir', 'am al')}`, 'p')],
         ['Deixe o app aberto no seu celular. Os pedidos valem por 12 horas.', fone(kar(`${li('Roda de Viola', 'Bia canta')}${li('Moda Boa', 'Beto canta')}<div class="dp">${li('Luar do Quintal', 'Duda canta')}</div>`) + palcoK('Roda de Viola'), 'k')]]],
       ['Nota da galera e ranking', [
         ['No fim da música, cada convidado dá as suas estrelas.', cantaTV() + fone(`<b style="text-align:center">Que nota a Bia merece?</b><div class="est al">${I('est').repeat(5)}</div>`), 'pilha'],
         ['A nota aparece na tela e entra no Ranking da noite, dentro da Fila.', tv('<div><h3>Nota</h3><div class="tf dp">97</div></div>') + fone(`<h3>Ranking da noite</h3><div class="al">${li('1. Bia', '97')}</div>${li('2. Beto', '91')}`, 'k'), 'pilha'],
-        ['Para desligar, abra o QR e toque em Nota da galera.', fone(kar(folha(`<h3>Pedidos para cantar</h3>${B(troca('Nota da galera: ligada', 'Nota da galera: desligada'), 'al')}`)), 'k')]]],
+        ['Para desligar, abra Pedidos para cantar e toque em Nota da galera.', fone(kar(folha(`<h3>Pedidos para cantar</h3>${B(troca('Nota da galera: ligada', 'Nota da galera: desligada'), 'al')}`)), 'k')]]],
       ['Pedidos para o violeiro', [
-        ['Em Cifras também há um QR. Toque nele e mostre para a turma.', fone(`<div class="cb"><h3>Cifras</h3>${B(I('qr'), 'r v al')}</div>${letra()}${folha('<h3>Pedidos para o violeiro</h3><div class="qrc" style="margin:auto"></div>', 'dp')}`)],
+        ['Em Cifras, toque em Pedidos para o violeiro e mostre o QR code.', fone(`${cif(ped('Pedidos para o violeiro'))}${folha('<h3>Pedidos para o violeiro</h3><div class="qrc" style="margin:auto"></div>', 'dp')}`)],
         ['Os pedidos viram uma lista. Toque em Abrir para tocar.', fone(cif(folha(`<b>Cifras pedidas</b>${li('Luar do Quintal', 'Duda pediu', B('Abrir', 'am al'))}${li('Moda Boa', 'Beto pediu', B('Abrir'))}`)))]]],
     ] },
   { id: 'pessoas', dono: 1, n: 'Liberar pessoas', d: 'Só quem administra o app vê este setor.', g: '#c3e06a',
@@ -413,7 +414,7 @@ const S = [
       ['A TV não conecta', ['Veja se a TV e o celular estão com internet.', 'Recarregue a página na TV e digite os 4 números de novo.', 'Se não der, coloque os dois no mesmo Wi-Fi.']],
       ['Estou sem som', ['Aumente o volume do celular, da TV e do karaokê.', 'Toque em TV e veja se o som sai Da TV ou Deste celular.', 'Confira se a caixa Bluetooth está conectada.']],
       ['Apareceu anúncio ou o vídeo não toca', ['Os vídeos são do YouTube, por isso pode haver anúncio.', 'Se um vídeo não puder tocar, o app tenta outra versão ou passa para a próxima música.']],
-      ['O pedido do convidado não chegou', ['Deixe o app aberto no celular de quem mostrou o QR.', 'Toque no QR. Se aparecer Receber, toque nele.']],
+      ['O pedido do convidado não chegou', ['Deixe o app aberto no celular de quem mostrou o QR.', 'Toque em Pedidos. Se aparecer Receber, toque nele.']],
       ['Estou sem internet', ['As cifras abrem, se o app já foi usado antes nesse aparelho.', 'Karaokê, TV e pedidos precisam de internet.']],
       ['A cifra está errada', ['Avise quem cuida do app, com o nome da música e o trecho. A correção vale para todos.']],
       ['O app parece antigo', ['Feche o app por completo e abra de novo com internet.']],

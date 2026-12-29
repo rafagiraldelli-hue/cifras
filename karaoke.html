@@ -160,6 +160,19 @@ main { padding: 4px var(--pad) 0; max-width: 760px; margin: 0 auto; }
 .cantores { display: flex; flex-wrap: wrap; gap: 8px; }
 .cantores button { min-height: 42px; background: var(--soft); font-size: 15px; }
 .cantores .solid { background: var(--ink); color: var(--bg); }
+/* pedidos da turma: botão com nome, no começo da tela */
+.pede { display: flex; align-items: center; gap: 12px; margin: 0 0 22px; padding: 12px; border-radius: 20px; background: #6fdcb4; color: #11271f; text-decoration: none; transition: transform 0.2s; }
+.pede:active { transform: scale(0.97); }
+.pede i { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 13px; background: #fff; }
+.pede svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2; }
+.pede span { flex: 1; min-width: 0; }
+.pede b { display: block; font-size: 17px; line-height: 1.2; font-weight: 750; }
+.pede small { display: block; margin-top: 3px; font-size: 14px; line-height: 1.3; font-weight: 550; color: inherit; }
+.pede em { flex: none; font-style: normal; font-weight: 700; font-size: 15px; padding: 9px 13px; border-radius: 99px; background: #11271f; color: #eafff6; }
+.pede { margin: 14px 0 4px; }
+header [data-convidados] { width: auto; padding: 0 6px; align-content: center; color: inherit; text-decoration: none; }
+header [data-convidados] small { font-size: 12px; line-height: 1; font-weight: 700; margin-top: 2px; }
+.pede:has(+ #ini[hidden]) { display: none; }
 .ytl { margin-top: 26px; width: 100%; min-height: 60px; border-radius: 16px; text-align: left; display: flex; align-items: center; gap: 12px; }
 .ytl small { display: block; color: var(--mut); font-weight: 450; font-size: 14px; }
 .ytl svg { flex: none; }
@@ -317,12 +330,13 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 <header>
   <a class="ic" id="sair" href="./" aria-label="Voltar às cifras"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
   <h1 id="tit">Karaokê</h1>
-  <a class="ic" data-convidados href="catalogo.html?qr" aria-label="Pedidos para cantar"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></a>
+  <a class="ic" data-convidados href="catalogo.html?qr" aria-label="Pedidos para cantar"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><small>Pedidos</small></a>
   <button class="ic" id="cast" aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><small>TV</small></button>
   <div id="tela" hidden><button id="cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="capa"></div><div id="esp"><button id="esp-p">Pausar</button><button id="esp-n">Próxima</button><button id="esp-x">Sair</button></div></div>
 </header>
 <main>
   <div class="busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Música, cantor ou código" autocomplete="off" aria-label="Buscar música ou artista"></div>
+  <a class="pede" id="pede" data-convidados href="catalogo.html?qr"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></i><span><b>Pedidos para cantar</b><small>Mostre o QR code e a turma entra na fila</small></span><em>Mostrar</em></a>
   <div id="ini"></div>
   <div class="cab" id="cab" hidden><b id="cab-t"></b><button class="solid" id="cab-tudo">Tocar tudo</button></div>
   <div class="abas" id="sub" role="group" aria-label="O que mostrar" hidden><button data-sub="suc">Sucessos</button><button data-sub="todas">Todas</button><button data-sub="art">Cantores</button></div>
@@ -684,7 +698,6 @@ const inicio = () => {
     `</div>${E.length > 8 ? `<button class="ghost largo" id="e-mais">${todosE ? 'Mostrar menos' : `Mais ${E.length - 8} estilos`}</button>` : ''}<h2>Cantores</h2><div class="cantores">` +
     ARTS.slice(0, 10).map(([n]) => `<button data-art="${esc(n)}">${esc(n)}</button>`).join('') +
     '<button class="solid" data-t="art">Ver todos</button></div>' +
-    '<a class="ghost ytl" data-convidados href="catalogo.html?qr"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg><span>Pedidos para cantar<small>Mostre o QR: o convidado escolhe e entra na fila</small></span></a>' +
     '<a class="ghost ytl" href="manual.html#karaoke"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8M12 17h.01"/></svg><span>Como usar o karaokê<small>Passo a passo, com TV e convidados</small></span></a>';
 };
 $('ini').onclick = (e) => {
