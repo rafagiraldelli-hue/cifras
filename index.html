@@ -135,10 +135,10 @@ h2 {
   font-size: 40px;
 }
 #casa {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   margin: 0 12px 0 0;
-  border-radius: 99px;
+  border-radius: 18px;
   background: var(--soft);
   color: inherit;
 }
@@ -154,7 +154,9 @@ h2 {
 @media (max-width: 379px) { .hd h1 { font-size: 34px; } }
 .pede:has(+ .sug + #homev[hidden]), .sug:has(+ #homev[hidden]) { display: none; }
 @media (min-width: 900px) { .pede { flex-wrap: wrap; } .pede em { flex: 1 0 100%; text-align: center; } }
-.hd a.ic small { display: block; font-size: 12px; line-height: 1; font-weight: 650; margin-top: 3px; }
+.hd .ic small { font-size: 12px; line-height: 1; font-weight: 650; margin-top: 3px; }
+.hd .ic { align-content: center; }
+#new:has(.so-web) svg { width: 22px; height: 22px; }
 .hd a.ic {
   width: auto;
   height: 52px;
@@ -1553,11 +1555,6 @@ body:has(#seq:not([hidden])) #next {
     padding: 0 12px;
   }
 }
-@media (max-width: 380px) {
-  #tools span {
-    display: none;
-  }
-}
 /* modo palco: rolando, a tela fica só com a letra e a cifra */
 body.roll #lib,
 body.roll #song .top,
@@ -2349,12 +2346,20 @@ html {
   stroke-width: 2;
   stroke-linecap: round;
 }
-@media (max-width: 480px) {
-  #kbtn span {
-    display: none;
+@media (max-width: 560px) {
+  #kbtn,
+  #tools {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 5px;
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 700;
   }
-  #kbtn {
-    padding: 0 12px;
+  #tools svg {
+    width: 20px;
+    height: 20px;
   }
 }
 #kara {
@@ -3085,7 +3090,7 @@ html.kon body {
 <script src="conta.js"></script>
 <script src="sugestao.js" defer></script>
 <script src="novidades.js" defer></script>
-<meta name="versao" content="821b36e7e1b5">
+<meta name="versao" content="2f5c887b10c1">
 </head><body><div id="hub" class="so-web" hidden>
 <div class="hb-t"><h1>Rafesta Music</h1><button class="ic" data-conta hidden aria-label="Entrar na conta" title="Sua conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></button></div>
 <div class="hb-p">
@@ -3097,7 +3102,7 @@ html.kon body {
 <div id="app">
 
 <aside id="lib">
-<div><div class="hd"><button class="ic so-web" id="casa" aria-label="Início: cifras ou karaokê" title="Início"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button><h1>Cifras</h1><a class="ic so-web" data-convidados href="catalogo.html?v=cifras&amp;qr" aria-label="Pedidos para o violeiro" title="Pedidos para o violeiro"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><small>Pedidos</small></a><button id="new" class="solid ic" aria-label="Adicionar cifra" title="Adicionar cifra"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div><div class="hd"><button class="ic so-web" id="casa" aria-label="Início: cifras ou karaokê" title="Início"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><small>Início</small></button><h1>Cifras</h1><a class="ic so-web" data-convidados href="catalogo.html?v=cifras&amp;qr" aria-label="Pedidos para o violeiro" title="Pedidos para o violeiro"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><small>Pedidos</small></a><button id="new" class="solid ic" aria-label="Adicionar cifra" title="Adicionar cifra"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><small class="so-web">Pedir</small></button></div>
 <input id="q" type="search" placeholder="Buscar ou trazer uma música" aria-label="Buscar música ou artista no caderno ou na internet">
 <nav class="tabs" aria-label="Seções"><button id="tab-home" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button id="tab-all" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Músicas</span></button><button id="tab-pl" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Playlists</span></button><button id="tab-af" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 19L16 9"/><path d="M4 16a8 8 0 0 1 16 0"/><circle cx="12" cy="19" r="1.4"/></svg><span>Afinador</span></button></nav>
 <a class="pede so-web" id="pede" data-convidados href="catalogo.html?v=cifras&amp;qr"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></i><span><b>Pedidos para o violeiro</b><small>Mostre o QR code e a turma pede música</small></span><em>Mostrar</em></a>
@@ -3767,8 +3772,10 @@ Letra da música aqui
     plSave(id);
     return id;
   };
+  /* as que a pessoa criou vêm antes das prontas, para não sumirem no meio delas */
+  const plMinha = (id) => WEB && !window.plPronta?.(id);
   const plOrder = () =>
-    Object.keys(pls).sort((a, b) => String(pls[a].name).localeCompare(String(pls[b].name), 'pt-BR'));
+    Object.keys(pls).sort((a, b) => plMinha(b) - plMinha(a) || String(pls[a].name).localeCompare(String(pls[b].name), 'pt-BR'));
   const n2 = (n) => n + (n == 1 ? ' música' : ' músicas');
   const NOG = 'Sem gênero',
     BASE = [
@@ -3857,6 +3864,14 @@ Letra da música aqui
     if (!q) return '';
     return `<li class="web"><button class="go" data-web ${fetching ? 'disabled' : ''}><span class="cv"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><b>${fetching ? 'Buscando “' + esc(fetching) + '”…' : (WEB ? (window.acesso?.dono() ? 'Pedir “' : 'Sugerir “') + esc(q) + '”' : 'Buscar “' + esc(q) + '” na internet e salvar')}</b><small><span>${fetching ? 'Achando a cifra mais tocada' : WEB ? (window.acesso?.dono() ? 'O Claude Code traz a cifra' : 'Não achou? Peça essa música') : 'Traz a versão mais tocada'}</span></small></button></li>`;
   };
+  /* a busca não achou na playlist, no gênero ou nas favoritas: mostra o que existe no caderno todo */
+  const foraDaqui = (k, onde) => {
+    const L = k ? emOrdem().filter((s) => temTudo(buscaDe(s), k) || COD['s:' + s.id] == k).slice(0, 30) : [];
+    return L.length
+      ? `<li class="lt">${onde}</li>` +
+          L.map((s) => `<li style="--g:${hue(gOf(s))}"><button class="go" data-id="${esc(s.id)}"><span class="cv" aria-label="Tom ${esc(keyName(s))}">${esc(keyName(s))}</span><b>${esc(s.title)}</b><small><span>${esc(s.artist || 'Sem artista')}</span><span>${esc(gOf(s))}</span></small></button></li>`).join('')
+      : '';
+  };
   const tabs = () => {
     const m = { fav: 'all', art: 'all' };
     for (const t of ['home', 'all', 'pl', 'af']) $('tab-' + t).setAttribute('aria-pressed', (m[tab] || tab) == t);
@@ -3879,7 +3894,7 @@ Letra da música aqui
         ids
           .map(
             (id) =>
-              `<li class="pl" style="--g:${plHue(id)}"><button class="go" data-pl="${esc(id)}"><span class="cv">${plSongs(id).length}</span><b>${esc(pls[id].name)}</b><small><span>${plLive(id) ? 'Ao vivo' : n2(plSongs(id).length)}</span></small></button></li>`,
+              `<li class="pl" style="--g:${plHue(id)}"><button class="go" data-pl="${esc(id)}"><span class="cv">${plSongs(id).length}</span><b>${esc(pls[id].name)}</b><small><span>${plMinha(id) ? 'Sua playlist' : plLive(id) ? 'Ao vivo' : n2(plSongs(id).length)}</span></small></button></li>`,
           )
           .join('');
       $('msg').textContent = !uid
@@ -3907,7 +3922,7 @@ Letra da música aqui
             : ''
         }</li>`;
       })
-      .join('') + (r.length ? '' : webRow());
+      .join('') + (r.length ? '' : foraDaqui(k, 'Fora desta playlist') + webRow());
     $('msg').textContent = r.length
       ? ''
       : L.length
@@ -3919,7 +3934,7 @@ Letra da música aqui
     const c = {};
     for (const s of plSongs(id)) c[gOf(s)] = (c[gOf(s)] || 0) + 1;
     const g = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
-    return g ? hue(g) : 'var(--soft)';
+    return g ? hue(g) : '#cfcfd8';
   };
   /* show ou live: pelo nome ("Show - Artista", como no karaokê) ou porque as músicas vêm do mesmo vídeo */
   const plLive = (id) => {
@@ -3964,8 +3979,9 @@ Letra da música aqui
       row = (t, html, more = '') =>
         html ? `<section><div class="hh"><h2>${t}</h2>${more}</div><div class="row">${html}</div></section>` : '';
     const ids = plOrder(),
-      live = ids.filter(plLive).sort((a, b) => (pls[b].t || 0) - (pls[a].t || 0)),
-      rep = ids.filter((id) => !plLive(id)),
+      suas = ids.filter(plMinha),
+      live = ids.filter((id) => !plMinha(id) && plLive(id)).sort((a, b) => (pls[b].t || 0) - (pls[a].t || 0)),
+      rep = ids.filter((id) => !plMinha(id) && !plLive(id)),
       rec = (ls('rec') || []).map(byId).filter(Boolean).slice(0, 10),
       fav = songs
         .filter((s) => mine[s.id]?.fav)
@@ -3977,9 +3993,10 @@ Letra da música aqui
       can = [...cantores()].sort((a, b) => b.n - a.n).slice(0, 10);
     $('homev').innerHTML =
       row('Tocadas há pouco', rec.map(sc).join('')) +
+      row('Suas playlists', suas.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
       row('Repertórios prontos', rep.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
       row('Shows e lives', live.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
-      row('Seu repertório', fav.map(sc).join(''), '<button class="lk" data-tab="fav">Ver tudo</button>') +
+      row('Suas favoritas', fav.map(sc).join(''), '<button class="lk" data-tab="fav">Ver tudo</button>') +
       (can.length > 1
         ? `<section><div class="hh"><h2>Cantores</h2><button class="lk" data-tab="art">Ver todos</button></div><div class="gg">${can
             .map((x) => `<button style="--g:${hue(gOf(x))}" data-art="${x.k}"><b>${esc(x.nome)}</b><small>${x.n}</small></button>`)
@@ -4205,6 +4222,8 @@ Letra da música aqui
     lisOlho.disconnect();
     if (!songs) return;
     if ((tab == 'home' || tab == 'af') && $('q').value.trim()) tab = 'all';
+    /* na aba Playlists: nenhuma com esse nome, procura nas músicas */
+    if (tab == 'pl' && !plOpen && $('q').value.trim() && !plOrder().some((id) => temTudo(norm(pls[id].name), norm($('q').value).trim()))) tab = 'all';
     const side = tab == 'home' || tab == 'af';
     $('homev').hidden = tab != 'home';
     $('tuner').hidden = tab != 'af';
@@ -4234,7 +4253,7 @@ Letra da música aqui
     $('gen').hidden = !songs.length;
     $('gen').classList.toggle('has', !!gen);
     $('gen').innerHTML =
-      `<button class="fv" data-fav aria-pressed="${only}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg>Repertório ${songs.filter((x) => mine[x.id]?.fav).length}</button><button class="fv" data-tab="art"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Cantores</button>` +
+      `<button class="fv" data-fav aria-pressed="${only}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg>Favoritas ${songs.filter((x) => mine[x.id]?.fav).length}</button><button class="fv" data-tab="art"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Cantores</button>` +
       gk
       .map(
         (g) =>
@@ -4267,14 +4286,14 @@ Letra da música aqui
           const c = (norm(s.title).match(/[a-z0-9]/)?.[0] || '#').toUpperCase().replace(/\d/, '#');
           if (c != L0) lt = `<li class="lt" aria-hidden="true">${(L0 = c)}</li>`;
         }
-        return lt + `<li style="--g:${hue(gOf(s))}" class="${s.id == cur ? 'on' : ''}"><button class="go" data-id="${esc(s.id)}" aria-current="${s.id == cur}"><span class="cv" aria-label="Tom ${esc(keyName(s))}">${esc(keyName(s))}</span><b>${esc(s.title)}</b><small><span>${esc(s.artist || 'Sem artista')}</span><span>${esc(gOf(s))}</span></small></button><button class="fav ic" data-f="${esc(s.id)}" aria-pressed="${f}" aria-label="No repertório: ${esc(s.title)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg></button></li>`;
+        return lt + `<li style="--g:${hue(gOf(s))}" class="${s.id == cur ? 'on' : ''}"><button class="go" data-id="${esc(s.id)}" aria-current="${s.id == cur}"><span class="cv" aria-label="Tom ${esc(keyName(s))}">${esc(keyName(s))}</span><b>${esc(s.title)}</b><small><span>${esc(s.artist || 'Sem artista')}</span><span>${esc(gOf(s))}</span></small></button><button class="fav ic" data-f="${esc(s.id)}" aria-pressed="${f}" aria-label="Favorita: ${esc(s.title)}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg></button></li>`;
       })
       .join('');
     /* mesma lista redesenhada (favorito, música aberta) fica do tamanho que estava, para não perder o lugar */
     const chave = [tab, tab == 'art' ? artOpen : gen, k].join('|');
     if (chave != lisChave) (lisChave = chave), (lisAte = PEDACO);
     const fim = () => (lisAte < r.length ? '<li class="mais" aria-hidden="true"></li>' : webRow());
-    $('list').innerHTML = nomes.map(artLi).join('') + linhas(0, lisAte) + fim();
+    $('list').innerHTML = nomes.map(artLi).join('') + linhas(0, lisAte) + (!r.length && (only || gen) ? foraDaqui(k, only ? 'Fora das favoritas' : 'Em outros gêneros') : '') + fim();
     const vigia = () => {
       const m = $('list').querySelector('li.mais');
       if (m) lisOlho.observe(m);
@@ -4292,7 +4311,7 @@ Letra da música aqui
     $('msg').textContent = r.length
       ? ''
       : only && !k
-        ? 'Toque na estrela das músicas que vocês vão tocar para montar o repertório.'
+        ? 'Toque na estrela das músicas que você mais toca. Elas ficam aqui.'
         : songs.length
           ? ''
           : 'Seu caderno está vazio. Busque ou cole a primeira cifra no botão +.';
@@ -4451,7 +4470,7 @@ Letra da música aqui
     $('easy').setAttribute('aria-checked', st.easy);
     /* com capotraste, o tom que soa não é o desenho que a mão faz: mostra a casa junto */
     $('tom').innerHTML =
-      esc(show(key, st.t, 1, useFlat(key, st.t))) + (st.capo ? `<small>capo ${st.capo}</small>` : '');
+      esc(show(key, st.t, 1, useFlat(key, st.t))) + `<small>${st.capo ? 'capo ' + st.capo : 'tom'}</small>`;
     $('tom').setAttribute(
       'aria-label',
       'Tom ' + show(key, st.t, 1, useFlat(key, st.t)) + (st.capo ? ', capotraste na ' + st.capo + 'ª casa' : ''),
@@ -4739,6 +4758,7 @@ Letra da música aqui
     }
   };
   const menu = (on) => {
+    if (WEB) $('pedir-del').hidden = !window.acesso?.dono();
     $('menu').hidden = !on;
     $('more').setAttribute('aria-expanded', on);
   };
@@ -6207,7 +6227,7 @@ Letra da música aqui
     menu(false);
     /* as que já têm esta música e as mais novas primeiro: a que a pessoa acabou de criar não some no meio das prontas */
     const tem = (id) => pls[id].songs.includes(cur),
-      ids = plOrder().sort((a, b) => tem(b) - tem(a) || (pls[b].t || 0) - (pls[a].t || 0));
+      ids = plOrder().sort((a, b) => plMinha(b) - plMinha(a) || tem(b) - tem(a) || (pls[b].t || 0) - (pls[a].t || 0));
     $('pp-list').innerHTML = ids.length
       ? ids
           .map(

@@ -207,7 +207,7 @@
       };
       var s = document.createElement('script');
       s.src = 'https://www.youtube.com/iframe_api';
-      s.onerror = function () { return msg('Não consegui carregar o YouTube. Confira a internet da TV.'); };
+      s.onerror = function () { return msg('Não consegui carregar o YouTube. Confira a internet' + (op.dentro ? '.' : ' da TV.')); };
       document.head.appendChild(s);
     });
     var letra = function () {

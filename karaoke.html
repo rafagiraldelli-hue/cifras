@@ -186,7 +186,8 @@ main { padding: 4px var(--pad) 0; max-width: 760px; margin: 0 auto; }
 .pede em { flex: none; font-style: normal; font-weight: 700; font-size: 15px; padding: 9px 13px; border-radius: 99px; background: #11271f; color: #eafff6; }
 .pede { margin: 14px 0 4px; }
 header [data-convidados] { width: auto; padding: 0 6px; align-content: center; color: inherit; text-decoration: none; }
-header [data-convidados] small { font-size: 12px; line-height: 1; font-weight: 700; margin-top: 2px; }
+#sair { align-content: center; color: inherit; text-decoration: none; }
+#sair small, header [data-convidados] small { font-size: 12px; line-height: 1; font-weight: 700; margin-top: 2px; }
 .pede:has(+ .sug + #ini[hidden]), .sug:has(+ #ini[hidden]) { display: none; }
 body .sug { margin: 10px 0 4px; }
 .ytl { margin-top: 26px; width: 100%; min-height: 60px; border-radius: 16px; text-align: left; display: flex; align-items: center; gap: 12px; }
@@ -343,7 +344,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 }
 </style>
 <script src="acesso.js"></script>
-<meta name="versao" content="821b36e7e1b5">
+<meta name="versao" content="2f5c887b10c1">
 </head>
 <body>
 <header>
@@ -767,7 +768,7 @@ const mostrar = () => {
   $('cab').hidden = V.t == 'ini';
   $('info').hidden = casa && !!CAT.length;
   $('sair').setAttribute('aria-label', casa ? 'Início: cifras ou karaokê' : 'Voltar');
-  $('sair').innerHTML = casa ? '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+  $('sair').innerHTML = casa ? '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><small>Início</small>' : '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><small>Voltar</small>';
   $('q').placeholder = { gen: 'Buscar em ' + V.g, art: 'Buscar cantor', pls: 'Buscar repertório', ini: 'Música, cantor ou código' }[V.t] || 'Buscar nesta lista';
   if (!CAT.length) {
     $('res').innerHTML = '';

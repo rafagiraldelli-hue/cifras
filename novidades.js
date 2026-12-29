@@ -8,10 +8,8 @@
     d: '29 de dezembro',
     l: [
       ['Playlist sem parar', 'Nas cifras, a próxima fica à mão e o karaokê emenda sozinho.'],
-      ['Cancelar a música', 'No karaokê, pare a que está tocando.'],
-      ['Karaokê das cifras no ritmo', 'A próxima linha avisa a hora de entrar: 3, 2, 1.'],
-      ['Busca mais rápida nas cifras', 'Escreva a música e o cantor juntos.'],
-      ['Cifras por cantor', 'Toque no nome e veja as músicas dele.'],
+      ['Suas playlists primeiro', 'As que você cria aparecem no começo.'],
+      ['Busca mais esperta', 'Escreva a música e o cantor juntos, em qualquer tela.'],
     ],
   };
   const hub = document.getElementById('hub'),

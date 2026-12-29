@@ -75,6 +75,8 @@
   };
   /* a conta (conta.js) trouxe coisas de outro aparelho: quem lê os dados da pessoa lê de novo */
   window.cifrasPonte = { avisar: () => banco && ouvintes.forEach(([c, f]) => c != 'songs' && f(docs(c, true))) };
+  /* veio pronta no app (e não criada pela pessoa) */
+  window.plPronta = (id) => !!banco?.playlists[id];
   window.claude = { web: true, use: async (n) => (n == 'db' ? db : n == 'user' ? { id: async () => 'eu' } : null) };
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();
