@@ -776,6 +776,30 @@ html.no-hub {
   color: var(--mut);
   border-radius: 0;
 }
+/* lista de cantores: letras para pular e, na cifra, o nome que leva às músicas dele */
+#gen button.le {
+  min-width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+#gen button.le::before {
+  content: none;
+}
+#list li.lt[data-l] {
+  scroll-margin-top: 150px;
+}
+#art button {
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  min-height: 0;
+  border-radius: 6px;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
 /* playlists em cartões, duas por linha */
 #list.grid {
   display: grid;
@@ -3581,11 +3605,35 @@ Letra da música aqui
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase();
   const byId = (id) => (songs || []).find((s) => s.id == id);
+  /* cantores:inicio */
+  /* o mesmo cantor escrito de dois jeitos (com & ou com "e", com ou sem espaço) vira um só, com o nome mais usado */
+  const artK = (a) => norm(a).replace(/&/g, 'e').replace(/^(os|as|o|a) (?=.)/, '').replace(/[^a-z0-9]+/g, '');
+  const juntaArt = (L) => {
+    const m = new Map();
+    for (const s of L) {
+      const k = artK(s.artist);
+      if (!k) continue;
+      const x = m.get(k) || m.set(k, { k, n: 0, nomes: {}, g: {} }).get(k);
+      x.n++;
+      x.nomes[s.artist] = (x.nomes[s.artist] || 0) + 1;
+      x.g[s.genre] = (x.g[s.genre] || 0) + 1;
+    }
+    const mais = (o) => Object.keys(o).sort((a, b) => o[b] - o[a])[0];
+    return [...m.values()]
+      .map((x) => ({ k: x.k, n: x.n, nome: mais(x.nomes).trim(), genre: mais(x.g) }))
+      .sort((a, b) => /^\d/.test(b.k) - /^\d/.test(a.k) || a.k.localeCompare(b.k, 'pt-BR'));
+  };
+  /* cantores:fim */
+  let artDe = null,
+    artL = [];
+  const cantores = () => (artDe == songs ? artL : ((artDe = songs), (artL = juntaArt(songs || []))));
 
   /* abas da lista: todas, repertório (estrela) ou playlists. "only" é o nome antigo do repertório */
   /* seções: início, músicas (todas ou só o repertório, "fav"), playlists e afinador. Abre sempre no início */
   let tab = 'home';
   let gen = null;
+  /* seção Cantores: null mostra todos; com um nome (chave de artK), as músicas dele */
+  let artOpen = null;
   /* playlists: cada uma é um documento com nome e a ordem das músicas, só de quem criou */
   let pls = {},
     plOpen = null,
@@ -3688,7 +3736,7 @@ Letra da música aqui
         ? plSongs(plOpen)
         : []
       : (songs || [])
-          .filter((s) => (tab != 'fav' || mine[s.id]?.fav) && (!gen || gOf(s) == gen))
+          .filter((s) => (tab == 'art' ? !artOpen || artK(s.artist) == artOpen : (tab != 'fav' || mine[s.id]?.fav) && (!gen || gOf(s) == gen)))
           .sort((a, b) => String(a.title).localeCompare(b.title, 'pt-BR'));
   /* busca sem resultado no caderno: oferece trazer da internet e salvar */
   const webRow = () => {
@@ -3697,7 +3745,7 @@ Letra da música aqui
     return `<li class="web"><button class="go" data-web ${fetching ? 'disabled' : ''}><span class="cv"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><b>${fetching ? 'Buscando “' + esc(fetching) + '”…' : (WEB ? 'Pedir “' + esc(q) + '”' : 'Buscar “' + esc(q) + '” na internet e salvar')}</b><small><span>${fetching ? 'Achando a cifra mais tocada' : WEB ? 'O Claude Code traz a cifra' : 'Traz a versão mais tocada'}</span></small></button></li>`;
   };
   const tabs = () => {
-    const m = { fav: 'all' };
+    const m = { fav: 'all', art: 'all' };
     for (const t of ['home', 'all', 'pl', 'af']) $('tab-' + t).setAttribute('aria-pressed', (m[tab] || tab) == t);
   };
   /* aba Playlists: sem playlist aberta mostra todas; com uma aberta, as músicas dela na ordem */
@@ -3760,7 +3808,11 @@ Letra da música aqui
     const g = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
     return g ? hue(g) : 'var(--soft)';
   };
+  /* show ou live: pelo nome ("Show - Artista", como no karaokê) ou porque as músicas vêm do mesmo vídeo */
   const plLive = (id) => {
+    const nome = String(pls[id].name);
+    if (/^missa/i.test(nome)) return false;
+    if (/ - |^studio bar|^ao vivo/i.test(nome)) return true;
     const L = plSongs(id),
       c = {};
     for (const s of L) {
@@ -3770,6 +3822,25 @@ Letra da música aqui
     return L.length > 2 && Math.max(0, ...Object.values(c)) >= L.length / 2;
   };
   let plForm = false;
+  /* uma linha da lista de cantores */
+  const artLi = (x) =>
+    `<li style="--g:${hue(gOf(x))}"><button class="go" data-art="${x.k}"><span class="cv">${x.n}</span><b>${esc(x.nome)}</b><small><span>${n2(x.n)}</span><span>${esc(gOf(x))}</span></small></button></li>`;
+  const artList = (k) => {
+    const L = cantores().filter((x) => norm(x.nome).includes(k)),
+      le = (x) => x.k[0].toUpperCase().replace(/\d/, '#');
+    let L0 = '';
+    const tem = [...new Set(L.map(le))].sort();
+    $('gen').hidden = !!k;
+    $('gen').innerHTML = tem.map((c) => `<button class="le" data-letra="${c}" aria-label="Ir para a letra ${c}">${c}</button>`).join('');
+    $('plhead').hidden = false;
+    $('plhead').innerHTML = `<button type="button" class="ghost" id="art-back">‹ Músicas</button><h2>Cantores</h2><p>${L.length.toLocaleString('pt-BR')} ${L.length == 1 ? 'nome' : 'nomes'}</p>`;
+    $('list').innerHTML = L.map((x) => {
+      const c = le(x);
+      return (!k && c != L0 ? `<li class="lt" data-l="${(L0 = c)}" aria-hidden="true">${c}</li>` : '') + artLi(x);
+    }).join('');
+    $('msg').textContent = '';
+    tabs();
+  };
   const homeDraw = () => {
     const card = (id) => {
         const n = plSongs(id).length;
@@ -3780,7 +3851,7 @@ Letra da música aqui
       row = (t, html, more = '') =>
         html ? `<section><div class="hh"><h2>${t}</h2>${more}</div><div class="row">${html}</div></section>` : '';
     const ids = plOrder(),
-      live = ids.filter(plLive),
+      live = ids.filter(plLive).sort((a, b) => (pls[b].t || 0) - (pls[a].t || 0)),
       rep = ids.filter((id) => !plLive(id)),
       rec = (ls('rec') || []).map(byId).filter(Boolean).slice(0, 10),
       fav = songs
@@ -3789,12 +3860,18 @@ Letra da música aqui
         .slice(0, 12),
       gs = {};
     for (const x of songs) gs[gOf(x)] = (gs[gOf(x)] || 0) + 1;
-    const gk = Object.keys(gs).sort((a, b) => gs[b] - gs[a] || a.localeCompare(b, 'pt-BR'));
+    const gk = Object.keys(gs).sort((a, b) => gs[b] - gs[a] || a.localeCompare(b, 'pt-BR')),
+      can = [...cantores()].sort((a, b) => b.n - a.n).slice(0, 10);
     $('homev').innerHTML =
       row('Tocadas há pouco', rec.map(sc).join('')) +
       row('Repertórios prontos', rep.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
-      row('Shows ao vivo', live.map(card).join('')) +
+      row('Shows e lives', live.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
       row('Seu repertório', fav.map(sc).join(''), '<button class="lk" data-tab="fav">Ver tudo</button>') +
+      (can.length > 1
+        ? `<section><div class="hh"><h2>Cantores</h2><button class="lk" data-tab="art">Ver todos</button></div><div class="gg">${can
+            .map((x) => `<button style="--g:${hue(gOf(x))}" data-art="${x.k}"><b>${esc(x.nome)}</b><small>${x.n}</small></button>`)
+            .join('')}</div></section>`
+        : '') +
       (songs.length
         ? `<section><div class="hh"><h2>Gêneros</h2><span class="ct">${n2(songs.length)}</span></div><div class="gg">${gk
             .map((g) => `<button style="--g:${hue(g)}" data-g="${esc(g)}"><b>${esc(g)}</b><small>${gs[g]}</small></button>`)
@@ -4028,6 +4105,14 @@ Letra da música aqui
     }
     if (tab == 'pl') return plList();
     $('plnew').hidden = $('plhead').hidden = true;
+    if (tab == 'art') {
+      const k = norm($('q').value);
+      /* a busca não achou aqui: procura no caderno todo */
+      if (k && !(artOpen ? order().some((s) => norm(s.title + ' ' + s.artist).includes(k)) : cantores().some((x) => norm(x.nome).includes(k)))) {
+        tab = 'all';
+        gen = null;
+      } else if (!artOpen) return artList(k);
+    }
     const only = tab == 'fav';
     const gs = {};
     for (const x of songs) if (!only || mine[x.id]?.fav) gs[gOf(x)] = (gs[gOf(x)] || 0) + 1;
@@ -4036,7 +4121,7 @@ Letra da música aqui
     $('gen').hidden = !songs.length;
     $('gen').classList.toggle('has', !!gen);
     $('gen').innerHTML =
-      `<button class="fv" data-fav aria-pressed="${only}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg>Repertório ${songs.filter((x) => mine[x.id]?.fav).length}</button>` +
+      `<button class="fv" data-fav aria-pressed="${only}"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg>Repertório ${songs.filter((x) => mine[x.id]?.fav).length}</button><button class="fv" data-tab="art"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Cantores</button>` +
       gk
       .map(
         (g) =>
@@ -4049,6 +4134,15 @@ Letra da música aqui
     const k = norm($('q').value),
       r = order().filter((s) => norm(s.title + ' ' + s.artist).includes(k) || (k && COD['s:' + s.id] == k));
     tabs();
+    /* um cantor aberto: nome dele no alto, sem os gêneros */
+    const um = tab == 'art' && cantores().find((x) => x.k == artOpen);
+    if (tab == 'art') {
+      $('gen').hidden = true;
+      $('plhead').hidden = false;
+      $('plhead').innerHTML = `<button type="button" class="ghost" id="art-back">‹ Cantores</button><h2>${esc(um?.nome || 'Cantor')}</h2><p>${n2(um?.n || 0)}</p>`;
+    }
+    /* a busca pelo nome mostra primeiro o cantor, para abrir todas as músicas dele */
+    const nomes = tab == 'all' && !gen && k.length > 2 ? cantores().filter((x) => x.n > 1 && norm(x.nome).includes(k)).sort((a, b) => b.n - a.n).slice(0, 3) : [];
     let L0 = '';
     const linhas = (de, ate) => r
       .slice(de, ate)
@@ -4056,7 +4150,7 @@ Letra da música aqui
         const f = !!mine[s.id]?.fav;
         /* sem busca, a lista ganha a letra inicial separando os grupos */
         let lt = '';
-        if (!k) {
+        if (!k && !um) {
           const c = (norm(s.title).match(/[a-z0-9]/)?.[0] || '#').toUpperCase().replace(/\d/, '#');
           if (c != L0) lt = `<li class="lt" aria-hidden="true">${(L0 = c)}</li>`;
         }
@@ -4064,10 +4158,10 @@ Letra da música aqui
       })
       .join('');
     /* mesma lista redesenhada (favorito, música aberta) fica do tamanho que estava, para não perder o lugar */
-    const chave = [tab, gen, k].join('|');
+    const chave = [tab, tab == 'art' ? artOpen : gen, k].join('|');
     if (chave != lisChave) (lisChave = chave), (lisAte = PEDACO);
     const fim = () => (lisAte < r.length ? '<li class="mais" aria-hidden="true"></li>' : webRow());
-    $('list').innerHTML = linhas(0, lisAte) + fim();
+    $('list').innerHTML = nomes.map(artLi).join('') + linhas(0, lisAte) + fim();
     const vigia = () => {
       const m = $('list').querySelector('li.mais');
       if (m) lisOlho.observe(m);
@@ -4190,10 +4284,8 @@ Letra da música aqui
       fl = useFlat(key, sh),
       nm = (c) => show(c, sh, st.easy, fl);
     $('ti').textContent = s.title;
-    $('art').innerHTML = [s.artist, s.genre && gOf(s)]
-      .filter(Boolean)
-      .map((x) => `<span>${esc(x)}</span>`)
-      .join('');
+    $('art').innerHTML =
+      (artK(s.artist) ? `<button type="button" data-art="${artK(s.artist)}" title="Ver as músicas de ${esc(s.artist)}">${esc(s.artist)}</button>` : '') + (s.genre ? `<span>${esc(gOf(s))}</span>` : '');
     $('main').style.setProperty('--g', hue(gOf(s)));
     $('bar').style.setProperty('--g', hue(gOf(s)));
     $('adj').style.setProperty('--g', hue(gOf(s)));
@@ -5559,6 +5651,7 @@ Letra da música aqui
       return;
     }
     if (g?.dataset.pl) return plGo(g.dataset.pl);
+    if (g?.dataset.art) return artGo(g.dataset.art);
     if (g) {
       ls('draft', null);
       job++;
@@ -5638,7 +5731,28 @@ Letra da música aqui
       toast('Não consegui excluir. Tente de novo.');
     }
   };
+  /* abre a lista de cantores (null) ou as músicas de um */
+  const artGo = (k) => {
+    tab = 'art';
+    artOpen = k;
+    plEdit = false;
+    $('q').value = '';
+    list();
+    if (cur && st) nav();
+    $('lib').scrollTo?.(0, 0);
+    if (!cur || $('lib').scrollHeight <= $('lib').clientHeight + 1) scrollTo(0, 0);
+  };
+  $('art').onclick = (e) => {
+    const b = e.target.closest('[data-art]');
+    if (!b) return;
+    /* no celular a cifra cobre a lista: fecha antes */
+    if (innerWidth < 900) home();
+    artGo(b.dataset.art);
+  };
   $('gen').onclick = (e) => {
+    const l = e.target.closest('[data-letra]');
+    if (l) return $('list').querySelector(`li[data-l="${l.dataset.letra}"]`)?.scrollIntoView({ block: 'start' });
+    if (e.target.closest('[data-tab]')) return artGo(null);
     if (e.target.closest('[data-fav]')) {
       tab = tab == 'fav' ? 'all' : 'fav';
       list();
@@ -5676,6 +5790,7 @@ Letra da música aqui
       return plGo(b.dataset.pl);
     }
     if (b.dataset.id) return open(b.dataset.id);
+    if (b.dataset.art || b.dataset.tab == 'art') return artGo(b.dataset.art || null);
     if (b.dataset.g) {
       gen = b.dataset.g;
       go('all');
@@ -5716,7 +5831,9 @@ Letra da música aqui
           ? () => kara(0)
           : innerWidth < 900 && document.body.classList.contains('in')
             ? $('song').hidden ? leave : home
-            : null;
+            : tab == 'art'
+              ? () => (artOpen ? artGo(null) : $('tab-home').click())
+              : null;
     if (fecha) {
       fecha();
       history.pushState({ hub: 1 }, '', '#cifras');
@@ -5756,7 +5873,8 @@ Letra da música aqui
   $('plhead').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.id == 'pl-back') plGo(null);
+    if (b.id == 'art-back') artOpen ? artGo(null) : $('tab-all').click();
+    else if (b.id == 'pl-back') plGo(null);
     else if (b.id == 'pl-save') {
       const P = pls[plOpen];
       if (P) pedir('playlist', 'Guardar playlist: ' + P.name, { id: plOpen, name: P.name, songs: plSongs(plOpen).map((s) => s.id) });

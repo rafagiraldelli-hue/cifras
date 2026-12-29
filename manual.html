@@ -297,6 +297,10 @@ const S = [
         ['Em Cifras, toque na busca, no alto da tela.', fone(cif(`<div class="cx vf al">Buscar ou trazer uma música</div>${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}${li('Roda de Viola', 'Sertanejo', '', capa('D'))}${menu()}`))],
         ['Escreva a música ou o cantor. Não precisa de acento.', fone(cif(`<div class="cx foco al">${I('lupa')}${tx('luar do quintal')}</div><div class="dp">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>${menu()}`))],
         ['Toque na música e a cifra abre.', fone(cif(`<div class="cx">luar do quintal</div><div class="al">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>`) + `<div class="dp" style="position:absolute;inset:0;background:#1e1610;padding:1em .9em">${topoC()}<br>${letra()}</div>`)]]],
+      ['Achar pelo cantor', [
+        ['Em Explorar, desça até Cantores e toque num nome. Ver todos abre a lista de A a Z.', fone(cif(`<div class="cb"><h3>Cantores</h3>${B('Ver todos', 'v')}</div><div class="al">${li('Nina do Vale', '24 músicas')}</div>${li('Zé da Serra', '18 músicas')}${menu('Explorar')}`))],
+        ['Aparecem todas as músicas dele. Toque numa para tocar.', fone(cif(`<h3>Nina do Vale</h3><div class="al">${li('Luar do Quintal', 'Nina do Vale', '', capa('G'))}</div>${li('Roda de Viola', 'Nina do Vale', '', capa('D'))}${menu()}`))],
+        ['Com a cifra aberta, toque no nome do cantor para ver as outras músicas.', fone(`<h3>Luar do Quintal</h3><div><u class="al">Nina do Vale</u></div>${letra()}`)]]],
       ['Mudar o tom para a sua voz', [
         ['Está alto ou baixo? Use o − e o + embaixo da cifra.', fone(`${topoC()}<div class="tro"><div class="an">${letra()}</div><div class="dp">${letra(['Ab', 'Eb', 'Fm', 'C#'])}</div></div>${barra('+', troca('G', 'Ab'))}`)],
         ['Todos os acordes mudam juntos, e o app lembra o seu tom.', fone(`${topoC()}<div class="tro"><div class="an">${letra(['Ab', 'Eb', 'Fm', 'C#'])}</div><div class="dp">${letra(['A', 'E', 'F#m', 'D'])}</div></div>${barra('+', troca('Ab', 'A'))}`)]]],
