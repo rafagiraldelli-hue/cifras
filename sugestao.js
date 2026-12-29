@@ -60,7 +60,11 @@
   };
   window.sugerir = (t = '') => {
     if (!d.isConnected) document.body.append(d);
-    if (t) $('sg-q').value = String(t).slice(0, MAX);
+    const corr = /^Correção/.test(t);
+    $('sg-t').textContent = corr ? 'Pedir correção' : 'Sugerir música';
+    d.querySelector('p').textContent = corr ? 'Conte o que está errado: a letra, um acorde ou o tom. Vai com o seu nome.' : 'Escreva a música e o cantor, ou cole o link de uma live ou playlist. Vai com o seu nome.';
+    /* correção aberta e não escrita não sobra na próxima sugestão */
+    if (t || /^Correção[^:]*:\s*$/.test($('sg-q').value)) $('sg-q').value = String(t).slice(0, MAX);
     $('sg-st').textContent = '';
     lista();
     if (!d.open) d.showModal();

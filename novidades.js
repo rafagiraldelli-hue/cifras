@@ -9,7 +9,7 @@
     l: [
       ['Cancelar a música', 'No karaokê, pare a que está tocando.'],
       ['Karaokê das cifras no ritmo', 'A próxima linha avisa a hora de entrar: 3, 2, 1.'],
-      ['Shows e lives', 'Playlists prontas, na ordem do show.'],
+      ['Busca mais rápida nas cifras', 'Escreva a música e o cantor juntos.'],
       ['Cifras por cantor', 'Toque no nome e veja as músicas dele.'],
       ['Sugira uma música', 'Escreva no app e ela chega para nós.'],
     ],

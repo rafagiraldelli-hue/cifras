@@ -343,7 +343,7 @@ ul.lista { list-style: none; margin: 0; padding: 0; }
 }
 </style>
 <script src="acesso.js"></script>
-<meta name="versao" content="cedf51d09882">
+<meta name="versao" content="59713ebc45d8">
 </head>
 <body>
 <header>
@@ -725,7 +725,7 @@ const IC = {
 /* fileira de playlists: os shows mais novos vêm primeiro */
 const fileira = (t, L, g) =>
   L.length
-    ? `<div class="hh"><h2>${t}</h2><button class="lk" data-gru="${g}">Ver todas</button></div><div class="row">${L.map((p) => `<button class="hc" data-abre="${esc(p.name)}" style="--c:${CORES[contar(p.itens, (c) => c.gen)[0]?.[0]] || '#ffd23f'}"><i>${p.itens.length}</i><span><b>${esc(p.name)}</b><small>${p.itens.length} músicas</small></span></button>`).join('')}</div>`
+    ? `<div class="hh"><h2>${t}</h2><button class="lk" data-gru="${g}">Ver todas</button></div><div class="row">${L.map((p) => `<button class="hc" data-abre="${esc(p.name)}" style="--c:${CORES[contar(p.itens, (c) => c.gen)[0]?.[0]] || '#ffd23f'}"><i>${p.itens.length}</i><span><b>${esc(p.name)}</b><small>${p.itens.length} ${p.itens.length == 1 ? 'música' : 'músicas'}</small></span></button>`).join('')}</div>`
     : '';
 const inicio = () => {
   const show = (p) => grupoDe(p.name) == GRUPOS[1];
@@ -787,7 +787,7 @@ const mostrar = () => {
       const P = L.filter((p) => grupoDe(p.name) == g);
       return P.length
         ? `<li class="sub">${g}</li>` +
-            P.map((p) => `<li><button class="abre" data-abre="${esc(p.name)}"><div class="t">${esc(p.name)}</div><div class="a">${p.itens.length} músicas</div></button><button class="por" data-pl="${PL.indexOf(p)}">Tocar tudo</button></li>`).join('')
+            P.map((p) => `<li><button class="abre" data-abre="${esc(p.name)}"><div class="t">${esc(p.name)}</div><div class="a">${p.itens.length} ${p.itens.length == 1 ? 'música' : 'músicas'}</div></button><button class="por" data-pl="${PL.indexOf(p)}">Tocar tudo</button></li>`).join('')
         : '';
     }).join('');
     return;
@@ -1069,6 +1069,16 @@ $('fila').onpointerdown = (e) => {
   };
 };
 for (const f of ['f-can', 'f-fila', 'f-por', 'f-tv']) {
+  /* o Voltar do celular fecha a janela aberta, em vez de sair do karaokê com a música tocando */
+  let vigia = null;
+  if (window.CloseWatcher)
+    new MutationObserver(() => {
+      if ($(f).hidden) vigia?.destroy(), (vigia = null);
+      else if (!vigia) {
+        vigia = new CloseWatcher();
+        vigia.onclose = () => ((vigia = null), ($(f).hidden = true));
+      }
+    }).observe($(f), { attributes: true, attributeFilter: ['hidden'] });
   /* com chaves: um onclick que devolve false cancela o clique (e o envio do formulário) */
   $(f).onclick = (e) => {
     if (e.target == $(f)) $(f).hidden = true;
