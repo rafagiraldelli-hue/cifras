@@ -1409,6 +1409,51 @@ html.no-hub {
     right: 20px;
   }
 }
+/* playlist aberta: a próxima música fica sempre à mão, também durante a rolagem */
+#seq {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#seq[hidden],
+#seq button[hidden] {
+  display: none;
+}
+#seq button {
+  min-height: 48px;
+  background: #ffffff1f;
+  color: #fff;
+}
+#seq-p {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.2;
+  text-align: left;
+  padding: 5px 18px;
+}
+#seq-p small {
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+#seq-p b {
+  font-size: 16px;
+  font-weight: 750;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#seq-p.ja {
+  background: var(--g);
+  color: var(--k);
+}
+.adj #seq {
+  display: none;
+}
+body:has(#seq:not([hidden])) #next {
+  display: none;
+}
 #row {
   display: flex;
   gap: 6px;
@@ -2916,6 +2961,9 @@ html.kon body {
 }
 #k-fim p {
   margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  text-wrap: balance;
   font-family: var(--sign);
 }
 #k-tocar {
@@ -2926,6 +2974,16 @@ html.kon body {
   min-height: 52px;
   padding: 0 28px;
   font-size: 18px;
+}
+#k-espera {
+  justify-self: center;
+  min-height: 48px;
+  padding: 0 24px;
+}
+#k-espera[hidden],
+#k-nx[hidden],
+#kara.remoto #k-espera {
+  display: none;
 }
 #kara footer {
   display: flex;
@@ -2955,6 +3013,17 @@ html.kon body {
   }
   #k-tv span {
     display: none;
+  }
+  /* com a Próxima à mão, os botões ficam em duas linhas */
+  .k-ctl:has(#k-nx:not([hidden])) {
+    flex-wrap: wrap;
+  }
+  .k-ctl:has(#k-nx:not([hidden])) #k-tv span {
+    display: inline;
+  }
+  .k-ctl:has(#k-nx:not([hidden])) :is(#k-pausa, #k-nx, #k-sair) {
+    order: 2;
+    flex: 1 0 30%;
   }
 }
 #k-sec {
@@ -3016,7 +3085,7 @@ html.kon body {
 <script src="conta.js"></script>
 <script src="sugestao.js" defer></script>
 <script src="novidades.js" defer></script>
-<meta name="versao" content="59713ebc45d8">
+<meta name="versao" content="821b36e7e1b5">
 </head><body><div id="hub" class="so-web" hidden>
 <div class="hb-t"><h1>Rafesta Music</h1><button class="ic" data-conta hidden aria-label="Entrar na conta" title="Sua conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></button></div>
 <div class="hb-p">
@@ -3108,6 +3177,7 @@ Letra da música aqui
 <button class="sw" id="cols" role="switch">Duas colunas<i></i></button>
 </div>
 <h3>Afinar de ouvido</h3><div id="tune"></div></div>
+<div id="seq" hidden><button id="seq-a" aria-label="Voltar para a música anterior">Anterior</button><button id="seq-p"><small></small><b></b></button></div>
 <div id="row"><div class="st" id="tom-wrap" role="group" aria-label="Tom"><button id="t-" aria-label="Meio tom abaixo">−</button><button id="tom" aria-expanded="false" aria-controls="p-tom"></button><button id="t+" aria-label="Meio tom acima">+</button></div>
 <div class="st" id="sp-wrap" role="group" aria-label="Velocidade da rolagem"><button id="v-" aria-label="Rolar mais devagar">−</button><output id="vel"></output><button id="v+" aria-label="Rolar mais rápido">+</button></div>
 <button id="play"></button><button id="kbtn" aria-label="Karaokê: letra grande para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg><span>Karaokê</span></button><button id="tools" aria-expanded="false" aria-controls="p-tools"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><span>Ajustes</span></button><span id="beat" hidden></span></div></div>
@@ -3118,9 +3188,9 @@ Letra da música aqui
 <header><div><h2 id="k-ti"></h2><p id="k-art"></p></div><span id="k-px"></span><b id="k-tom"></b></header>
 <div id="k-bar"><i></i></div>
 <div id="k-palco"><div id="k-rolo" tabindex="-1"></div>
-<div id="k-conta" hidden></div><div id="k-fim" hidden><p></p><button id="k-tocar">Tocar</button></div></div>
+<div id="k-conta" hidden></div><div id="k-fim" hidden><p></p><button id="k-tocar">Tocar</button><button id="k-espera" hidden>Esperar</button></div></div>
 <div id="k-acs" aria-hidden="true"></div>
-<footer><span id="k-sec" role="status"></span><span class="k-ctl"><span class="st" role="group" aria-label="Andamento"><button id="k-" aria-label="Mais devagar">−</button><output id="k-vel"></output><button id="k+" aria-label="Mais rápido">+</button></span><button id="k-modo" aria-pressed="false">Só no toque</button><button id="k-pausa">Pausar</button><button id="k-tv" hidden aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="20" r="1" fill="currentColor"/></svg><span>TV</span></button><button id="k-sair">Sair</button></span></footer>
+<footer><span id="k-sec" role="status"></span><span class="k-ctl"><span class="st" role="group" aria-label="Andamento"><button id="k-" aria-label="Mais devagar">−</button><output id="k-vel"></output><button id="k+" aria-label="Mais rápido">+</button></span><button id="k-modo" aria-pressed="false">Só no toque</button><button id="k-pausa">Pausar</button><button id="k-nx" hidden>Próxima</button><button id="k-tv" hidden aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="20" r="1" fill="currentColor"/></svg><span>TV</span></button><button id="k-sair">Sair</button></span></footer>
 <p id="k-dica"></p>
 <div id="k-in" aria-hidden="true"><div id="k-in-l"></div><div id="k-in-c"><small></small><strong></strong><span></span><em></em><b></b></div><div id="k-in-q" hidden><div></div>Peça sua música</div></div>
 <div id="k-esp"><button id="ke-p">Pausar</button><button id="ke-n">Próxima</button><button id="ke-x">Sair</button></div>
@@ -4476,11 +4546,28 @@ Letra da música aqui
       show(key, 0, 1, useFlat(key, 0)) +
       '. Subiu demais para cantar? Desça de meio em meio tom com − e +.';
   };
+  /* tocando em sequência: playlist (ou repertório) aberta, ou as favoritas */
+  const emSeq = () => (tab == 'pl' && !!plOpen) || tab == 'fav';
+  let seqEm = '',
+    seqId = '';
   const nav = () => {
     const o = order(),
-      i = o.findIndex((x) => x.id == cur),
-      P = o[i - 1],
-      N = i < 0 ? o[0] : o[i + 1];
+      sq = emSeq(),
+      qual = tab + (plOpen || '');
+    let i = o.findIndex((x) => x.id == cur);
+    if (sq && i >= 0) (seqEm = qual), (seqId = cur);
+    /* pedido de fora no meio da playlist: a próxima continua de onde ela parou */
+    const j = i < 0 && sq && seqEm == qual ? o.findIndex((x) => x.id == seqId) : -1,
+      P = i < 0 ? o[j] : o[i - 1],
+      N = i < 0 ? o[j + 1] : o[i + 1];
+    $('seq').hidden = !sq || (i < 0 && j < 0) || (!P && !N);
+    if (!$('seq').hidden) {
+      $('seq-a').hidden = !P;
+      $('seq-p').disabled = !N;
+      $('seq-p').firstElementChild.textContent = N ? 'Próxima' + (keyName(N) ? ', tom ' + keyName(N) : '') : `${(i < 0 ? j : i) + 1} de ${o.length}`;
+      $('seq-p').lastElementChild.textContent = N ? N.title : 'Última da lista';
+    }
+    $('k-nx').hidden = !sq || !N;
     for (const [e, x, t] of [
       ['n-prev', P, 'Anterior: '],
       ['n-next', N, 'Próxima: '],
@@ -4543,6 +4630,7 @@ Letra da música aqui
     draw();
     view('song');
     list();
+    $('seq-p').classList.remove('ja');
     ls('last', id);
     ls('rec', [id, ...(ls('rec') || []).filter((x) => x != id)].slice(0, 12));
     if (top) scrollTo(0, 0);
@@ -4678,11 +4766,30 @@ Letra da música aqui
     if (Math.abs(scrollY - pos) > 4) pos = scrollY;
     pos += (dt / 1000) * ui.v * 5;
     scrollTo(0, pos);
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return stop();
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
+      stop();
+      return $('seq-p').classList.toggle('ja', !$('seq-p').disabled);
+    }
     raf = requestAnimationFrame(tick);
   };
+  /* próxima ou anterior da playlist. Se estava rolando, a outra já abre rolando */
+  const seqVai = (e) => {
+    const b = $(e);
+    if (b.hidden || !b.dataset.id) return;
+    const rola = !!raf;
+    if (rola) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      lab(0);
+    }
+    open(b.dataset.id);
+    if (rola) play();
+  };
+  $('seq-a').onclick = () => seqVai('n-prev');
+  $('seq-p').onclick = () => seqVai('n-next');
   const play = () => {
     if (raf) return stop();
+    $('seq-p').classList.remove('ja');
     panel();
     palco(1);
     pos = scrollY;
@@ -4904,7 +5011,7 @@ Letra da música aqui
     C[1].textContent = onde == 'tvw' ? 'Escolha uma música no celular' : fim ? F.pl[0]?.[0] || 'Fim' : s?.title || '';
     C[2].textContent = onde == 'tvw' ? '' : fim ? F.pl[0]?.[1] || '' : s?.artist || '';
     C[3].textContent = onde == 'tvw' || fim ? '' : 'Tom ' + $('k-tom').textContent.replace('capo', ' capotraste ');
-    C[4].textContent = onde == 'kara' && !fim ? n || '' : '';
+    C[4].textContent = onde == 'kara' ? n || '' : '';
     p.classList.toggle('on', onde == 'tvw' || !!n || !!K.fim);
     const px = F.pl[0] ? `<b>A seguir</b>${esc(F.pl[0][0])}` : '';
     if ($('k-px').innerHTML != px) $('k-px').innerHTML = px;
@@ -4926,7 +5033,8 @@ Letra da música aqui
   const kLocal = () => kLimpa() && kTelao(kFila(), window.sala?.id() || '', K.n);
   let keT = 0;
   const keMostra = () => {
-    $('ke-p').textContent = K.pausa ? 'Continuar' : 'Pausar';
+    $('ke-p').textContent = K.fim ? 'Esperar' : K.pausa ? 'Continuar' : 'Pausar';
+    $('ke-p').hidden = !!K.fim && $('k-espera').hidden;
     $('ke-n').hidden = $('n-next').hidden;
     $('kara').classList.add('toque');
     clearTimeout(keT);
@@ -4940,11 +5048,36 @@ Letra da música aqui
     $('k-tocar').dataset.id = nx ? nx.id : '';
     $('k-fim').hidden = false;
     if (nx && !$('kara').classList.contains('remoto')) $('k-tocar').focus();
+    K.acabou = performance.now();
+    /* na playlist, a próxima entra sozinha em 10 segundos; "Esperar" segura */
+    $('k-tocar').textContent = 'Tocar';
+    $('k-espera').hidden = !(nx && emSeq());
+    if (!$('k-espera').hidden) {
+      K.n = 10;
+      const falta = () => {
+        if (!K.n) return $('k-tocar').click();
+        $('k-tocar').textContent = 'Tocar já (' + K.n + ')';
+        kLocal();
+        kEnvia();
+        K.conta = setTimeout(() => (K.n--, falta()), 1000);
+      };
+      falta();
+    }
     kLocal();
     if (kLimpa()) keMostra(), clearTimeout(keT);
     kEnvia();
   };
+  const kEspera = () => {
+    clearTimeout(K.conta);
+    K.conta = K.n = 0;
+    $('k-espera').hidden = true;
+    $('k-tocar').textContent = 'Tocar';
+    kLocal();
+    kEnvia();
+  };
   const kPasso = (d) => {
+    /* no fim, o pedal chama a próxima (o toque que sobrou da última linha não conta) */
+    if (K.fim && d > 0 && !$('k-tocar').hidden && performance.now() - K.acabou > 1500) return $('k-tocar').click();
     if (K.conta || K.fim) return;
     const now = performance.now() / 1000;
     if (d > 0) {
@@ -5322,7 +5455,7 @@ Letra da música aqui
       K.fim = 0;
       $('k-fim').hidden = true;
     }
-    kTelao(limpaFila(m.fila), limpaSala(m.sala), Math.max(0, Math.min(9, m.conta | 0)));
+    kTelao(limpaFila(m.fila), limpaSala(m.sala), Math.max(0, Math.min(10, m.conta | 0)));
     if (ii != K.i) kDraw();
   };
   const tvEspera = async () => {
@@ -5400,8 +5533,9 @@ Letra da música aqui
       await screen.orientation?.lock?.('landscape');
     } catch {}
   };
-  $('ke-p').onclick = () => (kPausa(), keMostra());
-  $('ke-n').onclick = () => {
+  $('ke-p').onclick = () => (K.fim ? kEspera() : kPausa(), keMostra());
+  $('k-espera').onclick = kEspera;
+  $('ke-n').onclick = $('k-nx').onclick = () => {
     const id = $('n-next').dataset.id;
     if (!$('n-next').hidden && id) open(id), kara(1);
   };
@@ -5410,7 +5544,7 @@ Letra da música aqui
   $('kara').addEventListener(
     'click',
     (e) => {
-      if (!kLimpa() || e.target.closest('#k-esp, #k-tocar')) return;
+      if (!kLimpa() || e.target.closest('#k-esp, #k-fim button')) return;
       const tinha = $('kara').classList.contains('toque');
       if (!K.mao || K.fim || !e.target.closest('.kl')) keMostra();
       if (!K.mao && !tinha) e.stopPropagation();
@@ -5423,7 +5557,7 @@ Letra da música aqui
   $('kbtn').onclick = () => kara(1);
   $('kar2').onclick = () => kara(1);
   $('k-sair').onclick = () => kara(0);
-  $('k-pausa').onclick = () => kPausa();
+  $('k-pausa').onclick = () => (K.fim ? kEspera() : kPausa());
   $('k-').onclick = () => ((K.rate = Math.max(0.5, Math.round((K.rate - 0.1) * 10) / 10)), kVel());
   $('k+').onclick = () => ((K.rate = Math.min(2, Math.round((K.rate + 0.1) * 10) / 10)), kVel());
   $('k-tocar').onclick = () => {

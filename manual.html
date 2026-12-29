@@ -343,7 +343,8 @@ const S = [
         ['Use ↑ e ↓ para mudar de lugar e ✕ para tirar.', fone(`<h3>Churrasco</h3><div class="tro"><div class="an">${li('Roda de Viola', '1ª', B('↓', 'r'))}${li('Luar do Quintal', '2ª', B('↑', 'r al'))}</div><div class="dp">${li('Luar do Quintal', '1ª', B('↓', 'r'))}${li('Roda de Viola', '2ª', B('↑', 'r'))}</div></div>`)]]],
       ['Tocar a playlist inteira', [
         ['Toque em Começar. A primeira cifra abre.', fone(`<h3>Churrasco</h3><div>${B('Começar', 'cl al')}</div>${li('Luar do Quintal', '1ª')}${li('Roda de Viola', '2ª')}<div class="dp" style="position:absolute;inset:0;background:#1e1610;padding:1em .9em">${topoC()}<br>${letra()}</div>`)],
-        ['No fim da cifra, toque na próxima.', fone(`${topoC()}${letra()}<div class="barra">${B('Anterior', 'v')}${B('Roda de Viola', 'cl al')}</div>`)]]],
+        ['A próxima fica sempre embaixo. Um toque e ela abre.', fone(`${topoC()}${letra()}<div class="barra">${B('Anterior', 'v')}${B('Próxima: Roda de Viola', 'cl al')}</div>`)],
+        ['No Karaokê, a próxima entra sozinha. Quer um tempo? Toque em Esperar.', fone(`<h3>Próxima: Roda de Viola</h3><div>${B('Tocar já (10)', 'cl')}</div><br><div>${B('Esperar', 'v al')}</div>`)]]],
     ] },
   { id: 'karaoke', n: 'Karaokê', d: 'Vídeo, fila e a sua vez de cantar.', g: '#ff8fb8',
     f: '<g class="f-bal"><rect x="36" y="8" width="28" height="46" rx="14" fill="#fff"/><path d="M36 26h28M36 38h28"/><path d="M24 42a26 26 0 0 0 52 0M50 68v22M34 90h32"/></g>',
