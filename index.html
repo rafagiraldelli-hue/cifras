@@ -2521,6 +2521,10 @@ html {
   line-height: 1;
   font-weight: 700;
 }
+#tvb { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 46px; margin: 10px 0 0; padding: 8px 16px; border: 0; border-radius: 99px; background: var(--soft); color: inherit; font-size: 15px; font-weight: 650; }
+#tvb[hidden] { display: none; }
+#tvb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+#tvb.on { background: #6fdcb4; color: #11271f; }
 #cast[hidden] {
   display: none;
 }
@@ -3091,7 +3095,7 @@ html.kon body {
 <script src="conta.js"></script>
 <script src="sugestao.js" defer></script>
 <script src="novidades.js" defer></script>
-<meta name="versao" content="dbffa4191980">
+<meta name="versao" content="f357c3b68d25">
 </head><body><div id="hub" class="so-web" hidden>
 <div class="hb-t"><h1>Rafesta Music</h1><button class="ic" data-conta hidden aria-label="Entrar na conta" title="Sua conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></button></div>
 <div class="hb-p">
@@ -3105,6 +3109,7 @@ html.kon body {
 <aside id="lib">
 <div><div class="hd"><button class="ic so-web" id="casa" aria-label="Início: cifras ou karaokê" title="Início"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><small>Início</small></button><h1>Cifras</h1><a class="ic so-web" data-convidados href="catalogo.html?v=cifras&amp;qr" aria-label="Pedidos para o violeiro" title="Pedidos para o violeiro"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><small>Pedidos</small></a><button id="new" class="solid ic" aria-label="Adicionar cifra" title="Adicionar cifra"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><small class="so-web">Pedir</small></button></div>
 <input id="q" type="search" placeholder="Buscar ou trazer uma música" aria-label="Buscar música ou artista no caderno ou na internet">
+<button type="button" id="tvb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg><span>Ligar na TV</span></button>
 <nav class="tabs" aria-label="Seções"><button id="tab-home" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button id="tab-all" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Músicas</span></button><button id="tab-pl" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Playlists</span></button><button id="tab-af" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 19L16 9"/><path d="M4 16a8 8 0 0 1 16 0"/><circle cx="12" cy="19" r="1.4"/></svg><span>Afinador</span></button></nav>
 <a class="pede so-web" id="pede" data-convidados href="catalogo.html?v=cifras&amp;qr"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></i><span><b>Pedidos para o violeiro</b><small>Mostre o QR code e a turma pede música</small></span><em>Mostrar</em></a>
 <button type="button" class="sug so-web" data-sugerir=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM12 8v5M9.5 10.5h5"/></svg>Faltou uma música? Sugira aqui</button>
@@ -4425,8 +4430,9 @@ Letra da música aqui
     const r = o.filter((p) => !p.tab);
     return r.length ? r : o;
   };
-  /* quanto um passo dura sem tempo gravado: linha de letra 8 batidas, linha de acordes 4 por acorde */
-  const durPasso = (p, bpm) => (60 / bpm) * (p.k == 'l' ? 8 : Math.max(p.n, 1) * 4);
+  /* quanto um passo dura sem tempo gravado: linha de acordes, 4 batidas por acorde; linha de letra, 8 batidas,
+     ou mais compassos se for comprida: ninguém canta mais que umas 6 letras por segundo */
+  const durPasso = (p, bpm) => (60 / bpm) * 4 * (p.k == 'l' ? Math.max(2, Math.round((p.c * 0.16 * bpm) / 240)) : Math.max(p.n, 1));
   /* segundos por letra nesta música: a mediana, sem as linhas que têm espera depois */
   const passoDe = (L) => {
     const v = L.filter(([c, g]) => c > 3 && g > 0.3).map(([c, g]) => g / c).sort((a, b) => a - b);
@@ -4461,7 +4467,7 @@ Letra da música aqui
       for (let i = f + 1; i < ps.length; i++)
         if (t[i] == null) {
           const nx = t.slice(i + 1).find((x) => x != null);
-          t[i] = Math.max(t[i - 1], Math.min(t[i - 1] + durPasso(ps[i - 1], bpm), nx ?? Infinity));
+          t[i] = Math.max(t[i - 1], Math.min(t[i - 1] + (ps[i - 1].k == 'l' ? 480 / bpm : durPasso(ps[i - 1], bpm)), nx ?? Infinity));
         }
       return t;
     }
@@ -4732,6 +4738,7 @@ Letra da música aqui
     ls('last', id);
     ls('rec', [id, ...(ls('rec') || []).filter((x) => x != id)].slice(0, 12));
     if (top) scrollTo(0, 0);
+    tvMostra();
   };
   const home = () => {
     stop();
@@ -4743,6 +4750,7 @@ Letra da música aqui
     view('none');
     list();
     scrollTo(0, 0);
+    tvMostra();
   };
   const change = (o) => {
     Object.assign(st, o);
@@ -4750,6 +4758,7 @@ Letra da música aqui
     keep(cur);
     draw();
     list();
+    tvMostra();
   };
 
   /* ---- rolagem ---- */
@@ -4784,7 +4793,9 @@ Letra da música aqui
   let mt = 0,
     due = 0,
     taps = [];
-  const bpm = () => mine[cur]?.bpm || byId(cur)?.bpm || 90;
+  /* na TV vale o andamento do celular, que ele manda junto */
+  let tvBpm = 0;
+  const bpm = () => tvBpm || mine[cur]?.bpm || byId(cur)?.bpm || 90;
   const beat = () => {
     while (due < ac.currentTime + 0.12) {
       const o = ac.createOscillator(),
@@ -5058,10 +5069,12 @@ Letra da música aqui
   };
   const kVel = () => (($('k-vel').textContent = K.rate.toFixed(1).replace('.', ',') + '×'), kEnvia());
   const kTick = (n) => {
-    const dt = Math.min(0.1, (n - K.last) / 1000);
+    const real = Math.max(0, (n - K.last) / 1000),
+      dt = Math.min(0.1, real);
     K.last = n;
     if (!K.pausa && !K.conta && !K.fim) {
-      K.t += dt * K.rate;
+      /* com a TV ligada, a tela do celular apagou e voltou: ele alcança a TV, que seguiu sozinha */
+      K.t += (tvConn?.open || TVM ? real : dt) * K.rate;
       let mudou = false;
       /* só no toque: espera no fim da linha até a pessoa passar */
       if (K.mao) K.t = Math.min(K.t, Math.max(K.ts[K.i], kFimPasso(K.i) - 0.03));
@@ -5240,7 +5253,6 @@ Letra da música aqui
     removeEventListener('keydown', kTecla, true);
     $('kara').classList.toggle('remoto', !!(on && remoto));
     $('tvs').hidden = true;
-    if (!on) kEnvia({ on: false });
     if (!on) {
       /* o ritmo de quem toca fica guardado neste aparelho, por música */
       if (!remoto && !TVM && cur && K.ps.length) {
@@ -5250,6 +5262,7 @@ Letra da música aqui
         ls('kv', v);
       }
       $('kara').hidden = true;
+      tvMostra();
       try {
         if (document.fullscreenElement && !document.body.classList.contains('roll')) document.exitFullscreen?.()?.catch(() => {});
       } catch {}
@@ -5292,7 +5305,7 @@ Letra da música aqui
         K.conta = 0;
         kEnvia();
         const agora = performance.now() / 1000;
-        Object.assign(K, { passo: agora, toque: agora, iToque: 0, auto: false });
+        Object.assign(K, { last: agora * 1000, passo: agora, toque: agora, iToque: 0, auto: false });
         return;
       }
       $('k-conta').textContent = n--;
@@ -5310,7 +5323,8 @@ Letra da música aqui
   const TVM = new URLSearchParams(location.search).has('tv');
   const PID = 'cifrasfaceis-tv-';
   const CAST_OK = !TVM && (WEB || /^(localhost|127\.0\.0\.1)$/.test(location.hostname));
-  let tvConn = null,
+  let tvCaiu = false,
+    tvConn = null,
     tvPeer = null,
     tvBeat = 0,
     tvCod = '';
@@ -5338,13 +5352,14 @@ Letra da música aqui
   function kEnvia(extra) {
     if (!tvConn?.open || TVM) return;
     const nx = !$('n-next').hidden && byId($('n-next').dataset.id);
-    const x = !$('kara').hidden && tvTem != cur && byId(cur);
+    const x = (!$('kara').hidden || extra?.on) && tvTem != cur && byId(cur);
     try {
       tvConn.send({
         on: !$('kara').hidden,
         song: cur,
         musica: x ? { title: x.title, artist: x.artist, genre: x.genre, key: x.key, text: x.text, kt: x.kt, bpm: x.bpm } : undefined,
         st: { t: st.t, capo: st.capo, easy: st.easy },
+        bpm: bpm(),
         i: K.i,
         t: K.t,
         rate: K.rate,
@@ -5360,20 +5375,49 @@ Letra da música aqui
       if (x) tvTem = cur;
     } catch {}
   }
+  /* fora do karaokê a TV também acompanha: mostra a cifra aberta, parada, e anda com a folha do celular */
+  const tvLinha = () => {
+    const alt = document.documentElement.scrollHeight - innerHeight,
+      y = innerHeight * (0.2 + 0.6 * (alt > 0 ? Math.min(1, scrollY / alt) : 0)),
+      L = $('sheet').children;
+    if (scrollY < 20) return 0;
+    let r = 0;
+    for (let i = 0; i < L.length; i++) if (L[i].offsetParent && L[i].getBoundingClientRect().top <= y) r = i;
+    return r;
+  };
+  const tvMostra = () => {
+    if (!tvConn?.open || TVM || !$('kara').hidden) return;
+    if (!cur || $('song').hidden || naHub()) return kEnvia({ on: false });
+    kEnvia({ on: true, li: tvLinha(), i: 0, t: 0, rate: 1, pausa: true, mao: false, fim: 0, conta: 0 });
+  };
+  let tvRol = 0;
+  addEventListener('scroll', () => {
+    if (!tvConn?.open || tvRol || !$('kara').hidden || $('song').hidden) return;
+    tvRol = setTimeout(() => ((tvRol = 0), tvMostra()), 200);
+  }, { passive: true });
+  /* o botão da TV na lista: liga, e mostra que está ligada, sem precisar abrir uma música */
+  const tvBotao = (on, st) => {
+    const b = $('tvb');
+    b.classList.toggle('on', !!on);
+    b.querySelector('span').textContent = st || (on ? (tvLista().find((x) => x.cod == tvCod)?.nome || 'TV') + ' ligada' : 'Ligar na TV');
+  };
   const tvLigada = (on) => {
     for (const b of ['k-tv', 'cast']) {
       $(b).classList.toggle('on', on);
       $(b).setAttribute('aria-label', on ? 'TV conectada: toque para ver' : 'Transmitir para a TV');
     }
     clearInterval(tvBeat);
-    if (on) tvBeat = setInterval(() => !$('kara').hidden && kEnvia(), 1000);
+    /* tela do celular apagada: a posição dele parou, então não manda e a TV segue sozinha */
+    if (on) tvBeat = setInterval(() => !$('kara').hidden && performance.now() - K.last < 1000 && kEnvia(), 1000);
+    tvBotao(on);
   };
-  const tvConecta = async (cod) => {
-    $('tvs-st').textContent = 'Conectando…';
+  let tvVolta = 0;
+  const tvConecta = async (cod, quieto) => {
+    if (!quieto) $('tvs-st').textContent = 'Conectando…';
     try {
       await peerLib();
     } catch {
-      return ($('tvs-st').textContent = 'Não consegui carregar a conexão. Confira a internet.');
+      return quieto || ($('tvs-st').textContent = 'Não consegui carregar a conexão. Confira a internet.');
     }
     if (tvConn?.open && tvCod == cod) return ($('tvs').hidden = true);
     /* trocar de TV ou reconectar: começa uma conexão nova do zero */
@@ -5389,10 +5433,14 @@ Letra da música aqui
     const fazer = () => {
       const cn = tvPeer.connect(PID + cod, { reliable: true });
       const t0 = setTimeout(() => {
-        if (!cn.open) $('tvs-st').textContent = 'A TV não respondeu. Ela precisa estar com a página Rafesta TV aberta.';
+        if (!cn.open && !quieto) $('tvs-st').textContent = 'A TV não respondeu. Ela precisa estar com a página Rafesta TV aberta.';
       }, 9000);
       cn.on('open', () => {
         clearTimeout(t0);
+        /* duas tentativas abriram: fica só a primeira */
+        if (tvConn?.open && tvConn != cn) return cn.close();
+        clearInterval(tvVolta);
+        ls('tvoff', null);
         tvConn = cn;
         tvTem = '';
         tvCod = cod;
@@ -5402,24 +5450,40 @@ Letra da música aqui
         const daqui = !$('tvs').hidden && $('kara').hidden && !naHub() && byId(cur);
         $('tvs').hidden = true;
         if (daqui) kara(1);
-        kEnvia();
+        $('kara').hidden ? tvMostra() : kEnvia();
+        if (quieto && !tvCaiu) return;
+        tvCaiu = false;
         toast('Conectado: ' + (tvLista().find((x) => x.cod == cod)?.nome || 'TV') + (naHub() ? '. Escolha cifras ou karaokê.' : $('kara').hidden ? '. Abra o Karaokê de uma música.' : ''));
       });
       cn.on('close', () => {
         if (tvConn == cn) {
           tvConn = null;
           tvLigada(false);
-          toast('A TV desconectou.');
+          tvCaiu = true;
+          toast('A TV desconectou. Tentando de novo.');
+          tvBotao(false, 'Procurando a TV…');
+          /* a TV recarregou ou o Wi-Fi piscou: tenta voltar sozinho por 2 minutos */
+          let n = 0;
+          clearInterval(tvVolta);
+          tvVolta = setInterval(() => {
+            if (tvConn?.open) return clearInterval(tvVolta);
+            if (++n > 24) return clearInterval(tvVolta), tvBotao(false);
+            tvConecta(cod, true).then(() => tvConn?.open || tvBotao(false, 'Procurando a TV…'));
+          }, 5000);
         }
       });
     };
     tvPeer.open ? fazer() : tvPeer.once('open', fazer);
     tvPeer.once('error', (e) => {
+      if (quieto) return;
       $('tvs-st').textContent =
         e?.type == 'peer-unavailable' ? 'Não achei essa TV. Confira se a página Rafesta TV está aberta nela.' : 'Não consegui conectar. Confira a internet.';
     });
   };
   const tvDesliga = () => {
+    clearInterval(tvVolta);
+    tvCaiu = false;
+    ls('tvoff', 1);
     kEnvia({ on: false });
     try {
       tvConn?.close();
@@ -5462,8 +5526,8 @@ Letra da música aqui
     $('tvs').hidden = false;
     $('tvs').querySelector('.tvs-go, [data-tvj][aria-pressed=true]').focus();
   };
-  $('cast').hidden = $('k-tv').hidden = !CAST_OK;
-  $('cast').onclick = $('k-tv').onclick = tvAbrir;
+  $('cast').hidden = $('k-tv').hidden = $('tvb').hidden = !CAST_OK;
+  $('cast').onclick = $('k-tv').onclick = $('tvb').onclick = tvAbrir;
   $('tvs-fecha').onclick = () => ($('tvs').hidden = true);
   $('tvs-off').onclick = () => {
     tvDesliga();
@@ -5504,6 +5568,10 @@ Letra da música aqui
       history.replaceState(null, '', location.pathname);
       tvGuarda(par);
       setTimeout(() => tvConecta(par), 600);
+    } else {
+      /* abriu ou voltou para o app: tenta a última TV sem barulho, se foi usada há pouco e ninguém desligou */
+      const u = tvLista()[0];
+      if (u && !ls('tvoff') && Date.now() - (u.t || 0) < 12 * 3600e3) setTimeout(() => tvConn || tvConecta(u.cod, true), 800);
     }
   }
   /* lado da TV: espera o celular, depois segue o que ele manda. O que chega é tratado como dado: só id e números. */
@@ -5539,11 +5607,24 @@ Letra da música aqui
     const outra = m.song != cur;
     if (outra) open(m.song);
     const ns = { t: m.st?.t | 0, capo: m.st?.capo | 0, easy: !!m.st?.easy };
-    const mudouSt = ns.t != st.t || ns.capo != st.capo || ns.easy != st.easy;
+    const mb = +m.bpm > 20 && +m.bpm < 400 ? +m.bpm : 0;
+    const mudouSt = ns.t != st.t || ns.capo != st.capo || ns.easy != st.easy || mb != tvBpm;
+    tvBpm = mb;
     if (mudouSt) (st = ns), draw();
     if ($('kara').hidden || mudouSt || outra) kara(1, true);
     const ii = K.i;
-    Object.assign(K, { i: Math.max(0, Math.min(K.ps.length - 1, m.i | 0)), t: +m.t || 0, rate: +m.rate || 1, pausa: !!m.pausa, mao: !!m.mao });
+    let mi = Math.max(0, Math.min(K.ps.length - 1, m.i | 0)),
+      mt = +m.t || 0;
+    if (m.li != null) {
+      /* cifra aberta sem karaokê: fica parada na linha em que a folha do celular está */
+      mi = Math.max(0, K.ps.filter((p) => p.li <= +m.li).length - 1);
+      mt = K.ts[mi];
+    } else if (!m.pausa && !K.pausa && !m.mao && !m.fim && !m.conta && !K.conta && Math.abs(mt - K.t) < 0.4) {
+      /* diferença pequena é só o atraso da rede: a TV segue no relógio dela, sem dar tranco */
+      mi = K.i;
+      mt = K.t;
+    }
+    Object.assign(K, { i: mi, t: mt, rate: +m.rate || 1, /* na contagem a TV também espera */ pausa: !!m.pausa || (m.conta | 0) > 0, mao: !!m.mao });
     $('k-vel').textContent = K.rate.toFixed(1).replace('.', ',') + '×';
     K.conta = 0;
     if (m.fim && !K.fim) {
@@ -5579,7 +5660,8 @@ Letra da música aqui
     /* o código desta TV é fixo: o celular que já conectou uma vez acha de novo */
     let c = ls('tvcod');
     if (!/^\d{4}$/.test(c || '')) ls('tvcod', (c = String(Math.floor(1000 + Math.random() * 9000))));
-    let tenta = 0;
+    let tenta = 0,
+      atual = null;
     const qr = async (cod) => {
       try {
         await unpkg('https://unpkg.com/qrcode-generator@1.4.4/qrcode.js', () => !!window.qrcode);
@@ -5601,10 +5683,13 @@ Letra da música aqui
       });
       p.on('connection', (cn) => {
         cn.on('open', () => {
-          $('tvw-st').textContent = 'Celular conectado. Abra o Karaokê de uma música.';
+          atual = cn;
+          $('tvw-st').textContent = 'Celular conectado. Abra uma música.';
         });
         cn.on('data', (m) => (m?.modo == 'video' ? tvVideo(m, cn) : tvRecebe(m)));
         cn.on('close', () => {
+          /* o celular já voltou por outra conexão: a que fechou é a velha */
+          if (cn != atual) return;
           if (!$('kara').hidden) kara(0);
           $('tvw').hidden = false;
           $('tvw').classList.remove('on');

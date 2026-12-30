@@ -7,11 +7,11 @@
   const NOVO = {
     d: '30 de dezembro',
     l: [
+      ['Cifra na TV', 'Anda no ritmo certo, troca junto com o celular e volta sozinha se cair.'],
       ['Missa do Tempo do Natal', 'Os cantos na ordem da celebração, em Repertórios.'],
       ['Letra mais cedo', 'Riffs e solos ficam guardados. Para ver, ligue em Ajustes, dentro da música.'],
       ['Afinador consertado', 'Escuta melhor o violão e não trava mais.'],
       ['Playlist sem parar', 'Nas cifras, a próxima fica à mão e o karaokê emenda sozinho.'],
-      ['Acordes mais claros', 'Um acorde não cobre mais o outro.'],
     ],
   };
   const hub = document.getElementById('hub'),
