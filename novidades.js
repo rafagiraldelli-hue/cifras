@@ -7,11 +7,11 @@
   const NOVO = {
     d: '30 de dezembro',
     l: [
+      ['Missa do Tempo do Natal', 'Os cantos na ordem da celebração, em Repertórios.'],
       ['Letra mais cedo', 'Riffs e solos ficam guardados. Para ver, ligue em Ajustes, dentro da música.'],
       ['Afinador consertado', 'Escuta melhor o violão e não trava mais.'],
       ['Playlist sem parar', 'Nas cifras, a próxima fica à mão e o karaokê emenda sozinho.'],
       ['Suas playlists primeiro', 'As que você cria aparecem no começo.'],
-      ['Busca mais esperta', 'Escreva a música e o cantor juntos, em qualquer tela.'],
     ],
   };
   const hub = document.getElementById('hub'),
