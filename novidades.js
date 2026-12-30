@@ -11,7 +11,7 @@
       ['Letra mais cedo', 'Riffs e solos ficam guardados. Para ver, ligue em Ajustes, dentro da música.'],
       ['Afinador consertado', 'Escuta melhor o violão e não trava mais.'],
       ['Playlist sem parar', 'Nas cifras, a próxima fica à mão e o karaokê emenda sozinho.'],
-      ['Suas playlists primeiro', 'As que você cria aparecem no começo.'],
+      ['Acordes mais claros', 'Um acorde não cobre mais o outro.'],
     ],
   };
   const hub = document.getElementById('hub'),
