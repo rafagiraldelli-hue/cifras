@@ -5,8 +5,9 @@
 (() => {
   if (/[?&]tv\b/.test(location.search)) return;
   const NOVO = {
-    d: '29 de dezembro, afinador',
+    d: '30 de dezembro',
     l: [
+      ['Letra mais cedo', 'Riffs e solos ficam guardados. Para ver, ligue em Ajustes, dentro da música.'],
       ['Afinador consertado', 'Escuta melhor o violão e não trava mais.'],
       ['Playlist sem parar', 'Nas cifras, a próxima fica à mão e o karaokê emenda sozinho.'],
       ['Suas playlists primeiro', 'As que você cria aparecem no começo.'],
