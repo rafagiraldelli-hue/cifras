@@ -3090,7 +3090,7 @@ html.kon body {
 <script src="conta.js"></script>
 <script src="sugestao.js" defer></script>
 <script src="novidades.js" defer></script>
-<meta name="versao" content="ebc3124b09cf">
+<meta name="versao" content="e149a9edaed8">
 </head><body><div id="hub" class="so-web" hidden>
 <div class="hb-t"><h1>Rafesta Music</h1><button class="ic" data-conta hidden aria-label="Entrar na conta" title="Sua conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></button></div>
 <div class="hb-p">
@@ -3117,8 +3117,8 @@ html.kon body {
 <div id="tn-notes" aria-hidden="true"></div>
 </div>
 <button id="tn-mic" class="solid tn-mic so-web">Ligar microfone</button>
-<div id="tn-str" role="group" aria-label="Cordas do violão. Toque para ouvir a nota"></div>
-<p class="tn-help so-web">Toque uma corda solta por vez. Ponteiro no meio e cor verde: afinada. Toque numa corda acima para ouvir a nota ou afinar só ela.</p>
+<div id="tn-str" role="group" aria-label="Cordas do violão. Toque para escolher a corda"></div>
+<p class="tn-help so-web">Toque uma corda solta por vez. Ponteiro no meio e cor verde: afinada. Toque numa corda acima para afinar só ela; com o microfone desligado, ela toca a nota.</p>
 <p class="tn-help so-artifact">Aqui o microfone não funciona. Toque numa corda acima para ouvir a nota e afine de ouvido. No app web o afinador escuta o violão.</p>
 </div>
 <div id="plhead" hidden></div>
@@ -4020,7 +4020,8 @@ Letra da música aqui
   ];
   let tn = null,
     tnAlvo = -1,
-    tnAc = null;
+    tnAc = null,
+    tnPede = false;
   const tunerDraw = () => {
     if ($('tn-str').childElementCount) return;
     $('tn-str').innerHTML = CORDAS.map(
@@ -4039,12 +4040,13 @@ Letra da música aqui
   };
   /* acha a frequência pelo método YIN: compara o som com ele mesmo deslocado */
   const yin = (b, sr) => {
+    /* o microfone do celular chega bem baixo: o limite só descarta o silêncio */
     let e = 0;
     for (let i = 0; i < b.length; i++) e += b[i] * b[i];
-    if (Math.sqrt(e / b.length) < 0.008) return 0;
-    const lo = Math.floor(sr / 1100),
+    if (Math.sqrt(e / b.length) < 0.001) return 0;
+    const lo = Math.floor(sr / 450),
       hi = Math.floor(sr / 60),
-      W = b.length - hi,
+      W = Math.min(2400, b.length - hi - 1),
       d = new Float32Array(hi + 2);
     for (let t = 1; t <= hi + 1; t++) {
       let s = 0;
@@ -4090,14 +4092,15 @@ Letra da música aqui
       if (tn) tnSay(tnAlvo < 0 ? 'Toque uma corda solta.' : `Toque a ${6 - tnAlvo}ª corda (${CORDAS[tnAlvo][0]}).`);
       return;
     }
-    let ref, name, oct;
-    if (tnAlvo >= 0) [name, oct, ref] = CORDAS[tnAlvo];
-    else {
-      const m = Math.round(12 * Math.log2(f / 440)) + 69;
-      ref = 440 * 2 ** ((m - 69) / 12);
-      name = SH[m % 12];
-      oct = Math.floor(m / 12) - 1;
-    }
+    /* sempre contra uma corda do violão (a escolhida ou a mais perto): corda meio tom fora não pode aparecer como afinada */
+    const i =
+      tnAlvo >= 0
+        ? tnAlvo
+        : CORDAS.reduce(
+            (a, x, j) => (Math.abs(Math.log2(f / x[2])) < Math.abs(Math.log2(f / CORDAS[a][2])) ? j : a),
+            0,
+          );
+    const [name, oct, ref] = CORDAS[i];
     const c = 1200 * Math.log2(f / ref),
       ok = Math.abs(c) <= 5;
     $('tn-note').textContent = name;
@@ -4117,23 +4120,16 @@ Letra da música aqui
             ? 'Baixa: aperte um pouco'
             : 'Alta: afrouxe um pouco',
     );
-    /* a corda mais perto do som acende; quando afinada, fica marcada */
-    const i =
-      tnAlvo >= 0
-        ? tnAlvo
-        : CORDAS.reduce(
-            (a, x, j) => (Math.abs(Math.log2(f / x[2])) < Math.abs(Math.log2(f / CORDAS[a][2])) ? j : a),
-            0,
-          );
+    /* a corda acende; quando afinada, fica marcada até sair do lugar */
     const bt = $('tn-str').children[i];
-    if (Math.abs(1200 * Math.log2(f / CORDAS[i][2])) < 60) {
-      bt.classList.add('hit');
-      if (Math.abs(1200 * Math.log2(f / CORDAS[i][2])) <= 5) bt.classList.add('ok');
-    }
+    bt.classList.add('hit');
+    if (ok) bt.classList.add('ok');
+    else if (Math.abs(c) > 12) bt.classList.remove('ok');
   };
   const tunerOff = () => {
     if (!tn) return;
     clearInterval(tn.iv);
+    tn.luz?.release().catch(() => {});
     tn.st.getTracks().forEach((t) => t.stop());
     tn.ac.close().catch(() => {});
     tn = null;
@@ -4143,41 +4139,80 @@ Letra da música aqui
   };
   const tunerOn = async () => {
     if (tn) return tunerOff();
+    /* toque repetido enquanto o celular pede a permissão: um microfone só */
+    if (tnPede) return;
+    tnPede = true;
+    $('tn-mic').textContent = 'Abrindo o microfone…';
+    let ac, st;
     try {
-      const st = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-        }),
-        ac = new AudioContext(),
-        an = ac.createAnalyser();
+      /* criado já no toque: depois da espera da permissão o navegador pode deixar o áudio parado */
+      ac = new AudioContext();
+      ac.resume().catch(() => {});
+      st = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+      /* saiu do afinador enquanto pedia: não deixa o microfone ligado */
+      if (tab != 'af' || naHub() || document.hidden) throw 0;
+      const an = ac.createAnalyser();
       an.fftSize = 4096;
       ac.createMediaStreamSource(st).connect(an);
       const buf = new Float32Array(an.fftSize),
         h = [];
-      let quiet = 0;
-      tn = {
+      let quiet = 0,
+        mudo = 0;
+      const eu = (tn = {
         st,
         ac,
+        h,
         iv: setInterval(() => {
+          if (ac.state != 'running') ac.resume().catch(() => {});
           an.getFloatTimeDomainData(buf);
+          /* nem o chiado chega: outro app ou aparelho está com o microfone */
+          mudo = buf.some((x) => x) ? 0 : mudo + 1;
           const f = yin(buf, ac.sampleRate);
-          if (!f || f < 60 || f > 1100) {
+          if (!f || f < 62 || f > 440) {
             if (++quiet > 20) {
               h.length = 0;
               tunerShow(0);
             }
+            if (mudo > 30) tnSay('Não chega som do microfone. Feche ligações e outros apps que o usam e ligue de novo.');
             return;
           }
           quiet = 0;
-          /* a mediana dos últimos sons tira os saltos do ponteiro */
+          /* trocou de corda: começa de novo; som isolado não mexe no ponteiro */
+          if (h.length && Math.abs(Math.log2(f / h[h.length - 1])) > 0.08) h.length = 0;
           h.push(f);
           if (h.length > 5) h.shift();
-          tunerShow([...h].sort((a, b) => a - b)[h.length >> 1]);
+          if (h.length > 1) tunerShow([...h].sort((a, b) => a - b)[h.length >> 1]);
         }, 80),
-      };
+      });
+      for (const t of st.getTracks())
+        t.onended = () => {
+          if (tn != eu) return;
+          tunerOff();
+          tnSay('O microfone foi desligado. Toque em Ligar microfone.');
+        };
       $('tn-mic').textContent = 'Desligar microfone';
       tunerShow(0);
-    } catch {
-      tnSay('Não consegui usar o microfone. Libere o acesso nas permissões do navegador.');
+      /* as duas mãos estão no violão: a tela não pode apagar */
+      navigator.wakeLock?.request('screen').then(
+        (l) => (tn == eu ? (eu.luz = l) : l.release()),
+        () => {},
+      );
+    } catch (e) {
+      st?.getTracks().forEach((t) => t.stop());
+      ac?.close().catch(() => {});
+      $('tn-mic').textContent = 'Ligar microfone';
+      if (e)
+        tnSay(
+          e.name == 'NotFoundError'
+            ? 'Não achei um microfone neste aparelho.'
+            : e.name == 'NotReadableError' || e.name == 'AbortError'
+              ? 'Outro app está usando o microfone. Feche-o e tente de novo.'
+              : 'Não consegui usar o microfone. Libere o acesso nas permissões do navegador.',
+        );
+    } finally {
+      tnPede = false;
     }
   };
   /* nota de referência: um som de corda que some aos poucos */
@@ -6089,6 +6124,7 @@ Letra da música aqui
     $('app').inert = on;
     document.documentElement.classList.toggle('no-hub', on);
     if (on && !$('song').hidden) stop(), metro(0);
+    if (on) tunerOff();
   };
   const irCifras = () => {
     if (!naHub()) return;
@@ -6135,8 +6171,13 @@ Letra da música aqui
     const i = +b.dataset.s;
     tnAlvo = tnAlvo == i ? -1 : i;
     for (const x of $('tn-str').children) x.setAttribute('aria-pressed', +x.dataset.s == tnAlvo);
-    toque(CORDAS[i][2]);
-    tnSay(tnAlvo < 0 ? 'Automático: ele acha a corda que você tocar.' : `Afinando a ${6 - i}ª corda (${CORDAS[i][0]}).`);
+    /* com o microfone ligado não toca a nota: ele ouviria o próprio celular e diria que está afinada */
+    if (tn) {
+      tn.h.length = 0;
+      return tunerShow(0);
+    }
+    if (tnAlvo >= 0) toque(CORDAS[i][2]);
+    tnSay(tnAlvo < 0 ? 'Automático: ele acha a corda que você tocar.' : `Nota da ${6 - i}ª corda (${CORDAS[i][0]}).`);
   };
 
   /* ---- playlists ---- */
