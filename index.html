@@ -3113,7 +3113,7 @@ html.kon body {
 <script src="conta.js"></script>
 <script src="sugestao.js" defer></script>
 <script src="novidades.js" defer></script>
-<meta name="versao" content="2ac8ddde4190">
+<meta name="versao" content="6aaac50d5b9b">
 </head><body><div id="hub" class="so-web" hidden>
 <div class="hb-t"><h1>Rafesta Music</h1><button class="ic" data-conta hidden aria-label="Entrar na conta" title="Sua conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></button></div>
 <div class="hb-p">
@@ -4520,15 +4520,41 @@ Letra da música aqui
     let a = 0;
     return ps.map((p) => ((a += durPasso(p, bpm)), a - durPasso(p, bpm)));
   };
-  /* quanto da linha é cantado: linha curta antes de um intervalo não se arrasta até a próxima */
-  const cantado = (ps, ts, fim) => {
+  /* como a voz anda dentro de cada linha: pontos [parte da letra, segundos desde o começo dela]. O tempo gravado só diz
+     quando o verso começa. Medido contra letras cronometradas no meio do verso: correr a letra na velocidade média e
+     esperar parado adianta quase 1 s; a voz se espalha por parte da folga, e o acorde do meio, que cai no compasso, puxa a sílaba dele */
+  const canto = (ps, ts, fim) => {
     const gap = ps.map((p, i) => Math.max(0, (ts[i + 1] ?? fim) - ts[i])),
       pp = passoDe(ps.map((p, i) => [p.k == 'l' ? p.c : 0, gap[i]]));
-    /* termina um pouco antes da próxima, para dar tempo de respirar e olhar a linha que vem */
-    return ps.map((p, i) => (p.k == 'l' ? Math.min(gap[i] - Math.min(0.4, 0.12 * gap[i]), Math.max(0.9, pp * p.c)) : gap[i]));
+    return ps.map((p, i) => {
+      const g = gap[i];
+      if (p.k != 'l') return [[0, 0], [1, g]];
+      /* termina um pouco antes da próxima, para dar tempo de respirar e olhar a linha que vem */
+      const teto = g - Math.min(0.4, 0.12 * g),
+        so = Math.min(teto, Math.max(0.9, pp * p.c)),
+        d = Math.max(so, Math.min(0.9 * g, 1.5 * so, 0.6 * so + 0.4 * g)),
+        pt = [[0, 0]];
+      if (g - so > 1.5 && p.n > 1 && p.f[0] <= 0.2)
+        p.f.forEach((f, j) => {
+          const u = pt[pt.length - 1];
+          if (j && f < 1 && f > u[0] + 0.05) pt.push([f, Math.max(u[1], 0.7 * f * d + (0.3 * g * j) / p.n)]);
+        });
+      const u = pt[pt.length - 1];
+      pt.push([1, Math.min(teto, Math.max(d, u[1] + (1 - u[0]) * d))]);
+      return pt;
+    });
   };
+  /* anda pelos pontos do canto: da letra para o tempo (de = 0) ou do tempo para a letra (de = 1) */
+  const entre = (pt, x, de = 0) => {
+    const k = Math.max(1, pt.findIndex((q) => q[de] >= x)),
+      a = pt[k - 1],
+      b = pt[x > pt[pt.length - 1][de] ? pt.length - 1 : k];
+    return x >= b[de] && b == pt[pt.length - 1] ? b[1 - de] : a[1 - de] + ((b[1 - de] - a[1 - de]) * (x - a[de])) / Math.max(1e-6, b[de] - a[de]);
+  };
+  /* quanto da linha é cantado: linha curta antes de um intervalo não se arrasta até a próxima */
+  const cantado = (ps, ts, fim) => canto(ps, ts, fim).map((x) => x[x.length - 1][1]);
   /* a hora de cada acorde: em cima da sílaba, ou dividindo o tempo quando não há letra */
-  const acordesNoTempo = (ps, ts, dur, fim) => {
+  const acordesNoTempo = (ps, ts, dur, fim, pts) => {
     const o = [];
     ps.forEach((p, i) => {
       const gap = Math.max(0, (ts[i + 1] ?? fim) - ts[i]),
@@ -4536,7 +4562,7 @@ Letra da música aqui
       let d = 0;
       for (let j = 0; j < p.n; j++) {
         const x = p.f[j];
-        const t = p.k == 'o' ? (gap * j) / p.n : x < 1 ? x * dur[i] : dur[i] + ((gap - dur[i]) * d++) / depois;
+        const t = p.k == 'o' ? (gap * j) / p.n : x < 1 ? (pts ? entre(pts[i], x) : x * dur[i]) : dur[i] + ((gap - dur[i]) * d++) / depois;
         o.push({ t: Math.max(o.length ? o[o.length - 1].t : 0, ts[i] + t), i, j });
       }
     });
@@ -4999,8 +5025,9 @@ Letra da música aqui
   const kMonta = () => {
     const { nm } = kNm(),
       ls = K.ps.map((p) => lines[p.li].a.filter((x) => x.c));
-    K.dur = cantado(K.ps, K.ts, kFimDe());
-    K.ac = acordesNoTempo(K.ps, K.ts, K.dur, kFimDe()).map((x) => ({ ...x, c: nm(ls[x.i][x.j].c) }));
+    K.canto = canto(K.ps, K.ts, kFimDe());
+    K.dur = K.canto.map((x) => x[x.length - 1][1]);
+    K.ac = acordesNoTempo(K.ps, K.ts, K.dur, kFimDe(), K.canto).map((x) => ({ ...x, c: nm(ls[x.i][x.j].c) }));
     K.ia = -2;
     $('k-rolo').innerHTML = K.ps
       .map(
@@ -5143,7 +5170,7 @@ Letra da música aqui
       if (mudou) kDraw();
       if (K.t >= kFimDe()) kAcabou();
     }
-    const pct = (K.t - K.ts[K.i]) / Math.max(0.01, K.dur[K.i]);
+    const pct = entre(K.canto[K.i], K.t - K.ts[K.i], 1);
     kPalavras(pct);
     kPrepara();
     kDesliza(dt);
