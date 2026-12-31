@@ -340,7 +340,10 @@ const S = [
     L: [
       ['Marcar as suas preferidas', [
         ['Na lista de músicas, toque na estrela.', fone(cif(`${li('Luar do Quintal', 'Sertanejo', `<span class="al est" style="font-size:1.1em">${I('est')}</span>`, capa('G'))}${li('Roda de Viola', 'Sertanejo', '', capa('D'))}${menu()}`))],
-        ['Elas ficam em Suas favoritas, na tela Explorar.', fone(cif(`<b>Suas favoritas</b><div class="al">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>${menu()}`))]]],
+        ['Elas ficam em Suas favoritas, no alto da tela Explorar.', fone(cif(`<b>Suas favoritas</b><div class="al">${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}</div>${menu()}`))]]],
+      ['Deixar uma playlist em destaque', [
+        ['Abra a playlist ou o repertório e toque em Favoritar.', fone(cif(`<h3>Modão na Varanda</h3><div class="cb">${B('Começar', 'am')}${B('Favoritar', 'v al')}</div>${li('Luar do Quintal', 'Sertanejo', '', capa('G'))}${menu()}`))],
+        ['Ela aparece no alto da tela Explorar e também no karaokê.', fone(cif(`<b>Playlists favoritas</b><div class="al">${li('Modão na Varanda', '20 músicas')}</div>${menu()}`))]]],
       ['Montar uma playlist', [
         ['Toque em Playlists, escreva um nome e toque em Criar.', fone(cif(`<div class="cx foco">${tx('Churrasco')}</div><div>${B('Criar', 'cl al')}</div><div class="dp">${li('Churrasco', '0 músicas')}</div>${menu()}`))],
         ['Abra uma cifra e toque em Opções.', fone(`${topoC('op')}${letra()}<div class="dp cx" style="position:absolute;right:.9em;top:4em;background:#4a3626">Pôr numa playlist</div>`)],
@@ -375,7 +378,8 @@ const S = [
         ['As músicas aparecem na ordem do show. Tocar tudo põe todas na fila.', fone(kar(`<div class="cb"><h3>Modão na Varanda</h3>${B('Tocar tudo', 'am al')}</div>${li('1. Luar do Quintal', 'Nina do Vale')}${li('2. Roda de Viola', 'Zé da Serra')}<div class="dp">${palcoK()}</div>`), 'k')],
         ['Para começar do meio, toque numa música e escolha a sequência a partir dela.', fone(kar(folha(`<h3>2. Roda de Viola</h3><div class="al">${B('Tocar a sequência a partir desta', 'v')}</div>`)), 'k')]]],
       ['Guardar as que você canta', [
-        ['Toque no coração. A música fica em Favoritas.', fone(kar(`${li('Roda de Viola', 'Sertanejo', `<span class="al est" style="font-size:1.1em">${I('cor')}</span>`)}<div class="dp cx">Salva em Favoritas</div>`), 'k')]]],
+        ['Toque no coração. A música fica em Favoritas.', fone(kar(`${li('Roda de Viola', 'Sertanejo', `<span class="al est" style="font-size:1.1em">${I('cor')}</span>`)}<div class="dp cx">Salva em Favoritas</div>`), 'k')],
+        ['Playlist também: abra e toque em Favoritar. Ela vai para o começo da tela.', fone(kar(`<h3>Modão na Varanda</h3><div class="cb">${B('Tocar tudo', 'am')}${B('Favoritar', 'v al')}</div>${li('1. Luar do Quintal', 'Nina do Vale')}`), 'k')]]],
       ['Não achei a música', [
         ['Tente só o nome do cantor. O título pode estar diferente.', fone(kar(`<div class="cx foco al">${I('lupa')}${tx('nome do cantor')}</div><div class="dp">${li('Roda de Viola', 'Sertanejo', B('+ Fila'))}${li('Moda Boa', 'Sertanejo', B('+ Fila'))}</div>`), 'k')],
         ['Não tem mesmo? Peça para quem cuida do app colocar no acervo.', fone(`<div style="margin:auto 0 0;display:grid;gap:.6em"><div class="cx" style="background:#6fdcb4;color:#11271f;justify-self:end">Coloca essa para mim?</div><div class="cx dp" style="justify-self:start">Pronto, já está lá!</div></div><div class="cx al">Mensagem</div>`)]]],

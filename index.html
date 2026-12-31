@@ -826,6 +826,30 @@ html.no-hub {
   height: 100%;
   width: 100%;
 }
+#list.grid li.pl {
+  position: relative;
+}
+#list.grid .fav {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: var(--k);
+}
+#list.grid .fav[aria-pressed='true'] {
+  color: var(--k);
+}
+#pl-fav[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+#pl-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#pl-fav svg {
+  width: 20px;
+  height: 20px;
+}
 #list.grid .cv,
 #list.grid li.pl .cv {
   width: auto;
@@ -3110,7 +3134,7 @@ html.kon body {
 <script src="conta.js"></script>
 <script src="sugestao.js" defer></script>
 <script src="novidades.js" defer></script>
-<meta name="versao" content="e130cf3a5c08">
+<meta name="versao" content="ada54eaf7325">
 </head><body><div id="hub" class="so-web" hidden>
 <div class="hb-t"><h1>Rafesta Music</h1><button class="ic" data-conta hidden aria-label="Entrar na conta" title="Sua conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></button></div>
 <div class="hb-p">
@@ -3855,8 +3879,21 @@ Letra da música aqui
   };
   /* as que a pessoa criou vêm antes das prontas, para não sumirem no meio delas */
   const plMinha = (id) => WEB && !window.plPronta?.(id);
-  const plOrder = () =>
-    Object.keys(pls).sort((a, b) => plMinha(b) - plMinha(a) || String(pls[a].name).localeCompare(String(pls[b].name), 'pt-BR'));
+  /* playlist favorita: "p:<id>" na mesma lista das favoritas do karaokê, então vale nas duas partes e vai com a conta */
+  const plFavs = () => new Set((ls('kfav') || []).filter((x) => String(x).startsWith('p:')).map((x) => x.slice(2)));
+  const plFavTroca = (id) => {
+    const L = new Set(ls('kfav') || []),
+      tinha = L.delete('p:' + id);
+    if (!tinha) L.add('p:' + id);
+    ls('kfav', [...L]);
+    toast(tinha ? 'Tirei das favoritas.' : 'Playlist em destaque na tela Explorar.');
+    return !tinha;
+  };
+  const STAR =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L2.9 9.7l6.3-.9z"/></svg>';
+  /* as favoritas primeiro */
+  const plOrder = (F = plFavs()) =>
+    Object.keys(pls).sort((a, b) => F.has(b) - F.has(a) || plMinha(b) - plMinha(a) || String(pls[a].name).localeCompare(String(pls[b].name), 'pt-BR'));
   const n2 = (n) => n + (n == 1 ? ' música' : ' músicas');
   const NOG = 'Sem gênero',
     BASE = [
@@ -3967,7 +4004,8 @@ Letra da música aqui
     $('plnew').hidden = !!plOpen || !plForm;
     $('plhead').hidden = !plOpen;
     if (!plOpen) {
-      const ids = plOrder().filter((id) => temTudo(norm(pls[id].name), k));
+      const F = plFavs(),
+        ids = plOrder(F).filter((id) => temTudo(norm(pls[id].name), k));
       $('list').innerHTML =
         (uid && !k
           ? `<li class="pl add"><button class="go" data-plnew aria-expanded="${plForm}"><span class="cv">+</span><b>Nova playlist</b><small><span>Para a próxima roda</span></small></button></li>`
@@ -3975,7 +4013,7 @@ Letra da música aqui
         ids
           .map(
             (id) =>
-              `<li class="pl" style="--g:${plHue(id)}"><button class="go" data-pl="${esc(id)}"><span class="cv">${plSongs(id).length}</span><b>${esc(pls[id].name)}</b><small><span>${plMinha(id) ? 'Sua playlist' : plLive(id) ? 'Ao vivo' : n2(plSongs(id).length)}</span></small></button></li>`,
+              `<li class="pl" style="--g:${plHue(id)}"><button class="go" data-pl="${esc(id)}"><span class="cv">${plSongs(id).length}</span><b>${esc(pls[id].name)}</b><small><span>${plMinha(id) ? 'Sua playlist' : plLive(id) ? 'Ao vivo' : n2(plSongs(id).length)}</span></small></button><button class="fav ic" data-pf="${esc(id)}" aria-pressed="${F.has(id)}" aria-label="Favorita: ${esc(pls[id].name)}">${STAR}</button></li>`,
           )
           .join('');
       $('msg').textContent = !uid
@@ -3993,7 +4031,7 @@ Letra da música aqui
       `<button type="button" class="ghost" id="pl-back">‹ Playlists</button>` +
       (plEdit
         ? `<input id="pl-title" maxlength="60" value="${esc(P.name)}" aria-label="Nome da playlist"><div class="r"><button type="button" class="solid" id="pl-done">Pronto</button><button type="button" class="ghost" id="pl-del">Excluir playlist</button></div>`
-        : `<h2>${esc(P.name)}</h2><p>${n2(L.length)}</p><div class="r">${L.length ? `<button type="button" class="solid" id="pl-play">Começar</button>` : ''}<button type="button" class="ghost" id="pl-edit">Organizar</button>${WEB && window.acesso?.dono() ? '<button type="button" class="ghost" id="pl-save">Guardar no caderno</button>' : ''}</div>`);
+        : `<h2>${esc(P.name)}</h2><p>${n2(L.length)}</p><div class="r">${L.length ? `<button type="button" class="solid" id="pl-play">Começar</button>` : ''}<button type="button" class="ghost" id="pl-fav" aria-pressed="${plFavs().has(plOpen)}">${STAR}<span>${plFavs().has(plOpen) ? 'Favorita' : 'Favoritar'}</span></button><button type="button" class="ghost" id="pl-edit">Organizar</button>${WEB && window.acesso?.dono() ? '<button type="button" class="ghost" id="pl-save">Guardar no caderno</button>' : ''}</div>`);
     $('list').innerHTML = r
       .map((s) => {
         const i = L.indexOf(s);
@@ -4059,7 +4097,8 @@ Letra da música aqui
         `<button class="hs" style="--g:${hue(gOf(s))}" data-id="${esc(s.id)}"><span class="cv">${esc(keyName(s))}</span><b>${esc(s.title)}</b><small>${esc(s.artist || 'Sem artista')}</small></button>`,
       row = (t, html, more = '') =>
         html ? `<section><div class="hh"><h2>${t}</h2>${more}</div><div class="row">${html}</div></section>` : '';
-    const ids = plOrder(),
+    const F = plFavs(),
+      ids = plOrder(F),
       suas = ids.filter(plMinha),
       live = ids.filter((id) => !plMinha(id) && plLive(id)).sort((a, b) => (pls[b].t || 0) - (pls[a].t || 0)),
       rep = ids.filter((id) => !plMinha(id) && !plLive(id)),
@@ -4073,11 +4112,12 @@ Letra da música aqui
     const gk = Object.keys(gs).sort((a, b) => gs[b] - gs[a] || a.localeCompare(b, 'pt-BR')),
       can = [...cantores()].sort((a, b) => b.n - a.n).slice(0, 10);
     $('homev').innerHTML =
+      row('Playlists favoritas', ids.filter((id) => F.has(id)).map(card).join('')) +
+      row('Suas favoritas', fav.map(sc).join(''), '<button class="lk" data-tab="fav">Ver tudo</button>') +
       row('Tocadas há pouco', rec.map(sc).join('')) +
       row('Suas playlists', suas.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
       row('Repertórios prontos', rep.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
       row('Shows e lives', live.map(card).join(''), '<button class="lk" data-tab="pl">Ver todas</button>') +
-      row('Suas favoritas', fav.map(sc).join(''), '<button class="lk" data-tab="fav">Ver tudo</button>') +
       (can.length > 1
         ? `<section><div class="hh"><h2>Cantores</h2><button class="lk" data-tab="art">Ver todos</button></div><div class="gg">${can
             .map((x) => `<button style="--g:${hue(gOf(x))}" data-art="${x.k}"><b>${esc(x.nome)}</b><small>${x.n}</small></button>`)
@@ -6336,6 +6376,7 @@ Letra da música aqui
       f = e.target.closest('.fav'),
       m = e.target.closest('[data-mv]');
     if (m) return plMove(m);
+    if (f?.dataset.pf) return f.setAttribute('aria-pressed', plFavTroca(f.dataset.pf));
     if (e.target.closest('[data-web]')) return fromList();
     if (e.target.closest('[data-plnew]')) {
       plForm = !plForm;
@@ -6593,6 +6634,10 @@ Letra da música aqui
     } else if (b.id == 'pl-done') {
       plEdit = false;
       list();
+    } else if (b.id == 'pl-fav') {
+      const s = plFavTroca(plOpen);
+      b.setAttribute('aria-pressed', s);
+      b.lastElementChild.textContent = s ? 'Favorita' : 'Favoritar';
     } else if (b.id == 'pl-play') {
       const s = plSongs(plOpen)[0];
       if (s) open(s.id);
