@@ -5,13 +5,13 @@
 (() => {
   if (/[?&]tv\b/.test(location.search)) return;
   const NOVO = {
-    d: '31 de dezembro, tempo certo',
+    d: '31/12, Animadinhos',
     l: [
+      ['Animadinhos no karaokê', '40 músicas para a criançada cantar. Procure por Animadinhos.'],
       ['Ensinar o tempo', 'Letra fora da hora? Em Opções, ouça a música e toque na tela a cada verso.'],
       ['Cifra mais arrumada', 'Versos juntos, acordes coloridos em cima da sílaba e mais letra na tela.'],
       ['Cifra na TV', 'Anda no ritmo certo, troca junto com o celular e volta sozinha se cair.'],
       ['Missa do Tempo do Natal', 'Os cantos na ordem da celebração, em Repertórios.'],
-      ['Karaokê da cifra no tempo', 'Agora acende o verso inteiro, na hora em que ele começa.'],
     ],
   };
   const hub = document.getElementById('hub'),
