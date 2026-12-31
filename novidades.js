@@ -5,13 +5,13 @@
 (() => {
   if (/[?&]tv\b/.test(location.search)) return;
   const NOVO = {
-    d: '30 de dezembro',
+    d: 'Fim de dezembro',
     l: [
+      ['Cifra mais arrumada', 'Versos juntos, acordes coloridos em cima da sílaba e mais letra na tela.'],
       ['Cifra na TV', 'Anda no ritmo certo, troca junto com o celular e volta sozinha se cair.'],
       ['Missa do Tempo do Natal', 'Os cantos na ordem da celebração, em Repertórios.'],
       ['Letra mais cedo', 'Riffs e solos ficam guardados. Para ver, ligue em Ajustes, dentro da música.'],
       ['Afinador consertado', 'Escuta melhor o violão e não trava mais.'],
-      ['Playlist sem parar', 'Nas cifras, a próxima fica à mão e o karaokê emenda sozinho.'],
     ],
   };
   const hub = document.getElementById('hub'),
