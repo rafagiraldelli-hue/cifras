@@ -70,6 +70,15 @@
     if (!d.open) d.showModal();
     $('sg-q').focus();
   };
+  /* outra parte do app manda pela mesma caixa (o tempo ensinado de uma música). 4000 é o limite das regras do banco */
+  const enviar = async (m) => {
+    const C = await window.acesso.nuvem(),
+      u = await C.quem(),
+      d = await fechar({ m, onde, nome: String(u?.displayName || u?.nome || '').slice(0, 60) }, N);
+    if (d.length > 4000) throw new Error('grande demais');
+    await C.sugerir(d);
+  };
+  window.enviarSugestao = enviar;
   let indo = false;
   d.querySelector('form').onsubmit = async (e) => {
     e.preventDefault();
@@ -79,9 +88,7 @@
     indo = $('sg-ok').disabled = true;
     $('sg-st').textContent = 'Enviando…';
     try {
-      const C = await window.acesso.nuvem(),
-        u = await C.quem();
-      await C.sugerir(await fechar({ m, onde, nome: String(u?.displayName || u?.nome || '').slice(0, 60) }, N));
+      await enviar(m);
       try {
         localStorage['cifras-sugestoes'] = JSON.stringify([m, ...ler().filter((x) => x != m)].slice(0, 20));
       } catch {}

@@ -403,7 +403,7 @@
   <div class="rf-ab rf-lado"><h1>A festa inteira canta junto</h1><p>Mais de 5 mil cifras para o violão e 9 mil karaokês para a TV, no mesmo app. Os convidados pedem a música pelo celular e você aproveita a noite.</p><button class="rf-cta" data-a="entrar">Pedir acesso com Google</button><p class="rf-st" role="status"></p></div>
   <div class="rf-dica">Passe o dedo nas cordas</div>
   <div class="rf-at rf-lado"><h2>Cifras: o repertório inteiro no seu tom</h2><p>Ficou alto para a sua voz? Um toque muda o tom e todos os acordes acompanham. <span class="rf-lo">A letra rola sozinha, e os acordes difíceis ganham uma versão simples. </span>Experimente no celular aqui na tela.</p></div>
-  <div class="rf-at rf-lado"><h2>Karaokê da cifra: toque e cante sem se perder</h2><p>A palavra acende na hora de cantar, com o acorde de agora e os dois próximos à vista. <span class="rf-lo">Se preferir, a letra espera o seu toque. </span>Aqui, quem conduz é a sua rolagem.</p><button class="rf-liga" aria-pressed="false">Ligar o som e rolar</button></div>
+  <div class="rf-at rf-lado"><h2>Karaokê da cifra: toque e cante sem se perder</h2><p>O verso acende na hora de cantar, com o acorde de agora e os dois próximos à vista. <span class="rf-lo">Se preferir, a letra espera o seu toque. </span>Aqui, quem conduz é a sua rolagem.</p><button class="rf-liga" aria-pressed="false">Ligar o som e rolar</button></div>
   <div class="rf-at rf-lado"><h2>Karaokê profissional: a sua sala vira palco</h2><ol class="rf-ps">
     <li><b>Abra a festa</b><p>A TV mostra um QR code para a galera.</p></li>
     <li><b>Eles pedem, você relaxa</b><p>O convidado escolhe a música sem baixar app e sem criar conta.</p></li>

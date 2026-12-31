@@ -2381,6 +2381,29 @@ html {
     height: 20px;
   }
 }
+#ens { position: fixed; inset: 0; z-index: 58; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(180deg, var(--soft), var(--bg)); color: var(--ink); padding: max(14px, env(safe-area-inset-top)) clamp(16px, 4vw, 48px) max(16px, env(safe-area-inset-bottom)); overflow: auto; }
+#ens header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#ens h2 { font-size: 24px; }
+#ens p { font-size: 17px; }
+#ens button { background: var(--soft); font-size: 17px; min-height: 52px; }
+#ens button.solid { background: var(--g); color: var(--k); }
+#ens button:disabled { opacity: 0.45; }
+#ens-ini, #ens-fim { flex: 1; width: min(520px, 100%); margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+#ens-ini ol { margin: 0 0 12px; padding-left: 1.3em; font-size: 20px; line-height: 1.35; display: grid; gap: 14px; }
+#ens-fim h3 { margin: 0; font: 400 34px/1.1 var(--sign); }
+#ens-aula { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+#ens-bar { height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; }
+#ens-bar i { display: block; height: 100%; width: 0; background: var(--g); }
+#ens #ens-toque { flex: 1; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border-radius: 28px; background: var(--g); color: var(--k); padding: 20px; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+#ens-toque b { font: 800 clamp(34px, 7vw, 64px)/1.15 'Mona Sans', sans-serif; }
+#ens-toque span { font-size: clamp(19px, 4vw, 30px); font-weight: 600; min-height: 1.4em; opacity: 0.8; }
+#ens-toque small { font-size: 17px; font-weight: 700; }
+#ens-toque.foi b { animation: ens 0.18s ease-out; }
+@keyframes ens { from { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { #ens-toque.foi b { animation: none; } }
+#ens footer { display: flex; gap: 10px; }
+#ens footer button { flex: 1; }
+#ens[hidden], #ens [hidden] { display: none; }
 #kara {
   --gk: light-dark(color-mix(in oklab, var(--g) 62%, #000), var(--g));
   position: fixed;
@@ -2777,9 +2800,10 @@ html.kon body {
   opacity: 0.3;
 }
 .kl.vez {
+  /* o verso inteiro acende: a hora em que ele começa é certa, a de cada sílaba seria chute */
   opacity: 1;
-  background: color-mix(in oklab, var(--g) 15%, transparent);
-  box-shadow: inset 5px 0 0 var(--gk);
+  background: color-mix(in oklab, var(--g) 24%, transparent);
+  box-shadow: inset 7px 0 0 var(--gk);
 }
 .kl .w {
   display: inline-block;
@@ -2835,33 +2859,6 @@ html.kon body {
   background: var(--g);
   color: var(--k);
   font: 400 0.9em/1.5 var(--sign);
-}
-/* a cor corre por dentro da palavra no tempo da voz, e a palavra da vez salta */
-.kl.vez .w {
-  transform-origin: 50% 85%;
-  transition: transform 0.22s cubic-bezier(0.3, 1.6, 0.6, 1);
-}
-.kl.vez .w.canta {
-  transform: translateY(-0.05em) scale(1.1);
-  position: relative;
-  z-index: 1;
-}
-.kl.vez i.ja {
-  color: var(--gk);
-}
-.kl.vez i.agora {
-  color: transparent;
-  background: linear-gradient(90deg, var(--gk) var(--p, 0%), var(--ink) var(--p, 0%));
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-.kl.vez .w.canta i {
-  filter: drop-shadow(0 0 0.28em color-mix(in oklab, var(--g) 65%, transparent));
-}
-@media (prefers-reduced-motion: reduce) {
-  .kl.vez .w.canta {
-    transform: none;
-  }
 }
 .k-parte {
   max-width: 24em;
@@ -3113,7 +3110,7 @@ html.kon body {
 <script src="conta.js"></script>
 <script src="sugestao.js" defer></script>
 <script src="novidades.js" defer></script>
-<meta name="versao" content="6aaac50d5b9b">
+<meta name="versao" content="a98b05712cd9">
 </head><body><div id="hub" class="so-web" hidden>
 <div class="hb-t"><h1>Rafesta Music</h1><button class="ic" data-conta hidden aria-label="Entrar na conta" title="Sua conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg></button></div>
 <div class="hb-p">
@@ -3155,7 +3152,7 @@ html.kon body {
 <section id="song" hidden>
 <div class="top"><button class="ic" id="back" aria-label="Voltar ao caderno"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span><button class="ic" id="cast" hidden aria-label="Transmitir para a TV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/><circle cx="3.5" cy="20" r="1" fill="currentColor"/></svg><small>TV</small></button><button id="more" aria-expanded="false" aria-controls="menu">Opções</button>
 <div id="plpick" hidden><p>Pôr nas playlists</p><div id="pp-list"></div><form id="pp-new" class="r" autocomplete="off"><input id="pp-name" maxlength="60" placeholder="Nova playlist" aria-label="Nome da nova playlist"><button class="solid">Criar</button></form></div>
-<div id="menu" hidden><button id="addpl">Pôr numa playlist</button><button id="adjust" class="so-artifact">Ajustar acordes na letra</button><button id="edit" class="so-artifact">Editar texto</button><button id="pedir-fix" class="so-web">Pedir correção</button><span id="yt"><a target="_blank" rel="noopener noreferrer" style="display:block">Ouvir no YouTube</a></span><span id="src"><a target="_blank" rel="noopener noreferrer" style="display:block"></a></span><button id="del" class="so-artifact">Excluir</button><button id="pedir-del" class="so-web">Pedir para excluir</button></div></div>
+<div id="menu" hidden><button id="addpl">Pôr numa playlist</button><button id="ensinar">Ensinar o tempo</button><button id="adjust" class="so-artifact">Ajustar acordes na letra</button><button id="edit" class="so-artifact">Editar texto</button><button id="pedir-fix" class="so-web">Pedir correção</button><span id="yt"><a target="_blank" rel="noopener noreferrer" style="display:block">Ouvir no YouTube</a></span><span id="src"><a target="_blank" rel="noopener noreferrer" style="display:block"></a></span><button id="del" class="so-artifact">Excluir</button><button id="pedir-del" class="so-web">Pedir para excluir</button></div></div>
 <div id="hero"><h2 id="ti"></h2><p id="art"></p><a id="ouvir" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span></span></a><button id="kar2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>Karaokê</button><p id="tip" role="status"></p><div id="sug"></div></div>
 <div id="dia" aria-label="Acordes da música"></div>
 <div id="sheet"></div>
@@ -3226,6 +3223,12 @@ Letra da música aqui
 <div id="k-esp"><button id="ke-p">Pausar</button><button id="ke-n">Próxima</button><button id="ke-x">Sair</button></div>
 </div>
 <div id="tvw" hidden><h1>Rafesta TV</h1><div id="tvw-par"><div id="tvw-qr" aria-hidden="true"></div><div><p>Aponte a câmera do celular para o código ao lado.</p><p>Ou, no app, toque em <b>transmitir</b> e digite:</p><b id="tvw-cod">····</b></div></div><p id="tvw-st" role="status">Preparando…</p><p id="tvw-ok" hidden>Aperte OK no controle uma vez para liberar o som</p></div>
+<div id="ens" hidden role="dialog" aria-modal="true" aria-labelledby="ens-h">
+<header><div><h2 id="ens-h">Ensinar o tempo</h2><p id="ens-ti"></p></div><button id="ens-x">Sair</button></header>
+<div id="ens-ini"><ol><li>Ponha a música para tocar em outro aparelho: TV, rádio ou outro celular.</li><li>Quando cada verso começar, toque na tela.</li><li>No fim, veja como ficou e salve.</li></ol><button class="solid" id="ens-vai">Começar</button><button id="ens-apaga">Apagar o tempo que ensinei</button></div>
+<div id="ens-aula"><div id="ens-bar"><i></i></div><button id="ens-toque"><small id="ens-n"></small><span id="ens-antes"></span><b id="ens-agora"></b><span id="ens-prox"></span></button><footer><button id="ens-volta">Voltar um</button><button id="ens-pula">Perdi, pular verso</button></footer></div>
+<div id="ens-fim"><h3>Pronto!</h3><p id="ens-res" role="status"></p><button class="solid" id="ens-ok">Salvar</button><button id="ens-ver">Ver como ficou</button><button id="ens-dnv">Fazer de novo</button></div>
+</div>
 <div id="tvs" hidden role="dialog" aria-modal="true" aria-labelledby="tvs-h"><div class="tvs-box"><h2 id="tvs-h">Mostrar na TV</h2><h3 id="tvs-suas">Suas TVs</h3><ul id="tvs-l"></ul><p id="tvs-st" role="status"></p><button type="button" class="ghost" id="tvj-ab" aria-expanded="false" aria-controls="tvj">Conectar de outro jeito</button><div class="tvj" id="tvj"><h3 id="tvj-h">Como é a sua TV?</h3>
   <div class="tvj-m" role="group" aria-labelledby="tvj-h"><button type="button" data-tvj="0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M2.5 8h19M5.5 6h.01M8 6h.01"/></svg><b>Smart TV</b><small>Tem navegador de internet</small></button><button type="button" data-tvj="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"/></svg><b>Chromecast</b><small>Ou TV que recebe a tela do celular Android</small></button></div>
   <ol id="tvj-0"><li>Na <b>TV</b>, abra o navegador de internet e digite este endereço:<b class="tvj-e" data-endereco="tv">rafestamusic.com.br/tv</b></li><li>A TV vai mostrar <b>4 números</b>. Digite aqui no celular:
@@ -4484,7 +4487,7 @@ Letra da música aqui
     const v = L.filter(([c, g]) => c > 3 && g > 0.3).map(([c, g]) => g / c).sort((a, b) => a - b);
     return Math.min(0.4, Math.max(0.055, v[Math.floor(v.length * 0.4)] || 0.13));
   };
-  const tempos = (ps, kt, bpm) => {
+  const tempos = (ps, kt, bpm, en) => {
     const nl = ps.filter((p) => p.k == 'l').length,
       t = Array(ps.length).fill(null);
     if (Array.isArray(kt) && nl && kt.length == nl) {
@@ -4502,7 +4505,10 @@ Letra da música aqui
           solo = ps.slice(ant + 1, i + 1).some((p) => p.solo),
           max = Math.max(4, 1.25 * canta + (solo ? Math.max(12, meio) : meio ? meio + 2 : 2.5));
         /* o que atrasou para dar tempo de cantar é descontado da folga daqui */
-        const vao = Math.min(max, kt[j] - kt[j - 1]),
+        const g = kt[j] - kt[j - 1];
+        /* tempo ensinado por quem ouviu vale como veio; só a espera enorme encurta */
+        if (en) return (t[i] = t[ant] + (g > 20 ? Math.min(g, Math.max(12, max)) : g)), (ant = i);
+        const vao = Math.min(max, g),
           fica = Math.max(0.6 * canta, vao - atraso);
         atraso = Math.max(0, atraso + fica - vao);
         t[i] = t[ant] + fica;
@@ -4523,17 +4529,37 @@ Letra da música aqui
   /* como a voz anda dentro de cada linha: pontos [parte da letra, segundos desde o começo dela]. O tempo gravado só diz
      quando o verso começa. Medido contra letras cronometradas no meio do verso: correr a letra na velocidade média e
      esperar parado adianta quase 1 s; a voz se espalha por parte da folga, e o acorde do meio, que cai no compasso, puxa a sílaba dele */
-  const canto = (ps, ts, fim) => {
+  const canto = (ps, ts, fim, km, kt) => {
+    let n = -1;
     const gap = ps.map((p, i) => Math.max(0, (ts[i + 1] ?? fim) - ts[i])),
       pp = passoDe(ps.map((p, i) => [p.k == 'l' ? p.c : 0, gap[i]]));
     return ps.map((p, i) => {
       const g = gap[i];
       if (p.k != 'l') return [[0, 0], [1, g]];
+      n++;
       /* termina um pouco antes da próxima, para dar tempo de respirar e olhar a linha que vem */
       const teto = g - Math.min(0.4, 0.12 * g),
         so = Math.min(teto, Math.max(0.9, pp * p.c)),
         d = Math.max(so, Math.min(0.9 * g, 1.5 * so, 0.6 * so + 0.4 * g)),
         pt = [[0, 0]];
+      /* pontos de verdade dentro do verso (km: [letra, segundos]; letra -1 é o fim da voz) */
+      const m = km && Object.hasOwn(km, n) ? km[n] : null;
+      if (m) {
+        const x = kt?.[n + 1] > kt?.[n] ? Math.min(1, g / (kt[n + 1] - kt[n])) : 1;
+        let acaba = null;
+        for (const [l, s] of m) {
+          const u = pt[pt.length - 1],
+            f = l < 0 ? 1 : p.r[l];
+          if (l < 0) acaba = Math.min(teto, s * x);
+          else if (f > u[0] && f < 1 && s * x > u[1] && s * x < teto) pt.push([f, s * x]);
+        }
+        const u = pt[pt.length - 1];
+        if (u[0] || acaba) {
+          /* o último pedaço segue no passo dos outros */
+          pt.push([1, Math.max(u[1], acaba ?? Math.min(teto, u[1] + (1 - u[0]) * Math.max(so, (u[1] / u[0]) * 1.1)))]);
+          return pt;
+        }
+      }
       if (g - so > 1.5 && p.n > 1 && p.f[0] <= 0.2)
         p.f.forEach((f, j) => {
           const u = pt[pt.length - 1];
@@ -4586,6 +4612,35 @@ Letra da música aqui
     if (i >= ts.length) return { ...k, fim: true };
     const rate = k.iToque < i ? acerto(k.rate, ts[i] - ts[k.iToque], agora - k.toque) : k.rate;
     return { ...k, i, t: ts[i], rate, passo: agora, auto: false, toque: agora, iToque: i };
+  };
+  /* ensinar o tempo: a pessoa ouve a gravação onde quiser e toca na tela quando cada verso começa */
+  const aulaDe = (ps, ls) => ps.filter((p) => p.k == 'l').map((p) => ls[p.li].t.replace(/_/g, '').replace(/\s+/g, ' ').trim());
+  /* d: décimos de segundo de cada toque, desde o primeiro (null: verso pulado). Vira kt; null se não serve */
+  const aprende = (ps, d, bpm) => {
+    const L = ps.filter((p) => p.k == 'l');
+    if (!Array.isArray(d) || d.length != L.length || d.some((x) => x !== null && !(Number.isInteger(x) && x >= 0 && x < 18000))) return null;
+    const v = d.filter((x) => x !== null);
+    if (v.some((x, i) => i && x < v[i - 1])) return null;
+    const kt = d.map((x) => (x === null ? null : x / 10));
+    const ok = kt.map((x, i) => i).filter((i) => kt[i] != null);
+    if (ok.length < 2 || ok.length < 0.6 * L.length) return null;
+    /* verso pulado: divide o espaço entre os vizinhos pelo tamanho de cada um */
+    const pp = (kt[ok[ok.length - 1]] - kt[ok[0]]) / Math.max(1, L.slice(ok[0], ok[ok.length - 1]).reduce((n, p) => n + p.c, 0));
+    for (let i = 0; i < kt.length; i++) {
+      if (kt[i] != null) continue;
+      const b = ok.find((k) => k > i);
+      if (!i) {
+        kt[0] = 0;
+        const falta = L.slice(0, b).reduce((n, p) => n + p.c, 0) * pp;
+        for (let k = b; k < kt.length; k++) if (kt[k] != null) kt[k] += falta;
+      } else {
+        const m = L.slice(i - 1, b ?? L.length).reduce((n, p) => n + p.c, 0) || 1;
+        kt[i] = kt[i - 1] + (b == null ? L[i - 1].c * pp : ((kt[b] - kt[i - 1]) * L[i - 1].c) / m);
+      }
+    }
+    /* antes da voz ficam os acordes da introdução */
+    const antes = ps.slice(0, ps.findIndex((p) => p.k == 'l')).reduce((n, p) => n + durPasso(p, bpm), 0);
+    return { kt: kt.map((x) => Math.round((x + antes) * 10) / 10), en: 1 };
   };
   /* karaoke:fim */
   const draw = () => {
@@ -5002,8 +5057,7 @@ Letra da música aqui
       B = (x) => `<b${x ? ` data-j="${a.indexOf(x)}"` : ''}>${x ? esc(nm(x.c)) : ''}</b>`;
     if (p.k == 'o') return a.map((x) => `<span class="w"><span class="p">${B(x)}</span></span>`).join(' ');
     const ini = l.t.length - l.t.trimStart().length,
-      R = (x) => (p.r[Math.max(0, x - ini)] ?? 1).toFixed(3),
-      T = (x, y) => `<i data-f="${R(x)}" data-g="${R(x + l.t.slice(x, y).trimEnd().length)}">${esc(l.t.slice(x, y).replace(/_+/g, '').replace(/-{2,}/g, '-').replace(/ {2,}/g, ' ')) || ' '}</i>`;
+      T = (x, y) => `<i>${esc(l.t.slice(x, y).replace(/_+/g, '').replace(/-{2,}/g, '-').replace(/ {2,}/g, ' ')) || ' '}</i>`;
     let h = '';
     for (const m of l.t.matchAll(/\S+\s*/g)) {
       const s = m.index,
@@ -5016,7 +5070,7 @@ Letra da música aqui
       cut.forEach((c, i) => (w += `<span class="p">${B(c.x)}${T(c.p, cut[i + 1]?.p ?? e)}</span>`));
       h += `<span class="w">${w}</span>`;
     }
-    return h + a.filter((x) => x.p >= l.t.length).map((x) => `<span class="w"><span class="p">${B(x)}<i data-f="1"> </i></span></span>`).join('');
+    return h + a.filter((x) => x.p >= l.t.length).map((x) => `<span class="w"><span class="p">${B(x)}<i> </i></span></span>`).join('');
   };
   const kFimDe = () => K.ts[K.ps.length - 1] + durPasso(K.ps[K.ps.length - 1], bpm());
   const kFimPasso = (i) => K.ts[i + 1] ?? kFimDe();
@@ -5025,7 +5079,7 @@ Letra da música aqui
   const kMonta = () => {
     const { nm } = kNm(),
       ls = K.ps.map((p) => lines[p.li].a.filter((x) => x.c));
-    K.canto = canto(K.ps, K.ts, kFimDe());
+    K.canto = canto(K.ps, K.ts, kFimDe(), K.tp.km, K.tp.kt);
     K.dur = K.canto.map((x) => x[x.length - 1][1]);
     K.ac = acordesNoTempo(K.ps, K.ts, K.dur, kFimDe(), K.canto).map((x) => ({ ...x, c: nm(ls[x.i][x.j].c) }));
     K.ia = -2;
@@ -5085,34 +5139,12 @@ Letra da música aqui
     const cedo = espera && canta && (p.k != 'l' || K.t >= K.ts[K.i] + K.dur[K.i]) ? 2.9 : 0.45;
     if (livre && falta < cedo && K.ar == K.i) kRola(j);
   };
-  /* pinta a linha da vez: o que já foi cantado, o pedaço de agora (--p) e a palavra que salta */
-  const kPalavras = (pct = -1) => {
-    let w = null;
-    for (const x of K.pal) {
-      const f = +x.dataset.f,
-        g = +(x.dataset.g ?? f),
-        agora = pct >= f && pct < g;
-      x.classList.toggle('ja', pct >= g && pct >= f);
-      x.classList.toggle('agora', agora);
-      if (agora) {
-        x.style.setProperty('--p', (((pct - f) / (g - f)) * 100).toFixed(1) + '%');
-      }
-      /* no espaço entre duas palavras, a de antes continua em destaque */
-      if (pct >= f && pct < 1 && x.dataset.g) w = x.closest('.w');
-    }
-    if (w == K.w) return;
-    K.w?.classList.remove('canta');
-    w?.classList.add('canta');
-    K.w = w;
-  };
   const kDraw = () => {
     for (const e of $('k-rolo').querySelectorAll('.kl')) {
       const i = +e.dataset.i;
       e.classList.toggle('vez', i == K.i);
       e.classList.toggle('foi', i < K.i);
     }
-    K.pal = [...(kEl(K.i)?.querySelectorAll('i') || [])];
-    kPalavras();
     if (K.ar != K.i) kRola();
     kEnvia();
   };
@@ -5170,8 +5202,6 @@ Letra da música aqui
       if (mudou) kDraw();
       if (K.t >= kFimDe()) kAcabou();
     }
-    const pct = entre(K.canto[K.i], K.t - K.ts[K.i], 1);
-    kPalavras(pct);
     kPrepara();
     kDesliza(dt);
     kAcordes();
@@ -5323,6 +5353,133 @@ Letra da música aqui
     e.preventDefault();
     e.stopImmediatePropagation();
   };
+  /* ---- ensinar o tempo ---- */
+  const kmLimpo = (km) => {
+    if (!km || typeof km != 'object') return;
+    const o = {};
+    for (const [k, v] of Object.entries(km)) if (/^\d+$/.test(k) && Array.isArray(v)) o[k] = v.filter((x) => Array.isArray(x)).map((x) => [+x[0], +x[1]]).filter((x) => x.every(Number.isFinite));
+    return o;
+  };
+  const E = { id: null, A: [], d: [], t0: 0, prova: null };
+  /* o tempo que vale: o que está sendo provado, o que a pessoa ensinou neste aparelho ou o do banco */
+  const tempoDe = (s) => {
+    const d = E.prova?.id == s.id ? E.prova.d : TVM ? null : ls('tempos')?.[s.id];
+    if (d) {
+      const L = read(s.text),
+        r = aprende(passos(L), d, bpm());
+      if (r) return r;
+    }
+    return { kt: s.kt, km: s.km, en: s.en };
+  };
+  const eMostra = (fase) => {
+    $('ens').dataset.fase = fase;
+    for (const x of ['ini', 'aula', 'fim']) $('ens-' + x).hidden = x != fase;
+  };
+  const eDesenha = () => {
+    const n = E.d.length,
+      a = E.A[n],
+      p = E.A[n + 1],
+      feito = E.A[n - 1];
+    if (!a) {
+      const ok = E.d.filter((x) => x !== null).length,
+        r = aprende(passos(lines), E.d, bpm());
+      $('ens-res').textContent = r ? (ok == n ? 'A música inteira foi marcada.' : `${ok} de ${n} versos marcados. O resto eu calculo.`) : 'Ficou pouco para aprender: mais da metade dos versos precisa ser marcada.';
+      $('ens-ver').hidden = $('ens-ok').hidden = !r;
+      return eMostra('fim');
+    }
+    $('ens-antes').textContent = feito || '';
+    $('ens-agora').textContent = a;
+    $('ens-prox').textContent = p || '';
+    $('ens-n').textContent = n ? 'Toque quando começar este verso' : 'Toque quando a voz começar';
+    $('ens-bar').firstElementChild.style.width = (n / E.A.length) * 100 + '%';
+    $('ens-volta').disabled = !n;
+    $('ens-pula').disabled = !n;
+  };
+  const ensina = (on) => {
+    const s = byId(cur);
+    E.prova = null;
+    $('ens').hidden = !(on && s);
+    document.documentElement.classList.toggle('kon', !!(on && s));
+    if (!on || !s) return $('more').focus();
+    stop();
+    metro(0);
+    menu(false);
+    E.id = cur;
+    E.A = aulaDe(passos(lines), lines);
+    E.d = [];
+    if (E.A.length < 4) return ensina(0), toast('Esta cifra tem pouca letra para ensinar.');
+    $('ens').style.setProperty('--g', hue(gOf(s)));
+    $('ens-ti').textContent = s.title;
+    $('ens-apaga').hidden = !ls('tempos')?.[cur];
+    eMostra('ini');
+    $('ens-vai').focus();
+    awake(1);
+  };
+  const eToque = (q) => {
+    if (E.d.length >= E.A.length) return;
+    if (!E.d.length) E.t0 = q;
+    const x = Math.round((q - E.t0) / 100),
+      ult = E.d.findLast((v) => v !== null) ?? -9;
+    /* dedo que bateu duas vezes */
+    if (x - ult < 2) return;
+    E.d.push(x);
+    const b = $('ens-toque');
+    b.classList.remove('foi');
+    void b.offsetWidth;
+    b.classList.add('foi');
+    eDesenha();
+  };
+  $('ensinar').onclick = () => ensina(1);
+  $('ens-x').onclick = () => ensina(0);
+  $('ens-vai').onclick = () => ((E.d = []), eMostra('aula'), eDesenha(), $('ens-toque').focus());
+  /* no encostar do dedo, não no soltar: é a hora certa */
+  $('ens-toque').onpointerdown = (e) => (e.preventDefault(), eToque(performance.now()));
+  $('ens-volta').onclick = () => {
+    while (E.d.length && E.d.pop() === null);
+    eDesenha();
+    $('ens-toque').focus();
+  };
+  /* perdeu a hora: este verso fica sem marca e a espera passa para o próximo */
+  $('ens-pula').onclick = () => {
+    if (E.d.length < E.A.length) E.d.push(null);
+    eDesenha();
+    $('ens-toque').focus();
+  };
+  $('ens-ver').onclick = () => ((E.prova = { id: E.id, d: E.d }), kara(1));
+  $('ens-dnv').onclick = () => ((E.prova = null), (E.d = []), eMostra('ini'));
+  $('ens-apaga').onclick = () => {
+    const v = ls('tempos') || {};
+    delete v[E.id];
+    ls('tempos', v);
+    ensina(0);
+    toast('Voltou ao tempo de antes.');
+  };
+  $('ens-ok').onclick = async () => {
+    const { id, d } = E;
+    ls('tempos', { ...ls('tempos'), [id]: d });
+    ensina(0);
+    toast('Salvo neste aparelho.');
+    if (!window.enviarSugestao) return;
+    try {
+      /* n: tamanho da letra, para não aplicar se a cifra mudar no caminho */
+      await window.enviarSugestao('tempo:' + JSON.stringify({ id, n: byId(id).text.length, d }));
+      toast('Salvo e enviado. Depois de conferido, vale para todos.');
+    } catch {
+      toast('Salvo só neste aparelho: não consegui enviar.');
+    }
+  };
+  addEventListener(
+    'keydown',
+    (e) => {
+      if ($('ens').hidden || !$('kara').hidden) return;
+      if (e.key == 'Escape') ensina(0);
+      else if ($('ens').dataset.fase == 'aula' && !e.repeat && (e.key == ' ' || e.key == 'Enter' || e.key == 'PageDown' || e.key == 'ArrowRight') && !e.target.closest?.('#ens footer, #ens header')) eToque(performance.now());
+      else return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    true,
+  );
   const kara = (on, remoto = false, limpa = kLimpa()) => {
     limpa = !!(on && !remoto && limpa);
     cancelAnimationFrame(K.raf);
@@ -5359,7 +5516,8 @@ Letra da música aqui
     const { key } = kNm();
     K.ps = passos(lines);
     if (!K.ps.length) return kara(0), toast('Esta cifra não tem linhas para o karaokê.');
-    K.ts = tempos(K.ps, s.kt, bpm());
+    K.tp = tempoDe(s);
+    K.ts = tempos(K.ps, K.tp.kt, bpm(), K.tp.en);
     const vel = +ls('kv')?.[cur];
     Object.assign(K, { i: 0, t: K.ts[0], erro: 0, rate: !remoto && vel >= 0.75 && vel <= 1.35 ? vel : 1, solto: 0, pausa: false, fim: 0, auto: false, toque: 0, iToque: 0 });
     $('k-ti').textContent = s.title;
@@ -5440,7 +5598,7 @@ Letra da música aqui
       tvConn.send({
         on: !$('kara').hidden,
         song: cur,
-        musica: x ? { title: x.title, artist: x.artist, genre: x.genre, key: x.key, text: x.text, kt: x.kt, bpm: x.bpm } : undefined,
+        musica: x ? { title: x.title, artist: x.artist, genre: x.genre, key: x.key, text: x.text, bpm: x.bpm, ...tempoDe(x) } : undefined,
         st: { t: st.t, capo: st.capo, easy: st.easy },
         bpm: bpm(),
         em: Date.now(),
@@ -5685,7 +5843,7 @@ Letra da música aqui
     }
     const q = m.musica;
     if (q && typeof q.text == 'string' && typeof m.song == 'string') {
-      const n = { id: m.song, title: String(q.title || ''), artist: String(q.artist || ''), genre: String(q.genre || ''), key: String(q.key || ''), text: q.text, bpm: +q.bpm || undefined, kt: Array.isArray(q.kt) ? q.kt.map(Number) : undefined };
+      const n = { id: m.song, title: String(q.title || ''), artist: String(q.artist || ''), genre: String(q.genre || ''), key: String(q.key || ''), text: q.text, bpm: +q.bpm || undefined, kt: Array.isArray(q.kt) ? q.kt.map(Number) : undefined, km: kmLimpo(q.km), en: q.en ? 1 : undefined };
       songs = [...(songs || []).filter((s) => s.id != n.id), n];
     }
     if (!byId(m.song)) return;
@@ -6368,6 +6526,8 @@ Letra da música aqui
         ? () => ($('tvs').hidden = true)
         : !$('kara').hidden
           ? () => kara(0)
+        : !$('ens').hidden
+          ? () => ensina(0)
           : innerWidth < 900 && document.body.classList.contains('in')
             ? $('song').hidden ? leave : home
             : tab == 'art'
