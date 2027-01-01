@@ -5,10 +5,10 @@
 (() => {
   if (/[?&]tv\b/.test(location.search)) return;
   const NOVO = {
-    d: '31/12, favoritas',
+    d: '01/01, karaokê',
     l: [
+      ['Mais 59 no karaokê', 'Faz Tempo, 200 Reais, Tchau Brigado, Desejo Imortal e outras que só tinham cifra.'],
       ['Playlist em destaque', 'Abra a playlist ou o repertório e toque em Favoritar. Fica no alto da tela.'],
-      ['Mais 21 no karaokê', 'Voltável, Logo Logo, Só Sei Te Amar, Anjo Loiro e outras que só tinham cifra.'],
       ['Animadinhos no karaokê', '40 músicas para a criançada cantar. Procure por Animadinhos.'],
       ['Ensinar o tempo', 'Letra fora da hora? Em Opções, ouça a música e toque na tela a cada verso.'],
       ['Missa do Tempo do Natal', 'Os cantos na ordem da celebração, em Repertórios.'],
